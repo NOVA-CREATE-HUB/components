@@ -1,0 +1,112 @@
+:root {
+  --nova-reveal-id-text-size: var(--nova-text-size-xs);
+}
+
+.nova-reveal-id {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  font-size: var(--nova-reveal-id-text-size);
+  color: var(--nova-text);
+}
+
+/* Text, not a field: the value is selectable and wraps, and carries no box. */
+.nova-reveal-id__value {
+  min-width: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  overflow-wrap: anywhere;
+  user-select: all;
+  animation: nova-reveal-id-in 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.nova-reveal-id__show,
+.nova-reveal-id__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: none;
+  border-radius: var(--nova-radius-base);
+  background: transparent;
+  font: inherit;
+  color: var(--nova-text-secondary);
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    opacity 0.15s ease;
+}
+
+.nova-reveal-id__show {
+  min-height: 28px;
+  padding: 2px 8px;
+  margin-left: -8px;
+  font-weight: 500;
+}
+
+.nova-reveal-id__actions {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 2px;
+}
+
+.nova-reveal-id__action {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+}
+
+.nova-reveal-id__show:hover,
+.nova-reveal-id__action:hover {
+  background: var(--nova-hover);
+  color: var(--nova-text);
+}
+
+.nova-reveal-id__show:focus-visible,
+.nova-reveal-id__action:focus-visible {
+  outline: 2px solid var(--nova-focus);
+  outline-offset: -2px;
+}
+
+/* With a pointer that hovers, the actions wait until the value is pointed at or focused. Touch always shows them. */
+@media (hover: hover) {
+  .nova-reveal-id__actions {
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+
+  .nova-reveal-id:hover .nova-reveal-id__actions,
+  .nova-reveal-id:focus-within .nova-reveal-id__actions {
+    opacity: 1;
+  }
+}
+
+.nova-reveal-id__status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes nova-reveal-id-in {
+  from {
+    opacity: 0;
+    transform: translateX(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-reveal-id__value {
+    animation: none;
+  }
+
+  .nova-reveal-id__show,
+  .nova-reveal-id__action,
+  .nova-reveal-id__actions {
+    transition: none;
+  }
+}

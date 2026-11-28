@@ -1,0 +1,16 @@
+{
+  "extends": ["stylelint-config-standard"],
+  "rules": {
+    "selector-class-pattern": "^(nova-[a-z][a-z0-9-]*)(__[a-z][a-z0-9-]*)?(--[a-z][a-z0-9-]*)?$|^[a-z]",
+    "keyframes-name-pattern": "^nova-[a-z][a-z0-9-]*$",
+    "custom-property-pattern": null,
+    "no-descending-specificity": null,
+    "property-no-deprecated": null,
+    "declaration-empty-line-before": null,
+    "at-rule-no-unknown": null,
+    "no-invalid-position-at-import-rule": null,
+    "custom-property-empty-line-before": null,
+    "comment-empty-line-before": null,
+    "rule-empty-line-before": null
+  }
+}

@@ -1,0 +1,5 @@
+.nova-record-cell {
+  --nova-record-cell-gap: 12px;
+  --nova-record-cell-visual-size: 40px;
+  --nova-record-cell-icon-size: 20px;
+}

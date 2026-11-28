@@ -1,0 +1,1960 @@
+
+
+/*  Scale-aware text sizes for this component. Declared on :root so a
+   novaTheme() override at the component selector still wins, and so
+   portaled parts inherit them.  */
+
+:root {
+  --nova-app-header-search-kbd-text-size: calc(11px * var(--nova-text-scale, 1));
+  --nova-app-header-title-text-size: calc(20px * var(--nova-text-scale, 1));
+  --nova-app-header-notif-time-text-size: calc(10px * var(--nova-text-scale, 1));
+  --nova-notif-popover-bg: #fff;
+  --nova-notif-title: #3f3f46;
+  --nova-notif-tabs-bg: #f4f4f5;
+  --nova-notif-tab-text: #52525b;
+  --nova-notif-tab-active-bg: #162d52;
+  --nova-notif-tab-active-text: #f1f5f9;
+  --nova-notif-link: #0284c7;
+  --nova-notif-group-label: #71717a;
+  --nova-notif-card-bg: #fafafa;
+  --nova-notif-card-bg-hover: #f4f4f5;
+  --nova-notif-card-title: #18181b;
+  --nova-notif-card-time: var(--nova-text-secondary);
+  --nova-notif-card-text: #71717a;
+  --nova-notif-unread: #22c55e;
+}
+
+.nova-app-header {
+  --nova-header-py: var(--nova-app-layout-body-gap, 1rem);
+  --nova-header-px: var(--nova-app-layout-body-gap, 1rem);
+  --nova-app-header-font: var(--nova-font-body);
+  --nova-app-header-mobile-target: 44px;
+  --nova-app-header-mobile-action: 32px;
+  --nova-app-header-action-size: 32px;
+  --nova-app-header-action-gap: 12px;
+
+  position: sticky;
+  top: 0;
+  z-index: var(--nova-z-header);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: var(--nova-header-py) var(--nova-header-px);
+  border-radius: var(--nova-panel-radius, var(--nova-radius-2xl));
+  background: var(--nova-panel-bg, var(--nova-surface-subtle));
+  font-family: var(--nova-app-header-font);
+}
+
+/* ── Plain variant: square edges, page surface, one hairline underneath ──
+   Override via --nova-app-header-bg / --nova-app-header-color. */
+
+.nova-app-header--plain {
+  --nova-app-header-bg: var(--nova-bg);
+  --nova-app-header-color: var(--nova-text);
+  --nova-app-header-border: var(--nova-border);
+  --nova-app-header-min-height: 100px;
+  --nova-app-header-compact-min-height: 68.5px;
+  --nova-app-header-title-text-size: calc(24px * var(--nova-text-scale, 1));
+  border-bottom: 1px solid
+    var(--nova-app-header-border);
+  border-radius: 0;
+  background: var(--nova-app-header-bg);
+  color: var(--nova-app-header-color);
+  min-height: var(--nova-app-header-min-height);
+  transition: min-height 200ms ease;
+}
+
+/* ── 2.4 shell: compact mode past the page top ── */
+.nova-app-header--plain.nova-app-header--compact {
+  min-height: var(
+    --nova-app-header-compact-min-height,
+    var(--nova-app-header-compact-min-height)
+  );
+}
+
+/* ── 2.4 shell: system title (Matimo Bold 24, secondary, capitalized) ── */
+.nova-app-header--plain .nova-app-header__title {
+  font-family: Matimo, var(--nova-app-header-font);
+  font-weight: 700;
+  line-height: 100%;
+  letter-spacing: 0;
+  vertical-align: middle;
+  text-transform: capitalize;
+  color: var(--nova-secondary-text);
+}
+
+/* ── 2.4 shell: no chevron on the profile trigger ── */
+.nova-app-header--plain .nova-app-header__profile-chevron {
+  display: none;
+}
+
+/* ── 2.4 shell: header icon buttons paint child SVGs in the primary colour ──
+   Phosphor icons draw with fill="currentColor", so they take `color`.
+   The stroke-drawn launchpad grid keeps the outline treatment: primary
+   stroke, transparent fill. */
+.nova-app-header--plain .nova-app-header__notif-btn svg,
+.nova-app-header--plain .nova-app-header-search__trigger svg,
+.nova-app-header--plain .nova-app-header__menu-btn svg,
+.nova-app-header--plain .nova-launchpad__trigger svg,
+.nova-app-header--plain .nova-app-switcher__trigger svg {
+  width: 20px;
+  height: 20px;
+  color: var(--nova-primary);
+}
+
+.nova-app-header--plain .nova-launchpad__trigger svg {
+  stroke: var(--nova-primary);
+  fill: none;
+}
+
+/* Header icons sit on the page surface, so use its foreground. */
+[data-nova-theme="dark"] .nova-app-header--plain .nova-app-header__notif-btn svg,
+[data-nova-theme="dark"] .nova-app-header--plain .nova-app-header-search__trigger svg,
+[data-nova-theme="dark"] .nova-app-header--plain .nova-app-header__menu-btn svg,
+[data-nova-theme="dark"] .nova-app-header--plain .nova-launchpad__trigger svg,
+[data-nova-theme="dark"] .nova-app-header--plain .nova-app-switcher__trigger svg {
+  color: var(--nova-app-header-color);
+}
+
+[data-nova-theme="dark"] .nova-app-header--plain .nova-launchpad__trigger svg {
+  stroke: var(--nova-app-header-color);
+}
+
+/* ── Primary variant: the brand top bar. Same override points as plain. ── */
+
+.nova-app-header--primary {
+  --nova-app-header-bg: var(--nova-primary-surface);
+  --nova-app-header-color: var(--nova-on-primary-surface);
+  --nova-app-header-hover-bg: color-mix(
+    in srgb,
+    var(--nova-on-primary-surface) 15%,
+    transparent
+  );
+  border-radius: 0;
+  background: var(--nova-app-header-bg);
+  color: var(--nova-app-header-color);
+}
+
+.nova-app-header--primary .nova-app-header__notif-btn {
+  color: var(--nova-app-header-color);
+}
+
+.nova-app-header--primary .nova-app-header__notif-btn:hover {
+  background: var(--nova-app-header-hover-bg);
+  color: var(--nova-app-header-color);
+}
+
+.nova-app-header--primary .nova-launchpad__trigger,
+.nova-app-header--primary .nova-app-switcher__trigger {
+  color: var(--nova-app-header-color);
+}
+
+.nova-app-header--primary .nova-launchpad__trigger:hover,
+.nova-app-header--primary .nova-app-switcher__trigger:hover {
+  background-color: var(
+    --nova-app-header-hover-bg,
+    var(--nova-app-header-hover-bg)
+  );
+}
+
+/* ── Branding (logo + title/subtitle) ──
+   Every value is an overridable custom property, so re-theming needs no extra
+   CSS. Only the title uses the heading font; the rest reads as body text. */
+
+.nova-app-header__branding {
+  /* Overridable tokens */
+  --nova-branding-color: inherit;
+  --nova-branding-font: var(--nova-font-body);
+  --nova-branding-gap: 10px;
+  --nova-branding-text-gap: 8px;
+  --nova-branding-logo-size: 28px;
+  --nova-branding-title-font: var(--nova-font-header);
+  --nova-branding-title-size: calc(
+    20px * var(--nova-text-scale, 1)
+  );
+  --nova-branding-title-weight: 700;
+  --nova-branding-title-color: var(--nova-branding-color);
+  --nova-branding-sep-opacity: 0.55;
+  --nova-branding-subtitle-size: calc(
+    16px * var(--nova-text-scale, 1)
+  );
+  --nova-branding-subtitle-weight: 400;
+  --nova-branding-subtitle-color: var(--nova-branding-color);
+  display: flex;
+  align-items: center;
+  gap: var(--nova-branding-gap);
+  min-width: 0;
+  color: var(--nova-branding-color);
+  font-family: var(--nova-branding-font);
+}
+
+.nova-app-header__branding-logo {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.nova-app-header__branding-logo img,
+.nova-app-header__branding-logo svg {
+  display: block;
+  width: var(--nova-branding-logo-size);
+  height: var(--nova-branding-logo-size);
+}
+
+.nova-app-header__branding-text {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--nova-branding-text-gap);
+  min-width: 0;
+}
+
+.nova-app-header__branding-title {
+  font-family: var(--nova-branding-title-font);
+  font-size: var(--nova-branding-title-size);
+  font-weight: var(--nova-branding-title-weight);
+  color: var(--nova-branding-title-color);
+  white-space: nowrap;
+}
+
+.nova-app-header__branding-sep {
+  color: inherit;
+
+  /* Sized like the subtitle it divides, rather than inheriting the document
+     default, so it tracks the accessibility text scale with its neighbours. */
+  font-size: var(--nova-branding-subtitle-size);
+  opacity: var(--nova-branding-sep-opacity);
+}
+
+.nova-app-header__branding-subtitle {
+  font-size: var(--nova-branding-subtitle-size);
+  font-weight: var(--nova-branding-subtitle-weight);
+  color: var(--nova-branding-subtitle-color);
+  white-space: nowrap;
+}
+
+/* ── 2.4 shell: page title context ──
+   AppHeaderTitle with page/breadcrumbs renders the plain title in flow plus
+   an absolutely-positioned compact overlay (system · page plus the trail
+   below). The overlay fades in only once a plain header has scrolled deep
+   enough; the flow title fades out at the same time so the two never double
+   up. Without page/breadcrumbs there is no overlay and nothing changes. */
+.nova-app-header__page-context {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.nova-app-header__page-context > .nova-app-header__title {
+  transition:
+    opacity 500ms ease,
+    visibility 0s linear 0s;
+}
+
+.nova-app-header__page-compact {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(calc(-50% + 10px));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  width: max-content;
+  /* Never wider than the space the title owns, so it truncates instead of
+     running under the header actions. */
+  max-width: min(560px, 100%);
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 500ms ease,
+    transform 500ms ease,
+    visibility 0s linear 500ms;
+}
+
+.nova-app-header--plain.nova-app-header--context-visible
+  .nova-app-header__page-context
+  > .nova-app-header__title {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 500ms ease,
+    visibility 0s linear 500ms;
+}
+
+.nova-app-header--plain.nova-app-header--context-visible
+  .nova-app-header__page-compact {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(-50%);
+  transition:
+    opacity 500ms ease,
+    transform 500ms ease,
+    visibility 0s linear 0s;
+}
+
+/* With a trail below, the compact header grows a notch and the overlay
+   title steps down a size so both lines breathe. */
+.nova-app-header--plain.nova-app-header--compact:has(
+    .nova-app-header__breadcrumbs
+  ) {
+  min-height: 72px;
+}
+
+.nova-app-header__page-compact:has(.nova-app-header__breadcrumbs)
+  .nova-app-header__title {
+  font-size: calc(20px * var(--nova-text-scale, 1));
+}
+
+.nova-app-header__title-page {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nova-app-header__title-dot {
+  margin-inline: 8px;
+  color: var(--nova-secondary-text);
+}
+
+.nova-app-header__breadcrumbs {
+  overflow: hidden;
+  font-size: var(--nova-text-size-sm);
+  color: var(--nova-text);
+  text-overflow: ellipsis;
+}
+
+/* ── Mobile menu button ──
+   Shown in place of branding + full actions when AppHeader collapses on
+   mobile (inside a SidebarProvider, below the sidebar's mobile breakpoint). */
+
+.nova-app-header__menu-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--nova-app-header-mobile-target);
+  height: var(--nova-app-header-mobile-target);
+  flex-shrink: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--nova-text-secondary);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.nova-app-header__menu-btn:hover {
+  background: var(--nova-surface-dark);
+  color: var(--nova-text);
+}
+
+.nova-app-header__menu-btn:focus-visible {
+  outline: 2px solid var(--nova-focus);
+  outline-offset: 2px;
+}
+
+.nova-app-header--primary .nova-app-header__menu-btn {
+  color: var(--nova-app-header-color);
+}
+
+.nova-app-header--primary .nova-app-header__menu-btn:hover {
+  background: var(--nova-app-header-hover-bg);
+  color: var(--nova-app-header-color);
+}
+
+/* The system title gets its own row so actions never shorten its name. */
+.nova-app-header--mobile:has(.nova-app-header__mobile-title) {
+  display: grid;
+  flex-shrink: 0;
+  grid-template-columns: var(--nova-app-header-mobile-target) minmax(0, 1fr);
+  grid-template-areas:
+    "title title"
+    "menu actions";
+}
+
+.nova-app-header--mobile .nova-app-header__menu-btn {
+  grid-area: menu;
+}
+
+.nova-app-header--mobile .nova-app-header__right {
+  grid-area: actions;
+}
+
+.nova-app-header__mobile-title {
+  grid-area: title;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.nova-app-header__mobile-title .nova-app-header__title,
+.nova-app-header__mobile-title .nova-app-header__title-page {
+  overflow: visible;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  text-overflow: clip;
+  line-height: 1.2;
+}
+
+/* Keep the scrolled context in flow when enlarged text wraps onto more lines. */
+.nova-app-header--mobile .nova-app-header__page-compact {
+  position: static;
+  display: none;
+  width: 100%;
+  max-width: none;
+  transform: none;
+  white-space: normal;
+}
+
+.nova-app-header--mobile.nova-app-header--context-visible .nova-app-header__page-compact {
+  display: flex;
+  transform: none;
+}
+
+.nova-app-header--mobile.nova-app-header--context-visible
+  .nova-app-header__page-context > .nova-app-header__title {
+  display: none;
+}
+
+.nova-app-header__mobile-title .nova-breadcrumb__list {
+  flex-wrap: nowrap;
+}
+
+.nova-app-header__mobile-title .nova-breadcrumb__list > li:nth-last-child(n + 4) {
+  display: none;
+}
+
+.nova-app-header__mobile-title .nova-breadcrumb__link {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── Right side group ── */
+
+.nova-app-header__right {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--nova-app-header-action-gap);
+  margin-left: auto;
+}
+
+/* Header actions: 32px round buttons with a 12px gap, desktop and phone alike.
+   The launchpad and app switcher triggers are 40px on their own; inside the
+   header they match the rest. */
+.nova-app-header__right .nova-app-header-search__trigger,
+.nova-app-header__right .nova-app-header__notif-btn,
+.nova-app-header__right .nova-launchpad__trigger,
+.nova-app-header__right .nova-app-switcher__trigger {
+  width: var(--nova-app-header-action-size);
+  min-width: var(--nova-app-header-action-size);
+  height: var(--nova-app-header-action-size);
+}
+
+/* Mobile: every action stays in the bar, compact so five fit beside the menu
+   button at 320px: 32px targets (above WCAG 2.5.8's 24px), 18px icons. The
+   menu button and the avatar keep their own size. */
+
+.nova-app-header--mobile .nova-app-header__right .nova-app-header-search__trigger,
+.nova-app-header--mobile .nova-app-header__right .nova-app-header__notif-btn,
+.nova-app-header--mobile .nova-app-header__right .nova-launchpad__trigger,
+.nova-app-header--mobile .nova-app-header__right .nova-app-switcher__trigger {
+  width: var(--nova-app-header-mobile-action);
+  min-width: var(--nova-app-header-mobile-action);
+  height: var(--nova-app-header-mobile-action);
+}
+
+.nova-app-header--mobile .nova-app-header__right .nova-app-header-search__trigger svg,
+.nova-app-header--mobile .nova-app-header__right .nova-app-header__notif-btn svg,
+.nova-app-header--mobile .nova-app-header__right .nova-launchpad__trigger svg,
+.nova-app-header--mobile .nova-app-header__right .nova-app-switcher__trigger svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* ── Search trigger ── */
+
+/* Resting narrow, full width once focused. The border is drawn at rest rather
+   than on hover: a field with no bounds until you touch it reads as decoration,
+   and a border that only appears on hover also shifts the box by a pixel. */
+.nova-app-header-search.nova-app-header-search.nova-command {
+  --nova-app-header-search-width: 260px;
+  --nova-app-header-search-active-width: 400px;
+  --nova-app-header-search-height: 40px;
+
+  display: flex;
+  /* Fixed height, centred on the header row like every other control in it.
+     The results list is a static child that overflows this box, so an auto
+     height would grow the header every time the list opened. */
+  align-self: center;
+  min-height: var(--nova-app-header-search-height);
+  width: var(--nova-app-header-search-width);
+  max-width: 100%;
+  transition: width 200ms ease;
+}
+
+.nova-app-header-search.nova-app-header-search.nova-command:focus-within {
+  width: var(
+    --nova-app-header-search-active-width,
+    var(--nova-app-header-search-active-width)
+  );
+}
+
+.nova-app-header-search.nova-app-header-search.nova-command
+  .nova-command__input-wrapper {
+  border-radius: var(--nova-radius-xl);
+  align-self: stretch;
+  border: 1px solid var(--nova-border);
+  transition: border-color 150ms ease;
+}
+
+.nova-app-header-search.nova-app-header-search.nova-command
+  .nova-command__input-wrapper:hover {
+  border-color: var(--nova-border-strong);
+}
+
+.nova-app-header-search.nova-app-header-search.nova-command:focus-within
+  .nova-command__input-wrapper {
+  border-color: var(--nova-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-app-header-search.nova-app-header-search.nova-command,
+  .nova-app-header-search.nova-app-header-search.nova-command
+    .nova-command__input-wrapper {
+    transition: none;
+  }
+}
+
+.nova-app-header__search-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--nova-border);
+  border-radius: var(--nova-radius-xl);
+  background: var(--nova-bg);
+  color: var(--nova-text-muted);
+  font-family: var(--nova-app-header-font);
+  font-size: var(--nova-text-size-sm);
+  cursor: pointer;
+  transition: border-color 150ms ease;
+}
+
+.nova-app-header__search-btn:hover {
+  border-color: var(--nova-border-strong);
+}
+
+.nova-app-header__search-btn:focus-visible {
+  outline: 2px solid var(--nova-focus);
+  outline-offset: 2px;
+}
+
+/* ── Collapsible search: icon button swaps itself for the field ── */
+
+.nova-app-header-search__trigger {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  width: var(--nova-app-header-action-size);
+  height: var(--nova-app-header-action-size);
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--nova-bg);
+  box-shadow: var(--nova-shadow-soft);
+  color: var(--nova-text-secondary);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.nova-app-header-search__trigger:hover {
+  background: var(--nova-hover);
+  color: var(--nova-text);
+}
+
+.nova-app-header-search__trigger:focus-visible {
+  outline: 2px solid var(--nova-focus);
+  outline-offset: 2px;
+}
+
+/* ── Phones: full-screen search ──
+   The search icon opens the whole screen: the field pinned at the top,
+   suggestions and results scrolling underneath, the page locked behind it. */
+.nova-search-screen {
+  position: fixed;
+  inset: 0;
+  z-index: var(--nova-z-modal);
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  background: var(--nova-bg);
+  outline: none;
+  animation: nova-search-screen-in 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes nova-search-screen-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.nova-search-screen__title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.nova-search-screen__command {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.nova-search-screen__bar {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  padding: max(env(safe-area-inset-top), 12px) 12px 12px;
+  border-bottom: 1px solid var(--nova-border);
+  background: var(--nova-bg);
+}
+
+/* A phone-height field with the back chevron inside it, where the search
+   icon would sit. */
+.nova-search-screen .nova-command .nova-search-screen__field.nova-command__input-wrapper {
+  flex: 1;
+  gap: 4px;
+  height: 56px;
+  min-height: 56px;
+  padding-inline: 6px 14px;
+}
+
+.nova-search-screen__back {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: var(--nova-radius-base);
+  background: transparent;
+  color: var(--nova-text);
+  cursor: pointer;
+}
+
+.nova-search-screen__back:focus-visible {
+  outline: 2px solid var(--nova-focus);
+  outline-offset: -2px;
+}
+
+/* Pending (debouncing or loading): a thin line sweeps along the bar's edge. */
+.nova-search-screen__progress {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.nova-search-screen__progress::after {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 35%;
+  background: var(--nova-primary);
+  animation: nova-search-screen-progress 1s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  content: "";
+}
+
+.nova-search-screen__progress[data-active] {
+  opacity: 1;
+}
+
+@keyframes nova-search-screen-progress {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(300%);
+  }
+}
+
+/* Results from an older query stay readable but read as not yet current. */
+.nova-search-screen__results[data-stale] {
+  opacity: 0.55;
+  transition: opacity 150ms ease;
+}
+
+/* 16px or more keeps iOS from zooming the page when the field takes focus. */
+.nova-search-screen .nova-command__input {
+  font-size: max(16px, var(--nova-text-size-base));
+}
+
+.nova-search-screen .nova-search-screen__results.nova-command__list {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  padding: 8px 8px max(env(safe-area-inset-bottom), 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.nova-search-screen .nova-command__item {
+  min-height: 48px;
+}
+
+.nova-search-screen__hint {
+  margin: 0;
+  padding: 24px 20px;
+  font-size: var(--nova-text-size-sm);
+  color: var(--nova-text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-search-screen,
+  .nova-search-screen__progress::after {
+    animation: none;
+  }
+
+  .nova-search-screen__progress::after {
+    width: 100%;
+  }
+}
+
+.nova-app-header-search__expanded {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 400px;
+  align-self: center;
+}
+
+/* ── System title ──
+   2.4: the rail is image-only, so the app's name renders here via
+   AppHeaderTitle. One style, applied automatically by the component. */
+.nova-app-header__title {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--nova-app-header-font);
+  font-size: var(--nova-app-header-title-text-size);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  color: var(--nova-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nova-app-header__search-text {
+  color: var(--nova-text-muted);
+}
+
+.nova-app-header__search-kbd {
+  display: inline-flex;
+  align-items: center;
+  min-height: 20px;
+  padding: 0 5px;
+  border: 1px solid var(--nova-border);
+  border-radius: 4px;
+  background: var(--nova-panel-bg, var(--nova-surface-subtle));
+  font-size: var(--nova-app-header-search-kbd-text-size);
+  color: var(--nova-text-muted);
+  line-height: 1;
+  font-family: inherit;
+}
+
+/* ── Notification button ── */
+
+.nova-app-header__notif-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--nova-app-header-action-size);
+  height: var(--nova-app-header-action-size);
+  flex-shrink: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--nova-bg);
+  box-shadow: var(--nova-shadow-soft);
+  color: var(--nova-text-secondary);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.nova-app-header__notif-btn:hover {
+  background: var(--nova-surface-dark);
+  color: var(--nova-text);
+}
+
+.nova-app-header__notif-btn:focus-visible {
+  outline: 2px solid var(--nova-focus);
+  outline-offset: 2px;
+}
+
+/* Unread count, pinned to the bell's top-right. The ring in the header's own
+   surface colour separates it from the button's shadow. */
+.nova-app-header__notif-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--nova-error);
+  box-shadow: 0 0 0 2px var(--nova-bg);
+  color: var(--nova-on-error);
+  font-size: calc(10px * var(--nova-text-scale, 1));
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+/* ── Profile ──
+   Base trigger styling lives in profile-popover.css, which owns the
+   `user`/`variant` trigger. Only header-context overrides stay here. */
+
+.nova-app-header__avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--nova-primary);
+  color: var(--nova-on-primary);
+  font-size: var(--nova-text-size-xs);
+  font-weight: 700;
+  line-height: 1;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.nova-app-header__avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ── Notifications popover ── */
+
+:root[data-nova-theme="dark"],
+.dark,
+.nova-theme.dark {
+  --nova-notif-popover-bg: var(--nova-bg);
+  --nova-notif-title: var(--nova-text);
+  --nova-notif-tabs-bg: var(--nova-surface-subtle);
+  --nova-notif-tab-text: var(--nova-text-secondary);
+  --nova-notif-tab-active-bg: var(--nova-primary);
+  --nova-notif-tab-active-text: var(--nova-on-primary);
+  --nova-notif-link: var(--nova-primary-text);
+  --nova-notif-group-label: var(--nova-text-secondary);
+  --nova-notif-card-bg: var(--nova-surface-subtle);
+  --nova-notif-card-bg-hover: var(--nova-hover);
+  --nova-notif-card-title: var(--nova-text);
+  --nova-notif-card-time: var(--nova-text-secondary);
+  --nova-notif-card-text: var(--nova-text-secondary);
+  --nova-notif-unread: var(--nova-success);
+}
+
+.nova-notif-popover {
+  --nova-notif-popover-gutter: 16px;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: var(--nova-notif-popover-width, 360px);
+  max-width: calc(100vw - 16px);
+  /* Never taller than the room on the side it opens, so opened from a
+     profile-menu row on a phone it fits instead of running off screen. */
+  max-height: min(556px, var(--radix-popover-content-available-height, 556px));
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--nova-notif-popover-bg);
+  box-shadow: 0 0 4px rgb(0 0 0 / 20%);
+  border: 1px solid var(--nova-border);
+  z-index: var(--nova-z-popover);
+}
+
+.nova-notif-popover__header {
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px var(--nova-notif-popover-gutter) 0;
+  background: var(--nova-notif-popover-bg);
+}
+
+/* No hard edge under the header: the page colour fades out over the top of
+   the scrolling list, so cards dissolve into the header as they pass. */
+.nova-notif-popover__header::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  height: 16px;
+  background: linear-gradient(
+    to bottom,
+    var(--nova-notif-popover-bg),
+    transparent
+  );
+  pointer-events: none;
+}
+
+/* Title and search button share one row; the search field replaces both. */
+.nova-notif-popover__title-row,
+.nova-notif-popover__search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 24px;
+}
+
+.nova-notif-popover__title-row {
+  justify-content: space-between;
+}
+
+.nova-notif-popover__title {
+  font-size: var(--nova-text-size-base);
+  font-weight: 600;
+  line-height: 16px;
+  color: var(--nova-notif-title);
+}
+
+/* The magnifier sits inside the field, at its leading edge. */
+.nova-notif-popover__search-field {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.nova-notif-popover__search-icon {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  color: var(--nova-input-icon);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.nova-notif-popover .nova-notif-popover__search-input {
+  width: 100%;
+  padding-left: 38px;
+  padding-right: 38px;
+}
+
+.nova-notif-popover__search-input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.nova-notif-popover__search-action {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+}
+
+.nova-notif-popover__icon-btn {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--nova-input-icon);
+  cursor: pointer;
+  transition: var(--nova-close-transition);
+}
+
+.nova-notif-popover__icon-btn:hover {
+  background: var(--nova-close-hover-bg);
+  color: var(--nova-text);
+}
+
+.nova-notif-popover__icon-btn:active {
+  background: var(--nova-close-active-bg);
+  transform: scale(0.94);
+}
+
+.nova-notif-popover__search-action:active {
+  transform: translateY(-50%) scale(0.94);
+}
+
+.nova-notif-popover__icon-btn:focus-visible,
+.nova-notif-popover__mark-all:focus-visible {
+  outline: 2px solid var(--nova-focus);
+  outline-offset: 2px;
+}
+
+/* Filters on the left, "Mark all as read" on the right. */
+.nova-notif-popover__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.nova-notif-popover__mark-all {
+  flex-shrink: 0;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--nova-notif-link);
+  font: inherit;
+  font-size: var(--nova-text-size-xs);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.nova-notif-popover__mark-all:hover {
+  text-decoration: underline;
+}
+
+/* The header and the list touch: the fade, not a gap, separates them. */
+.nova-notif-popover__tabs.nova-tabs {
+  gap: 0;
+}
+
+.nova-notif-popover__tabs {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* The filters are a segmented pill: a grey track with a navy thumb on the active one. */
+.nova-notif-popover__tabs-list.nova-tabs__list {
+  flex: 1;
+  gap: 4px;
+  margin-bottom: 0;
+  padding: 4px;
+  border-bottom: none;
+  border-radius: 24px;
+  background: var(--nova-notif-tabs-bg);
+}
+
+.nova-notif-popover__tabs-list.nova-tabs__list .nova-tabs__trigger {
+  flex: 1 1 0;
+  min-height: 24px;
+  margin: 0;
+  padding: 4px 8px;
+  border: none;
+  border-radius: 24px;
+  background: transparent;
+  color: var(--nova-notif-tab-text);
+  font-size: var(--nova-text-size-xs);
+  line-height: 16px;
+}
+
+.nova-notif-popover__tabs-list.nova-tabs__list .nova-tabs__trigger[data-state="active"] {
+  background: var(--nova-notif-tab-active-bg);
+  box-shadow: 0 1px 3px rgb(32 50 152 / 10%);
+  color: var(--nova-notif-tab-active-text);
+}
+
+/* The loader at the end of the list, the sentinel for infinite scroll. */
+.nova-notif-popover__more {
+  display: flex;
+  justify-content: center;
+  padding: 4px 0 8px;
+}
+
+.nova-notif-popover__empty {
+  margin: 0;
+  padding: 28px 0;
+  color: var(--nova-text-muted);
+  font-size: var(--nova-text-size-sm);
+  text-align: center;
+}
+
+.nova-notif-popover__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  min-height: 0;
+  min-width: 0;
+  padding: 12px var(--nova-notif-popover-gutter) 24px;
+  scrollbar-width: none;
+}
+
+.nova-notif-popover__body[hidden] {
+  display: none;
+}
+
+/* The same fade at the bottom edge: the list dissolves into the panel. */
+.nova-notif-popover::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 24px;
+  border-radius: 0 0 20px 20px;
+  background: linear-gradient(
+    to top,
+    var(--nova-notif-popover-bg),
+    transparent
+  );
+  pointer-events: none;
+}
+
+/* The view-all link sits under the list, always in view; the fade moves up onto it. */
+.nova-notif-popover--with-footer::after {
+  display: none;
+}
+
+.nova-notif-popover__footer {
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+  justify-content: center;
+  padding: 12px var(--nova-notif-popover-gutter) 16px;
+  background: var(--nova-notif-popover-bg);
+}
+
+.nova-notif-popover__footer::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  height: 24px;
+  background: linear-gradient(
+    to top,
+    var(--nova-notif-popover-bg),
+    transparent
+  );
+  pointer-events: none;
+}
+
+.nova-notif-popover__view-all {
+  padding: 6px 8px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--nova-notif-title);
+  font: inherit;
+  font-size: var(--nova-text-size-sm);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.nova-notif-popover__view-all:hover {
+  color: var(--nova-notif-link);
+}
+
+.nova-notif-popover__view-all:focus-visible {
+  outline: 2px solid var(--nova-focus);
+  outline-offset: 2px;
+}
+
+.nova-notif-popover__body::-webkit-scrollbar {
+  display: none;
+}
+
+/* ── Groups ("Today", "Earlier") ── */
+
+.nova-notif-popover__group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.nova-notif-popover__group-label {
+  margin: 0;
+  color: var(--nova-notif-group-label);
+  font-size: var(--nova-text-size-xs);
+  font-weight: 600;
+  line-height: 16px;
+}
+
+.nova-notif-popover__group-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nova-notif-popover__group-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  color: var(--nova-notif-group-label);
+}
+
+.nova-notif-popover__group-items {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ── Item ──
+   A clickable item renders as a <button>, so it resets the native chrome. Only an unread
+   item sits on a card; a read item is plain. Hover underlines the title, nothing else. */
+.nova-notif-popover__item {
+  display: block;
+  width: 100%;
+  padding: 16px 12px;
+  border: none;
+  border-radius: 20px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.nova-notif-popover__item--unread {
+  background: var(--nova-notif-card-bg);
+}
+
+.nova-notif-popover__item:is(:hover, :focus-visible) .nova-notif-popover__item-title {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Forced colours drop backgrounds, so an unread item keeps a system-colour outline and its dot. */
+@media (forced-colors: active) {
+  .nova-notif-popover__item--unread {
+    border: 1px solid CanvasText;
+  }
+
+  .nova-notif-popover__dot {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+
+  .nova-notif-popover__body-time {
+    color: CanvasText;
+  }
+}
+
+.nova-notif-popover__item:focus-visible {
+  outline: 2px solid var(--nova-focus);
+  outline-offset: 2px;
+}
+
+.nova-notif-popover__item-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* The icon is never an empty gap: a row without one draws the notification bell. */
+.nova-notif-popover__item-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.nova-notif-popover__item-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  height: 16px;
+  color: var(--nova-notif-card-time);
+}
+
+.nova-notif-popover__item-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.nova-notif-popover__item-title {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--nova-notif-card-title);
+  font-size: var(--nova-text-size-xs);
+  font-weight: 600;
+  line-height: 16px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.nova-notif-popover__item-meta {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 2px 0;
+  white-space: nowrap;
+}
+
+.nova-notif-popover__body-time {
+  color: var(--nova-notif-card-time);
+  font-size: var(--nova-app-header-notif-time-text-size);
+  font-weight: 600;
+  line-height: 12px;
+}
+
+.nova-notif-popover__dot {
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--nova-notif-unread);
+}
+
+.nova-notif-popover__body-text {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--nova-notif-card-text);
+  font-size: var(--nova-text-size-xs);
+  font-weight: 500;
+  line-height: 16px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.nova-notif-popover__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── Notifications loading skeleton: card-shaped placeholders ── */
+
+.nova-notif-popover__loading {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.nova-notif-popover__skeleton {
+  padding: 16px 12px;
+  border-radius: 20px;
+  background: var(--nova-notif-card-bg);
+}
+
+.nova-notif-popover__skeleton-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nova-notif-popover__skeleton-line {
+  height: 12px;
+  border-radius: 4px;
+  background: var(--nova-hover);
+  animation: nova-skeleton-pulse 1.5s ease-in-out infinite;
+}
+
+.nova-notif-popover__skeleton-line--wide {
+  width: 85%;
+}
+
+.nova-notif-popover__skeleton-line--narrow {
+  width: 50%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-notif-popover__icon-btn {
+    transition: none;
+  }
+}
+
+@keyframes nova-skeleton-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.4;
+  }
+}
+
+/* ── Accessibility button, floating on phones ──
+   Small and quiet in the bottom-left corner by default. It can be dragged
+   anywhere; thrown at an edge (or dropped on one) it tucks into that edge
+   as a slim tab, and the tab brings it back. Inline top/left/right come from
+   the dock, so these rules hold the look, not the place. */
+.nova-a11y-dock {
+  /* The glide to the nearest snap point after a drag. */
+  --nova-app-header-a11y-snap-duration: 380ms;
+
+  position: fixed;
+  z-index: calc(var(--nova-z-overlay) - 10);
+  width: 36px;
+  height: 36px;
+  transition:
+    width var(--nova-app-header-a11y-snap-duration) cubic-bezier(0.22, 1, 0.36, 1),
+    top var(--nova-app-header-a11y-snap-duration) cubic-bezier(0.22, 1, 0.36, 1),
+    left var(--nova-app-header-a11y-snap-duration) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nova-a11y-dock[data-state="open"] {
+  z-index: var(--nova-z-popover);
+  width: 80px;
+}
+
+.nova-a11y-fab {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--nova-border);
+  border-radius: 50%;
+  background: var(--nova-surface-card);
+  box-shadow: var(--nova-shadow-soft);
+  color: var(--nova-text-secondary);
+  opacity: 0.85;
+  cursor: grab;
+  touch-action: none;
+  transition: opacity 150ms ease, var(--nova-close-transition);
+}
+
+/* Retain the quiet 36px circle with a 40px pointer target. */
+.nova-a11y-fab::after {
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  content: "";
+}
+
+.nova-a11y-dock[data-state="open"] .nova-a11y-fab {
+  opacity: 1;
+  cursor: pointer;
+  touch-action: auto;
+}
+
+.nova-a11y-fab__icon {
+  display: inline-flex;
+  animation: nova-a11y-icon-in var(--nova-motion-float-in) both;
+}
+
+@keyframes nova-a11y-icon-in {
+  from {
+    opacity: 0;
+    transform: rotate(-45deg) scale(0.7);
+  }
+}
+
+.nova-a11y-dock .nova-a11y-dock__hide {
+  inset: 0 auto auto 0;
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.7);
+  pointer-events: none;
+  transition:
+    opacity var(--nova-motion-float-out),
+    transform var(--nova-motion-float-out),
+    visibility 0s linear 120ms;
+}
+
+.nova-a11y-dock[data-state="open"] .nova-a11y-dock__hide {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  pointer-events: auto;
+  transition:
+    opacity var(--nova-motion-float-in),
+    transform var(--nova-motion-float-in);
+}
+
+.nova-a11y-fab:hover,
+.nova-a11y-fab[data-state="open"] {
+  opacity: 1;
+  color: var(--nova-text);
+}
+
+.nova-a11y-fab--dragging {
+  opacity: 1;
+  cursor: grabbing;
+  box-shadow: var(--nova-shadow-md);
+}
+
+/* Tucked: a slim tab against the edge, flat on that side. */
+.nova-a11y-tab {
+  position: fixed;
+  z-index: calc(var(--nova-z-overlay) - 10);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--nova-border);
+  background: var(--nova-surface-card);
+  box-shadow: var(--nova-shadow-soft);
+  color: var(--nova-text-secondary);
+  cursor: pointer;
+  transition: width 150ms ease;
+}
+
+.nova-a11y-tab--left {
+  border-left: none;
+  border-radius: 0 10px 10px 0;
+}
+
+.nova-a11y-tab--right {
+  border-right: none;
+  border-radius: 10px 0 0 10px;
+}
+
+.nova-a11y-tab:hover {
+  width: 24px;
+  color: var(--nova-text);
+}
+
+.nova-a11y-fab:focus-visible,
+.nova-a11y-tab:focus-visible {
+  outline: 2px solid var(--nova-primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-a11y-dock,
+  .nova-a11y-fab,
+  .nova-a11y-dock .nova-a11y-dock__hide,
+  .nova-a11y-dock[data-state="open"] .nova-a11y-dock__hide,
+  .nova-a11y-tab {
+    transition: none;
+  }
+
+  .nova-a11y-fab__icon {
+    animation: none;
+  }
+}
+
+/* ── Accessibility panel ── */
+
+.nova-a11y-panel {
+  --nova-app-header-accessibility-gap: 8px;
+  --nova-app-header-accessibility-control-radius: calc(var(--nova-radius-base) + 2px);
+  --nova-app-header-accessibility-expand-duration: 220ms;
+  /* Kept under its old name so a novaTheme() override of the width still applies. */
+  --nova-app-header-text-size-popover-width: 320px;
+
+  display: flex;
+  flex-direction: column;
+  width: var(
+    --nova-app-header-text-size-popover-width,
+    var(--nova-app-header-text-size-popover-width)
+  );
+  max-width: min(calc(100vw - 32px), var(--radix-popover-content-available-width, calc(100vw - 32px)));
+  max-height: var(--radix-popover-content-available-height, calc(100dvh - 32px));
+  overflow-y: auto;
+  padding: 8px;
+  border: 1px solid var(--nova-border);
+  border-radius: var(--nova-radius-xl);
+  background: var(--nova-bg);
+  box-shadow: var(--nova-shadow-md);
+  color: var(--nova-text);
+  font-family: var(--nova-app-header-font, var(--nova-font-body));
+  z-index: var(--nova-z-popover);
+}
+
+.nova-a11y-panel__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nova-app-header-accessibility-gap);
+  padding: 4px 4px 8px 8px;
+}
+
+.nova-a11y-panel__title {
+  font-size: var(--nova-text-size-sm);
+  font-weight: 600;
+}
+
+.nova-a11y-panel__header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.nova-a11y-panel__reset {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--nova-primary);
+  font: inherit;
+  font-size: var(--nova-text-size-xs);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.nova-a11y-panel__reset:hover:not(:disabled) {
+  background: var(--nova-close-hover-bg);
+}
+
+.nova-a11y-panel__reset:disabled {
+  color: var(--nova-text-muted);
+  cursor: default;
+}
+
+.nova-a11y-panel__section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 0;
+  border-top: 1px solid var(--nova-border-subtle);
+}
+
+.nova-a11y-panel__section:last-child {
+  padding-bottom: 0;
+}
+
+.nova-a11y-panel__section-label {
+  padding: 0 8px 4px;
+  color: var(--nova-text-muted);
+  font-size: var(--nova-text-size-xs);
+  font-weight: 600;
+}
+
+.nova-a11y-panel .nova-a11y-panel__appearance,
+.nova-a11y-panel .nova-a11y-panel__density {
+  gap: 0;
+}
+
+.nova-a11y-panel__appearance > .nova-a11y-panel__header .nova-a11y-panel__theme {
+  padding: 2px;
+  gap: 0;
+}
+
+.nova-a11y-panel__theme .nova-a11y-panel__theme-tab {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+}
+
+/* Text size and spacing: the setting on the left, − value + on the right. */
+.nova-a11y-panel__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 40px;
+  padding: 0 4px 0 8px;
+}
+
+.nova-a11y-panel__row-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--nova-text-size-sm);
+}
+
+.nova-a11y-panel__row-icon {
+  display: inline-flex;
+  color: var(--nova-text-secondary);
+}
+
+.nova-a11y-panel__stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--nova-surface-subtle);
+}
+
+.nova-a11y-panel__step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--nova-text);
+  cursor: pointer;
+  transition: var(--nova-close-transition);
+}
+
+.nova-a11y-panel__step:hover:not(:disabled) {
+  background: var(--nova-bg);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 10%);
+}
+
+.nova-a11y-panel__step:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.nova-a11y-panel__step:disabled {
+  color: var(--nova-text-muted);
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.nova-a11y-panel__step-value {
+  min-width: 64px;
+  font-size: var(--nova-text-size-xs);
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Density retains its three equal segments. */
+.nova-a11y-panel .nova-a11y-panel__density .nova-a11y-panel__segments {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px;
+  width: auto;
+  margin-inline: var(--nova-app-header-accessibility-gap);
+  padding: 3px;
+  border-radius: var(--nova-app-header-accessibility-control-radius);
+  background: var(--nova-surface-subtle);
+}
+
+.nova-a11y-panel__density .nova-a11y-panel__segment {
+  justify-content: center;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--nova-text-secondary);
+  font: inherit;
+  font-size: var(--nova-text-size-xs);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.nova-a11y-panel__segment:hover {
+  color: var(--nova-text);
+}
+
+.nova-a11y-panel__segment[data-state="active"] {
+  font-weight: 600;
+}
+
+.nova-a11y-panel__more {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: calc(100% - 2 * var(--nova-app-header-accessibility-gap));
+  min-height: 40px;
+  margin: var(--nova-app-header-accessibility-gap);
+  /* A plain disclosure: the label and chevron, no filled surface, lined up with the section labels above. */
+  padding: 0;
+  border: none;
+  border-radius: var(--nova-app-header-accessibility-control-radius);
+  background: transparent;
+  color: var(--nova-text-secondary);
+  font: inherit;
+  font-size: var(--nova-text-size-xs);
+  cursor: pointer;
+}
+
+.nova-a11y-panel__more:hover {
+  color: var(--nova-text);
+}
+
+.nova-a11y-panel__more[aria-expanded="false"] {
+  margin-bottom: 0;
+}
+
+.nova-a11y-panel__more-icon {
+  /* The caret is drawn 40/256 inside its box; pull the box out by that much so the
+     caret sits as far from the right edge as the label does from the left. */
+  margin-inline-end: calc(-1em * 40 / 256);
+  font-size: 14px;
+  transition: transform var(--nova-app-header-accessibility-expand-duration) ease;
+}
+
+.nova-a11y-panel__more-icon--open {
+  transform: rotate(180deg);
+}
+
+/* Keep the controls mounted so folding follows their natural height. */
+.nova-a11y-panel__more-panel {
+  display: grid;
+  grid-template-rows: 1fr;
+  margin-inline: var(--nova-app-header-accessibility-gap);
+  opacity: 1;
+  visibility: visible;
+  transition:
+    grid-template-rows var(--nova-app-header-accessibility-expand-duration) ease,
+    opacity var(--nova-app-header-accessibility-expand-duration) ease,
+    visibility 0s linear 0s;
+}
+
+.nova-a11y-panel__more-panel[data-state="collapsed"] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--nova-app-header-accessibility-expand-duration) ease,
+    opacity var(--nova-app-header-accessibility-expand-duration) ease,
+    visibility 0s linear var(--nova-app-header-accessibility-expand-duration);
+}
+
+/* Switches: the label on the left, the switch at the row's end. */
+.nova-a11y-panel__toggles {
+  min-height: 0;
+  overflow: hidden;
+  gap: 0;
+}
+
+.nova-a11y-panel .nova-a11y-panel__toggle {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 40px;
+  padding: 0 8px;
+  border-radius: var(--nova-radius-base);
+  font-size: var(--nova-text-size-sm);
+}
+
+.nova-a11y-panel .nova-a11y-panel__toggle:hover {
+  background: var(--nova-hover);
+}
+
+.nova-a11y-panel__step:focus-visible,
+.nova-a11y-panel__segment:focus-visible,
+.nova-a11y-panel__more:focus-visible,
+.nova-a11y-panel__reset:focus-visible {
+  outline: 2px solid var(--nova-primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-app-header--plain {
+    transition: none;
+  }
+
+  .nova-app-header__page-context > .nova-app-header__title,
+  .nova-app-header__page-compact {
+    transition: none;
+  }
+
+  .nova-app-header__notif-btn,
+  .nova-app-header__profile,
+  .nova-app-header__menu-btn,
+  .nova-a11y-panel__step,
+  .nova-a11y-panel .nova-a11y-panel__more-panel,
+  .nova-a11y-panel__more-icon {
+    transition: none;
+  }
+}
+
+/* The page behind an open header popover is dimmed and blurred by the shared
+   backdrop (backdrop.css). The search results lift the header above it so the
+   field can rise too, then cover the header with the same backdrop: only the
+   field and its results stay lit. A click on that cover is an outside click,
+   so it closes the results. */
+body:has(.nova-command__popover[data-backdrop][data-state="open"]) .nova-app-header {
+  z-index: var(--nova-z-popover);
+}
+
+body:has(.nova-command__popover[data-backdrop][data-state="open"]) .nova-app-header::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  background: var(--nova-overlay);
+  backdrop-filter: blur(var(--nova-overlay-blur));
+  animation: nova-backdrop-in 180ms ease;
+}
+
+/* The plain header's hairline sits outside the padding box, so the cover
+   reaches down over it. */
+body:has(.nova-command__popover[data-backdrop][data-state="open"])
+  .nova-app-header--plain::after {
+  bottom: -1px;
+}
+
+body:has(.nova-command__popover[data-backdrop][data-state="open"]) .nova-app-header-search {
+  position: relative;
+  z-index: 2;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  body:has(.nova-command__popover[data-backdrop][data-state="open"]) .nova-app-header::after {
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body:has(.nova-command__popover[data-backdrop][data-state="open"]) .nova-app-header::after {
+    animation: none;
+  }
+}
+
+/* Phone: the notification and accessibility popovers match the Launchpad panel,
+   the page width minus a 16px gutter on each side. Radix clamps them into
+   that gutter, so all three sit centred whichever header icon opened them. */
+@media (width <= 640px) {
+  .nova-notif-popover,
+  .nova-a11y-panel {
+    width: calc(100vw - 32px);
+    max-width: none;
+  }
+}

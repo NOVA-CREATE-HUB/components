@@ -1,0 +1,131 @@
+export const meta = {
+  title: "PhoneNumberInput",
+  description: "Phone input with country codes",
+  category: "Components",
+  keywords: ["phone number", "phone input", "country code", "dial code", "telephone"],
+  since: "1.9.0",
+  status: "stable",
+  related: ["country-selector", "network-operator", "form-field"],
+  import: "@nova-create-hub/components",
+};
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { PhoneNumberInputPreview } from "../previews/code/PhoneNumberInputPreview";
+import phoneNumberInputSource from "../previews/examples/phone-number-input.example.tsx?raw";
+import { PhoneNumberInputFormPreview } from "../previews/code/PhoneNumberInputFormPreview";
+import phoneNumberInputFormSource from "../previews/examples/phone-number-input-form.example.tsx?raw";
+import { PhoneNumberInputFieldPreview } from "../previews/code/PhoneNumberInputFieldPreview";
+import phoneNumberInputFieldSource from "../previews/examples/phone-number-input-field.example.tsx?raw";
+
+# PhoneNumberInput
+
+Phone number input with a country code selector (flag + dial code prefix). Built on `@radix-ui/react-popover` with NOVA CREATE HUB styling. Auto-detects the country from the number prefix as the user types. Supports controlled and uncontrolled value.
+
+Flags are real SVG icons from [`country-flag-icons`](https://www.npmjs.com/package/country-flag-icons), not emoji — they render consistently across operating systems and browsers (unlike emoji flags, which some platforms render as a two-letter country code instead of a flag).
+
+## Example
+
+<ExampleTabs title="Variants" preview={<PhoneNumberInputPreview />} code={phoneNumberInputSource} />
+
+## What the field accepts
+
+The field holds the national number, the digits after the country code. A person can type it the way they dial it, with the leading trunk `0` (`0241234567` in Ghana, `07400 123456` in the UK), but the `0` is never shown and never reaches the value: the field shows `24 123 4567` and `onChange` gets `"+233241234567"`. Where the leading digit belongs to the number, as in Italy (`06 1234 5678`), it stays.
+
+Entry stops at the longest number the selected country allows, as `libphonenumber-js` reports it: typing past it does nothing and a paste is cut to fit. Changing the country keeps the digits and applies the new country's limit. Letters and symbols are ignored.
+
+It works the same uncontrolled, controlled with `value` and `onChange` from `useState`, and under react-hook-form with `Controller` or `useController`. The country you pick stays picked, including while the field is empty.
+
+## Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `value` | `string` | — | Full phone number value (e.g. `"+2332054321022"`) |
+| `onChange` | `(value: string, details: PhoneNumberChangeDetails) => void` | none | Called with the E.164 string (`"+233241234567"`), then its parts: `countryCode` (`"GH"`), `dialCode` (`"+233"`), `nationalNumber` (`"241234567"`) and `e164`. Passing `field.onChange` from react-hook-form stores the E.164 string. |
+| `placeholder` | `string` | An example number of the selected country | Hint in the empty number box. It follows the country ("23 123 4567" for Ghana); `""` shows none. |
+| `defaultCountry` | `string` | `"GH"` | Country selected when the value does not name one. Ghana by default. |
+| `invalid` | `boolean` | `false` | Show error border styling |
+| `disabled` | `boolean` | `false` | Disable interaction |
+| `name` | `string` | — | Form field name (for react-hook-form) |
+| `classNames` | `PhoneNumberInputClassNames` | — | Part-level class overrides |
+| `className` | `string` | — | Merged onto the root element |
+
+Also accepts remaining `HTMLAttributes<HTMLDivElement>`, excluding `onChange`, `value`, and `defaultValue`.
+
+## Field composition (label, optional tag, hint, error)
+
+<ExampleTabs
+  title="Field + FieldLabel + FieldControl + FieldDescription/FieldError"
+  preview={<PhoneNumberInputFieldPreview />}
+  code={phoneNumberInputFieldSource}
+/>
+
+## Form validation
+
+<ExampleTabs title="Zod validation" preview={<PhoneNumberInputFormPreview />} code={phoneNumberInputFormSource} />
+
+## Usage with react-hook-form
+
+```tsx
+import { useForm } from "react-hook-form";
+import { Form, FormField, Field, FieldControl, FieldLabel, FieldError, PhoneNumberInput } from "@nova-create-hub/components";
+
+function PhoneForm() {
+  const form = useForm<{ phone: string }>({ defaultValues: { phone: "" } });
+
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit((d) => console.log(d.phone))}>
+        <FormField
+          control={form.control}
+          name="phone"
+          rules={{ required: "Phone number is required" }}
+          render={({ field, fieldState }) => (
+            <Field invalid={!!fieldState.error}>
+              <FieldLabel>Phone number</FieldLabel>
+              <FieldControl>
+                <PhoneNumberInput value={field.value} onChange={field.onChange} />
+              </FieldControl>
+              <FieldError>{fieldState.error?.message}</FieldError>
+            </Field>
+          )}
+        />
+      </form>
+    </Form>
+  );
+}
+```
+
+## Types
+
+### `PhoneNumberInputProps`
+
+See the props table above.
+
+### `PhoneNumberInputClassNames`
+
+| Key | Applied to |
+|-----|------------|
+| `root` | Root wrapper (`.nova-phone-number-input`) |
+| `prefix` | Country code prefix (`.nova-phone-number-input__prefix`) |
+| `input` | Phone number input (`.nova-phone-number-input__input`) |
+| `dropdown` | Country code dropdown (`.nova-phone-number-input__dropdown`) |
+
+## Design tokens
+
+| Token | Default | Used for |
+|-------|---------|----------|
+| `--nova-radius-base` | `8px` | Input border radius |
+| `--nova-phone-number-input-font` | `var(--nova-font-body)` | Font family for the phone number input field |
+| `--nova-phone-number-input-dropdown-font` | `var(--nova-font-body)` | Font family for the country dropdown search input and option list |
+| `--nova-phone-number-input-height` | `40px` | Root height |
+| `--nova-phone-number-input-dropdown-width` | `320px` | Country dropdown width |
+| `--nova-phone-number-input-dropdown-max-height` | `300px` | Country dropdown max height before scrolling |
+| `--nova-text-size-base` | `14px` | Prefix, input, search input, and option font size |
+
+## Notes
+
+- Country auto-detection: as the user types, the component matches the prefix against dial codes and updates the selected country. The sorted check uses longest dial code first to avoid partial matches (e.g., `+233` matches Ghana, not `+23`).
+- Countries are from the `countries` utility — same dataset used by the deprecated `CountrySelector`.
+- The value includes the full number with the dial code prefix (e.g. `+2332054321022`). The `+` prefix is always included.
+- Changing the country dropdown updates the dial code prefix in the input value.
+- Each flag icon renders with `role="img"` and an `aria-label` of `"{country name} flag"` for accessibility.

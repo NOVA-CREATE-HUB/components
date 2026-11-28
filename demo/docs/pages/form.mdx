@@ -1,0 +1,206 @@
+export const meta = {
+  title: "Form",
+  description: "Form field primitives",
+  category: "Components",
+  keywords: ["form", "field", "input", "textarea", "rich text", "editor", "label", "form validation"],
+  since: "1.8.0",
+  status: "stable",
+  related: ["form-field", "dropdown", "modal"],
+  import: "@nova-create-hub/components",
+};
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { FieldPreview } from "../previews/code/FieldPreview";
+import { FormModalPreview } from "../previews/code/FormModalPreview";
+import { RichTextPreview } from "../previews/code/RichTextPreview";
+import fieldSource from "../previews/examples/field.example.tsx?raw";
+import formModalSource from "../previews/examples/form-modal.example.tsx?raw";
+import richTextSource from "../previews/examples/rich-text.example.tsx?raw";
+
+# Form
+
+Accessible form building blocks with NOVA CREATE HUB styling. Compose `Field` with `Input` or `Textarea` for labels, helper text, errors, and control wiring.
+
+`FieldControl` can contain a layout wrapper. Its first rendered input, select, textarea, button or widget-role element receives the field's id, invalid state and descriptions; decorative icons and hidden controls are skipped. A widget container such as `role="radiogroup"` is named by `FieldLabel` through `aria-labelledby`. Existing wrapper refs and classes are retained. A fragment gets a layout-neutral scope; direct controls still receive their props through the slot.
+
+Native controls and standard library controls nested through host elements or fragments receive these props during rendering too, so their label links and validation state are present in server-rendered HTML. Opaque components keep their original children; controls inside wrappers such as `Tooltip` or a Popover trigger are discovered after hydration. For server-rendered custom controls, put the layout outside `FieldControl` and pass that control as its direct child, forwarding id and ARIA props to its actual control.
+
+Changing the first control preserves the other controls' element types and keys, keeping entered values, focus and uncontrolled switch state. A valid Field preserves a control's own `aria-invalid` state.
+
+An opaque component whose children contain elements defers render-time assignment, including for later siblings, until the rendered control can be found after hydration. Plain text and numbers, such as a text-only Badge, remain transparent to assignment. Controls produced by childless app components also get their final association after hydration.
+
+If DOM lookup chooses a different control from the render-time pick, React restores that earlier pick's original id and ARIA props, including its own invalid state and descriptions. The DOM scope then manages the actual control, preserving the other controls' attributes through later changes.
+
+Composite controls read Field's validation state. UploadField's `id` names the native file input, OtpInput's `id` names its first cell, and PhoneNumberInput's `id` and ARIA props go to the telephone input. The country selector keeps its own name. RadioGroup uses FieldLabel to name the group in either the direct or wrapped form. A nested Field or FieldControl owns its own control; an outer scope never rewrites it.
+
+For [react-hook-form](https://react-hook-form.com/) integration, see [FormField](/docs/form-field).
+
+## Example
+
+<ExampleTabs
+  title="Field layout"
+  preview={<FieldPreview />}
+  code={fieldSource}
+/>
+
+## Form inside a Modal, with an async submit
+
+The most common real-world shape: a `Form` inside a `Modal`, submitting asynchronously. No
+`<form>` element is needed — call `form.handleSubmit(onSubmit)` from the submit button's
+`onClick`. Async option loading (a `Dropdown` disabled with a loading placeholder), a root-level
+error surfaced via `form.setError("root", ...)` on failure, and a submit `Button` using
+`loading`/`loadingLabel` all come from one real pattern (a "create user" modal).
+
+<ExampleTabs
+  title="Async create-user form in a Modal"
+  preview={<FormModalPreview />}
+  code={formModalSource}
+/>
+
+## Rich text
+
+`Textarea richText` edits formatted text: two heading levels, bold, italic, underline, bulleted and
+numbered lists. The value is HTML (`""` when empty), read with `onValueChange` or the usual
+`onChange`, whose target carries the field's `name` and `value`. With `react-hook-form`'s `register`,
+`defaultValues`, `reset` and `setValue` show in the editor, and leaving it counts as a blur for
+`mode: "onBlur"`. `readOnly` shows the content with no toolbar, and `FieldControl`'s `aria-invalid`
+marks it invalid. `maxLength` and `showCount` count the characters of text, not of the HTML around
+them. The editor loads on first use, so plain textareas carry none of it.
+`RichTextContent` shows the saved HTML, rebuilt from the same short list of tags with every
+attribute removed; place it in an `OfficialDocument` for the formal page.
+
+<ExampleTabs title="Policy text, edited and shown as an official document" preview={<RichTextPreview />} code={richTextSource} />
+
+## Field anatomy
+
+```tsx
+<Field invalid={hasError}>
+  <FieldLabel>Email</FieldLabel>
+  <FieldControl>
+    <Input type="email" />
+  </FieldControl>
+  <FieldDescription>Helper text</FieldDescription>
+  <FieldError>Error message</FieldError>
+</Field>
+```
+
+`FieldControl` merges `id`, `aria-invalid`, and `aria-describedby` onto the child control.
+
+## Components
+
+### `Field`
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `invalid` | `boolean` | `false` | Marks the field invalid for styling and `aria-invalid` on the control |
+| `classNames` | `FieldClassNames` | — | Part-level class overrides |
+| `className` | `string` | — | Merged onto the root |
+
+### `FieldLabel` / `FieldDescription` / `FieldError` / `FieldControl`
+
+Compound parts for label, helper text, error message, and the control slot. Each accepts `classNames` for its part and `className` on the rendered element.
+
+### `Input`
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `invalid` | `boolean` | `false` | Error border and `aria-invalid` |
+| `classNames` | `InputClassNames` | — | `{ root }` class override |
+| `className` | `string` | — | Merged onto the `<input>` |
+
+Also accepts standard native `input` attributes. Uses `forwardRef` for library integrations.
+
+### `Textarea`
+
+Same props as `Input`, for `<textarea>`, plus:
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `showCount` | `boolean` | `false` | Shows how much is typed, as `12/200` when `maxLength` is set |
+| `richText` | `boolean` | `false` | Edits headings, bold, italic, underline and lists; the value is HTML |
+| `onValueChange` | `(value: string) => void` | None | Called with the text, or the HTML in rich text mode, on every edit |
+| `richTextLabels` | `Partial<RichTextLabels>` | English names | Toolbar button names, for a translated interface |
+| `classNames` | `TextareaClassNames` | None | `{ root, group, count, toolbar, editor }` class overrides |
+
+### `RichTextContent`
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `html` | `string` | None | HTML from `Textarea richText`; anything outside its tags is unwrapped to text |
+| `classNames` | `RichTextContentClassNames` | None | `{ root }` class override |
+| `className` | `string` | None | Merged onto the root |
+
+`sanitizeRichText(html)` returns the same cleaned HTML as a string, for a value sent elsewhere, and `isEmptyRichText(html)` is true when the HTML holds no words (an emptied editor, empty headings, a non-breaking space), for a required-field check.
+
+## Types
+
+### `FieldClassNames`
+
+| Key | Applied to |
+|-----|------------|
+| `root` | `.nova-field` |
+| `label` | `.nova-field__label` |
+| `description` | `.nova-field__description` |
+| `error` | `.nova-field__error` |
+| `control` | Merged onto the slotted control |
+
+### `InputClassNames` / `TextareaClassNames`
+
+| Key | Applied to |
+|-----|------------|
+| `root` | `.nova-input` / `.nova-textarea`, or `.nova-rich-text` with `richText` |
+| `group` | `.nova-textarea-group`, with `showCount` only |
+| `count` | `.nova-textarea__count`, with `showCount` only |
+| `toolbar` | `.nova-rich-text__toolbar`, with `richText` only |
+| `editor` | `.nova-rich-text__editor`, with `richText` only |
+
+### `RichTextLabels`
+
+| Key | Default |
+|-----|---------|
+| `toolbar` | `"Formatting"` |
+| `heading` | `"Heading"` |
+| `subheading` | `"Subheading"` |
+| `bold` | `"Bold"` |
+| `italic` | `"Italic"` |
+| `underline` | `"Underline"` |
+| `bulletList` | `"Bulleted list"` |
+| `numberedList` | `"Numbered list"` |
+
+### `RichTextContentProps` / `RichTextContentClassNames`
+
+See `RichTextContent` above; `classNames.root` applies to `.nova-rich-text-content`.
+
+## Design tokens
+
+### Input
+
+| Token | Default | Used for |
+|-------|---------|----------|
+| `--nova-input-font` | `var(--nova-font-body)` | Font family override |
+
+### Textarea
+
+| Token | Default | Used for |
+|-------|---------|----------|
+| `--nova-textarea-font` | `var(--nova-font-body)` | Font family override |
+
+### Field
+
+| Token | Default | Used for |
+|-------|---------|----------|
+| `--nova-field-font` | `var(--nova-font-body)` | Font family override |
+
+## Notes
+
+- Inputs match Dropdown trigger sizing (`40px` height) and use `--nova-*` tokens for borders, focus, and error states.
+- `FieldDescription` and `FieldError` only render when they have children.
+- Pair with [FormField](/docs/form-field) for react-hook-form and Zod validation.
+
+## Do
+
+- For required-field indication across a whole form, add one line near the top (e.g. `<p className="text-sm text-error -mt-2">All fields are required</p>`) instead of a `*` on every label.
+
+## Don't
+
+- Don't wrap fields in unnecessary extra divs, or add labels/descriptions the design doesn't call for.

@@ -1,0 +1,191 @@
+.nova-app-layout {
+  --nova-app-layout-gap: 1rem;
+  --nova-app-layout-body-gap: var(--nova-app-layout-gap, 1rem);
+  --nova-app-layout-padding: 2rem;
+  --nova-panel-bg: var(--nova-surface-subtle);
+  --nova-panel-radius: var(--nova-radius-2xl);
+  --nova-app-layout-font: var(--nova-font-body);
+
+  box-sizing: border-box;
+
+  display: flex;
+  flex-direction: row;
+  background: var(--nova-main-bg);
+  font-family: var(--nova-app-layout-font);
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ── Default arrangement: everything flush ── */
+
+/* Above the header: this wrapper caps the mobile drawer and backdrop inside it. */
+.nova-app-layout__sidebar {
+  flex-shrink: 0;
+  position: relative;
+  z-index: calc(var(--nova-z-header) + 1);
+  width: max-content;
+  height: 100%;
+  padding: 0;
+}
+
+.nova-app-layout__body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+
+  gap: 0;
+  padding: 0;
+  border-radius: 0;
+  overflow: hidden auto;
+  scrollbar-width: none;
+}
+
+.nova-app-layout__body::-webkit-scrollbar {
+  display: none;
+}
+
+/* Header inset matches the content's, so search and page title align. */
+.nova-app-layout__body > .nova-app-header {
+  --nova-header-px: var(--nova-app-layout-padding);
+}
+
+.nova-app-layout__breadcrumb {
+  flex-shrink: 0;
+  padding: var(--nova-app-layout-padding)
+    var(--nova-app-layout-padding) 0;
+}
+
+.nova-app-layout__content {
+  flex: 1;
+  box-sizing: border-box;
+  padding: var(--nova-app-layout-padding);
+  background: transparent;
+  border-radius: 0;
+}
+
+@media (width <= 768px) {
+  .nova-app-layout {
+    --nova-app-layout-padding: 1rem;
+  }
+}
+
+/* ── Panel arrangement: the pre-2.3 default, inset and rounded ── */
+
+.nova-app-layout--panel .nova-app-layout__sidebar {
+  padding: var(--nova-app-layout-gap, 1rem);
+  padding-right: 0;
+}
+
+.nova-app-layout--panel .nova-app-layout__body {
+  gap: var(--nova-app-layout-body-gap);
+  padding: var(--nova-app-layout-gap, 1rem);
+  border-radius: var(--nova-panel-radius);
+
+  --nova-scroll-fade: 1;
+  --nova-scroll-fade-height: calc(var(--nova-app-layout-body-gap) * 3);
+  --nova-scroll-fade-width: 100%;
+}
+
+.nova-app-layout--panel .nova-app-layout__body > .nova-app-header {
+  --nova-header-px: var(--nova-app-layout-body-gap);
+}
+
+.nova-app-layout--panel .nova-app-layout__body::before,
+.nova-app-layout--panel .nova-app-layout__body::after {
+  content: "";
+  position: fixed;
+  display: block;
+  width: var(--nova-scroll-fade-width);
+  pointer-events: none;
+  z-index: 1;
+  flex-shrink: 0;
+  left: 0;
+  right: 0;
+  opacity: calc(var(--nova-scroll-fade) * 1);
+}
+
+.nova-app-layout--panel .nova-app-layout__body::before {
+  top: 0;
+  height: var(--nova-scroll-fade-top-height, var(--nova-scroll-fade-height));
+  background: linear-gradient(to bottom, var(--nova-main-bg), transparent);
+}
+
+.nova-app-layout--panel .nova-app-layout__body::after {
+  bottom: 0;
+  height: var(--nova-scroll-fade-height);
+  background: linear-gradient(to top, var(--nova-main-bg), transparent);
+}
+
+.nova-app-layout--panel .nova-app-layout__breadcrumb {
+  padding: 0 var(--nova-app-layout-body-gap);
+}
+
+.nova-app-layout--panel .nova-app-layout__content {
+  background: var(--nova-panel-bg);
+  border-radius: var(--nova-panel-radius);
+  padding: var(--nova-app-layout-body-gap);
+}
+
+/* ── Stacked arrangement: full-width header on top, sidebar + content below ── */
+
+.nova-app-layout--stacked {
+  flex-direction: column;
+}
+
+.nova-app-layout--stacked .nova-app-layout__breadcrumb {
+  padding: var(--nova-app-layout-body-gap)
+    var(--nova-app-layout-body-gap) 0;
+}
+
+.nova-app-layout--stacked .nova-app-layout__content {
+  background: var(--nova-main-bg);
+  padding: var(--nova-app-layout-gap, 1rem);
+  border-radius: 0;
+}
+
+.nova-app-layout__row {
+  display: flex;
+  flex-direction: row;
+  flex: 1;
+  min-height: 0;
+}
+
+.nova-app-layout__main {
+  /* A column whose content grows, so a docked notifications row sits at the bottom of the column on a short page. */
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+}
+
+/* ── Skip link: off screen until it takes focus, then over the top left corner ── */
+
+.nova-app-layout__skip-link {
+  position: fixed;
+  top: var(--nova-app-layout-gap, 1rem);
+  left: var(--nova-app-layout-gap, 1rem);
+  z-index: var(--nova-z-toast);
+  padding: 0.625rem 1rem;
+  border-radius: var(--nova-radius-base);
+  background: var(--nova-primary);
+  color: var(--nova-on-primary);
+  font-size: var(--nova-text-size-base);
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: var(--nova-shadow-lg);
+  transform: translateY(calc(-100% - 2rem));
+}
+
+.nova-app-layout__skip-link:focus {
+  transform: none;
+  outline: 2px solid var(--nova-focus);
+  outline-offset: 2px;
+}
+
+/* The main landmark takes focus only from the skip link; the content shows no ring. */
+.nova-app-layout__content:focus {
+  outline: none;
+}

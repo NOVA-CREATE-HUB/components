@@ -1,0 +1,200 @@
+:root {
+  --nova-logo-intro-ink: var(--nova-secondary);
+  --nova-logo-intro-label-text-size: var(--nova-text-size-sm);
+}
+
+.nova-logo-intro {
+  --nova-logo-intro-ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  color: var(--nova-text-secondary);
+}
+
+.nova-logo-intro__seal {
+  width: var(--nova-logo-intro-size);
+  height: var(--nova-logo-intro-size);
+  overflow: visible;
+  animation: nova-logo-intro-settle 1800ms var(--nova-logo-intro-ease) both;
+}
+
+.nova-logo-intro__label {
+  font-family: var(--nova-font-body);
+  font-size: var(--nova-logo-intro-label-text-size);
+  animation: nova-logo-intro-fade 400ms ease 1500ms both;
+}
+
+.nova-logo-intro__label--hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.nova-logo-intro__art--dark {
+  display: none;
+}
+
+:is(:root[data-nova-theme="dark"], :root[data-nova-theme="dark"], .dark, .nova-theme[data-nova-theme="dark"], .nova-theme[data-nova-theme="dark"]) .nova-logo-intro__art--dark {
+  display: inline;
+}
+
+:is(:root[data-nova-theme="dark"], :root[data-nova-theme="dark"], .dark, .nova-theme[data-nova-theme="dark"], .nova-theme[data-nova-theme="dark"]) .nova-logo-intro__art--light {
+  display: none;
+}
+
+/* Construction lines: drawn first, gone once the seal stands. */
+.nova-logo-intro__guides {
+  fill: none;
+  stroke: var(--nova-logo-intro-ink);
+  stroke-width: 1;
+  stroke-linecap: round;
+  animation: nova-logo-intro-guides-out 500ms ease 1700ms both;
+}
+
+.nova-logo-intro__guide,
+.nova-logo-intro__axis {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: nova-logo-intro-draw 800ms var(--nova-logo-intro-ease) both;
+}
+
+.nova-logo-intro__guide--inner {
+  animation-delay: 160ms;
+}
+
+.nova-logo-intro__axis {
+  stroke-width: 0.6;
+  opacity: 0.55;
+  animation-duration: 600ms;
+  animation-delay: 80ms;
+}
+
+.nova-logo-intro__tick {
+  opacity: 0;
+  animation: nova-logo-intro-fade 240ms ease both;
+}
+
+.nova-logo-intro__tick--0 { animation-delay: 120ms; }
+.nova-logo-intro__tick--1 { animation-delay: 190ms; }
+.nova-logo-intro__tick--2 { animation-delay: 260ms; }
+.nova-logo-intro__tick--3 { animation-delay: 330ms; }
+.nova-logo-intro__tick--4 { animation-delay: 400ms; }
+.nova-logo-intro__tick--5 { animation-delay: 470ms; }
+.nova-logo-intro__tick--6 { animation-delay: 540ms; }
+.nova-logo-intro__tick--7 { animation-delay: 610ms; }
+
+/* The lettering band sweeps clockwise from the top. The dash is a little longer than the circle, so its two ends
+   overlap at the top instead of meeting there, where anti-aliasing would leave a hairline through the lettering. */
+.nova-logo-intro__band-sweep {
+  stroke-dasharray: 1.02;
+  stroke-dashoffset: 1.02;
+  animation: nova-logo-intro-draw 1000ms cubic-bezier(0.65, 0, 0.35, 1) 500ms both;
+}
+
+/* The emblem grows out of the centre and settles. */
+.nova-logo-intro__core-grow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nova-logo-intro-grow 800ms cubic-bezier(0.34, 1.4, 0.64, 1) 1050ms both;
+}
+
+/* The wait itself: a gold arc circling the finished seal. */
+.nova-logo-intro__orbit {
+  fill: none;
+  stroke: var(--nova-logo-intro-ink);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 0.16 0.84;
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation:
+    nova-logo-intro-fade 400ms ease 1800ms both,
+    nova-logo-intro-orbit 1400ms linear 1800ms infinite;
+}
+
+@keyframes nova-logo-intro-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes nova-logo-intro-grow {
+  from {
+    transform: scale(0);
+  }
+
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes nova-logo-intro-fade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes nova-logo-intro-guides-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes nova-logo-intro-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes nova-logo-intro-settle {
+  from {
+    transform: scale(0.92);
+  }
+
+  to {
+    transform: scale(1);
+  }
+}
+
+/* Without motion the seal stands complete: the masks are open and the guides are gone. A no-animate parent (a Modal
+   or Sheet) stops every animation inside it, so it is matched on any ancestor as well as on the intro. The library's
+   own reduced-motion setting shortens durations but keeps delays, so it gets the same finished seal. */
+html[data-nova-motion="reduce"] :is(.nova-logo-intro__seal, .nova-logo-intro__label, .nova-logo-intro__band-sweep, .nova-logo-intro__core-grow) {
+  animation: none;
+}
+
+:is([data-nova-no-animate], html[data-nova-motion="reduce"]) .nova-logo-intro__band-sweep {
+  stroke-dashoffset: 0;
+}
+
+:is([data-nova-no-animate], html[data-nova-motion="reduce"]) :is(.nova-logo-intro__guides, .nova-logo-intro__orbit) {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-logo-intro__seal,
+  .nova-logo-intro__label,
+  .nova-logo-intro__band-sweep,
+  .nova-logo-intro__core-grow {
+    animation: none;
+  }
+
+  .nova-logo-intro__band-sweep {
+    stroke-dashoffset: 0;
+  }
+
+  .nova-logo-intro__guides,
+  .nova-logo-intro__orbit {
+    display: none;
+  }
+}

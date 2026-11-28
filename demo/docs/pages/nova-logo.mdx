@@ -1,0 +1,42 @@
+export const meta = {
+  title: "NovaLogo",
+  description: "The NOVA CREATE HUB seal and wordmark, in the variant that reads on its surface",
+  category: "Components",
+  keywords: ["logo", "seal", "brand", "wordmark", "crest"],
+  since: "2.8.0",
+  status: "stable",
+  related: ["logo-intro", "login-screen", "sidebar"],
+  import: "@nova-create-hub/components",
+};
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { NovaLogoPreview } from "../previews/code/NovaLogoPreview";
+import novaLogoSource from "../previews/examples/nova-logo.example.tsx?raw";
+
+# NovaLogo
+
+The NOVA CREATE HUB logo, issued by the library so that an app carries no logo file of its own. It follows the theme, or takes a named surface.
+
+## Example
+
+<ExampleTabs
+  title="Theme, light, dark and photo surfaces"
+  preview={<NovaLogoPreview />}
+  code={novaLogoSource}
+/>
+
+## Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `layout` | `"seal" \| "lockup"` | `"seal"` | The seal alone, or the seal beside the NOVA CREATE HUB wordmark. |
+| `surface` | `"auto" \| "light" \| "dark" \| "photo"` | `"auto"` | What the logo sits on. `auto` follows the theme. |
+| `height` | `number` | `40` | Height in pixels. The width follows the artwork. |
+| `alt` | `string` | `"NOVA CREATE HUB"` | Accessible name. Pass an empty string beside text that already names NOVA CREATE HUB. |
+| `className` | `string` | none | Merged onto the root. |
+
+## Notes
+
+- Each variant was chosen by measured contrast. On a light page the navy-edged mark holds 13:1 at its outline; on a dark page the gold-edged seal holds 5.4:1 and the all-gold lockup 6:1; on a photograph gold and navy both fall under 3:1, so the white mark is used.
+- `NOVA_LOGO_ART` exposes the same files as URLs for a place that needs one, such as a document letterhead.
+- LoginScreen, ErrorScreen, the brand Sidebar and LogoIntro draw from the same files.

@@ -1,0 +1,74 @@
+/* PageBanner: a quiet context card at the top of a page. Icon chip on the
+   left, title and description in the middle, optional action on the right.
+   Narrow, the action drops under the text on the right. */
+.nova-page-banner {
+  --nova-page-banner-font: var(--nova-font-body);
+  --nova-page-banner-icon-size: 40px;
+
+  container-type: inline-size;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  width: 100%;
+  padding: 20px 24px;
+  border-radius: var(--nova-radius-xl);
+  background: var(--nova-surface-card);
+  box-shadow: var(--nova-shadow-soft);
+  font-family: var(--nova-page-banner-font);
+  color: var(--nova-text);
+}
+
+.nova-page-banner__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--nova-page-banner-icon-size);
+  height: var(--nova-page-banner-icon-size);
+  border: 1px solid var(--nova-border);
+  border-radius: 50%;
+  background: var(--nova-bg);
+  color: var(--nova-text-secondary);
+}
+
+.nova-page-banner__icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.nova-page-banner__content {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nova-page-banner__title {
+  font-size: var(--nova-text-size-base);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--nova-text);
+}
+
+.nova-page-banner__description {
+  font-size: var(--nova-text-size-sm);
+  line-height: 1.5;
+  color: var(--nova-text-secondary);
+}
+
+.nova-page-banner__action {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  font-size: var(--nova-text-size-sm);
+  font-weight: 600;
+}
+
+@container (width < 520px) {
+  .nova-page-banner__action {
+    flex-basis: 100%;
+    justify-content: flex-end;
+  }
+}

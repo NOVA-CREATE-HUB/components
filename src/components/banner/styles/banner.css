@@ -1,0 +1,246 @@
+/* Banner: full-width page-level notice with a 4px accent bar. The accent,
+   the border or tint, and the action all carry the same status colour per
+   variant (`--nova-banner-tone`).
+   - outlined (default): card surface, toned border, neutral shadow.
+   - filled: toned tint, no border, no shadow.
+   Height is capped, not fixed: the subtext takes the room its text needs, up
+   to two lines, and "Read more" lifts the cap. No motion: the banner renders
+   in place and expands instantly. */
+.nova-banner {
+  --nova-banner-info-bg: #f6f8fa;
+  --nova-banner-info-accent: var(--nova-info-text);
+  --nova-banner-success-bg: #e6efea;
+  --nova-banner-success-accent: var(--nova-success-text);
+  --nova-banner-warning-bg: #fff9e9;
+  --nova-banner-warning-accent: var(--nova-warning-text);
+  --nova-banner-danger-bg: #f2e6e6;
+  --nova-banner-danger-accent: var(--nova-error-text);
+  --nova-banner-heading-text: var(--nova-text);
+  --nova-banner-subtext-text: var(--nova-text-secondary);
+  --nova-banner-close-text: var(--nova-text-secondary);
+  --nova-banner-shadow: 0 8px 24px 0 #0b254533;
+  --nova-banner-subtext-lines: 2;
+
+  /* Sized by its own width, not the viewport: a narrow banner in a wide page
+     stacks its actions too. */
+  container-type: inline-size;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  width: 100%;
+  overflow: hidden;
+}
+
+/* Dark theme: the light-tuned inks would vanish on a dark ground, so the
+   heading, subtext and close take the theme text tokens, the tones take the
+   status text tokens, and the tints mix the status colour into the surface. */
+[data-nova-theme="dark"] .nova-banner,
+.dark .nova-banner {
+  --nova-banner-info-accent: var(--nova-info-text);
+  --nova-banner-success-accent: var(--nova-success-text);
+  --nova-banner-warning-accent: var(--nova-warning-text);
+  --nova-banner-danger-accent: var(--nova-error-text);
+  --nova-banner-info-bg: color-mix(in srgb, var(--nova-info) 16%, var(--nova-bg));
+  --nova-banner-success-bg: color-mix(in srgb, var(--nova-success) 16%, var(--nova-bg));
+  --nova-banner-warning-bg: color-mix(in srgb, var(--nova-warning) 16%, var(--nova-bg));
+  --nova-banner-danger-bg: color-mix(in srgb, var(--nova-error) 16%, var(--nova-bg));
+  --nova-banner-heading-text: var(--nova-text);
+  --nova-banner-subtext-text: var(--nova-text-secondary);
+  --nova-banner-close-text: var(--nova-text-secondary);
+  --nova-banner-shadow: 0 8px 24px 0 rgb(0 0 0 / 35%);
+}
+
+/* Narrow: the text keeps the full width and the actions drop to their own
+   row underneath, still on the right. */
+@container (width < 520px) {
+  .nova-banner__actions {
+    flex-basis: 100%;
+    justify-content: flex-end;
+  }
+}
+
+.nova-banner--info {
+  --nova-banner-tone: var(--nova-banner-info-accent);
+  --nova-banner-tint: var(--nova-banner-info-bg);
+}
+
+.nova-banner--success {
+  --nova-banner-tone: var(--nova-banner-success-accent);
+  --nova-banner-tint: var(--nova-banner-success-bg);
+}
+
+.nova-banner--warning {
+  --nova-banner-tone: var(--nova-banner-warning-accent);
+  --nova-banner-tint: var(--nova-banner-warning-bg);
+}
+
+.nova-banner--danger {
+  --nova-banner-tone: var(--nova-banner-danger-accent);
+  --nova-banner-tint: var(--nova-banner-danger-bg);
+}
+
+.nova-banner--outlined {
+  padding: 16px 20px;
+  border: 1px solid var(--nova-banner-tone);
+  border-radius: 12px;
+  background: var(--nova-surface-card);
+  box-shadow: var(--nova-banner-shadow);
+}
+
+.nova-banner--filled {
+  gap: 12px;
+  padding: 14px 20px;
+  background: var(--nova-banner-tint);
+}
+
+.nova-banner__accent {
+  flex-shrink: 0;
+  width: 4px;
+  border-radius: 4px;
+  background: var(--nova-banner-tone);
+}
+
+.nova-banner--outlined .nova-banner__accent {
+  height: 24px;
+}
+
+.nova-banner--filled .nova-banner__accent {
+  align-self: stretch;
+  min-height: 24px;
+}
+
+.nova-banner__content {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* One line, always: a wrapping heading would grow the banner past its cap. */
+.nova-banner__heading {
+  overflow: hidden;
+  font-size: var(--nova-text-size-base);
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--nova-banner-heading-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nova-banner__subtext-row {
+  display: flex;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.nova-banner__subtext {
+  font-size: var(--nova-text-size-xs);
+  line-height: 1.5;
+  color: var(--nova-banner-subtext-text);
+}
+
+/* Collapsed, the subtext is capped at two lines. One line of text stays one
+   line tall. */
+.nova-banner__subtext--clamped {
+  display: -webkit-box;
+  max-height: calc(var(--nova-banner-subtext-lines) * 1lh);
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--nova-banner-subtext-lines);
+}
+
+/* A spacer floated right, one line short of the cap, pushes the toggle
+   (floated right after it) down onto the last visible line, so it sits at
+   the end of the clamped text with the ellipsis before it. The toggle only
+   renders when the text overflows, so the box is at the cap by then. */
+.nova-banner__subtext--clamped::before {
+  content: "";
+  float: right;
+  height: calc((var(--nova-banner-subtext-lines) - 1) * 1lh);
+}
+
+/* No heading: the subtext is the message, so it reads at body size in the
+   heading colour. */
+.nova-banner--headless .nova-banner__subtext {
+  font-size: var(--nova-text-size-base);
+  color: var(--nova-banner-heading-text);
+}
+
+.nova-banner__subtext--clamped .nova-banner__more {
+  float: right;
+  clear: both;
+}
+
+.nova-banner__more {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 4px;
+  padding: 0;
+  border: none;
+  border-radius: 2px;
+  background: none;
+  color: var(--nova-banner-tone);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.nova-banner__more:hover {
+  text-decoration: underline;
+}
+
+/* Inset: the clamped subtext clips anything drawn outside the toggle. */
+.nova-banner__more:focus-visible {
+  outline: 2px solid var(--nova-focus);
+  outline-offset: -2px;
+}
+
+.nova-banner__actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 16px;
+}
+
+/* One or more buttons from `actions`, primary last, wrapping on a narrow
+   banner rather than squeezing their labels. */
+.nova-banner__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.nova-banner__close {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--nova-banner-close-text);
+  cursor: pointer;
+  transition: var(--nova-close-transition);
+}
+
+/* Mixed from the banner's own ink, so the fill suits every tone. */
+.nova-banner__close:hover {
+  background: color-mix(in srgb, currentcolor 12%, transparent);
+}
+
+.nova-banner__close:active {
+  background: color-mix(in srgb, currentcolor 20%, transparent);
+  transform: scale(0.94);
+}
+
+.nova-banner__close:focus-visible {
+  outline: 2px solid var(--nova-focus);
+  outline-offset: 2px;
+}

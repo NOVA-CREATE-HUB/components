@@ -1,0 +1,151 @@
+/* ListItem: a soft, borderless row. Icon chip on the left, title over a
+   description, and a free right-hand slot. */
+.nova-list-item {
+  position: relative;
+  --nova-list-item-font: var(--nova-font-body);
+  --nova-list-item-icon-size: 40px;
+
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 16px 20px;
+  border-radius: var(--nova-radius-xl);
+  background: var(--nova-surface-subtle);
+  font-family: var(--nova-list-item-font);
+  color: var(--nova-text);
+}
+
+.nova-list-item__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--nova-list-item-icon-size);
+  height: var(--nova-list-item-icon-size);
+  border: 1px solid var(--nova-border);
+  border-radius: 50%;
+  background: var(--nova-bg);
+  color: var(--nova-text-secondary);
+}
+
+.nova-list-item__icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.nova-list-item__content {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* Title and its inline meta share a line and wrap when they must. */
+.nova-list-item__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-width: 0;
+}
+
+.nova-list-item__title {
+  min-width: 0;
+  font-size: var(--nova-text-size-md);
+  font-weight: 500;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.nova-list-item__meta {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--nova-text-size-sm);
+  color: var(--nova-text-secondary);
+}
+
+.nova-list-item__body {
+  margin-top: 8px;
+  font-size: var(--nova-text-size-sm);
+}
+
+.nova-list-item__description {
+  font-size: var(--nova-text-size-sm);
+  line-height: 1.5;
+  color: var(--nova-text-secondary);
+}
+
+.nova-list-item__trailing {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  font-size: var(--nova-text-size-sm);
+  color: var(--nova-text-secondary);
+}
+
+.nova-list-item__trailing--start {
+  align-self: flex-start;
+}
+
+.nova-list-item__trailing--end {
+  align-self: flex-end;
+}
+
+/* Clickable: a real button covers the row, so the row takes focus and Enter
+   and Space natively. Interactive nodes in the trailing slot sit above it. */
+.nova-list-item__action {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  padding: 0;
+  border: none;
+  border-radius: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.nova-list-item--interactive {
+  transition: background-color 150ms ease;
+}
+
+.nova-list-item--interactive:hover {
+  background: var(--nova-hover);
+}
+
+.nova-list-item__action:focus-visible {
+  outline: 2px solid var(--nova-focus);
+  outline-offset: -2px;
+}
+
+/* Text and chips pass clicks through to the button underneath; links,
+   buttons and fields in the trailing slot keep their own. */
+.nova-list-item--interactive .nova-list-item__icon,
+.nova-list-item--interactive .nova-list-item__content,
+.nova-list-item--interactive .nova-list-item__trailing {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Not the hit button, and not a popover's content if one was left unportaled. */
+.nova-list-item--interactive
+  :is(a, button, input, select, textarea, label, [tabindex]):not(
+    .nova-list-item__action,
+    [data-radix-popper-content-wrapper] *
+  ) {
+  position: relative;
+  z-index: 1;
+  pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-list-item--interactive {
+    transition: none;
+  }
+}

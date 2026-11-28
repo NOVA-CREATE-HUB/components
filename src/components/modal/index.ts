@@ -1,0 +1,33 @@
+export {
+  Modal,
+  ModalBody,
+  ModalClose,
+  ModalContent,
+  ModalDescription,
+  ModalFooter,
+  ModalHeader,
+  ModalPortal,
+  ModalTitle,
+  useModal,
+} from "./Modal";
+
+export type {
+  ModalAction,
+  ModalBodyClassNames,
+  ModalBodyProps,
+  ModalClassNames,
+  ModalCloseGuard,
+  ModalContentClassNames,
+  ModalContentProps,
+  ModalControls,
+  ModalDescriptionClassNames,
+  ModalDescriptionProps,
+  ModalFooterClassNames,
+  ModalFooterProps,
+  ModalHeaderClassNames,
+  ModalHeaderProps,
+  ModalProps,
+  ModalSize,
+  ModalTitleClassNames,
+  ModalTitleProps,
+} from "../../types/modal";

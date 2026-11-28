@@ -1,0 +1,158 @@
+export const meta = {
+  title: "Launchpad",
+  description: "App launcher with a compact popover or a directly controlled expanded modal",
+  category: "Components",
+  keywords: ["launchpad", "app switcher", "box-grid menu", "app launcher", "product switcher", "grid menu"],
+  since: "2.1.0",
+  status: "stable",
+  related: ["app-switcher", "app-header", "role-select"],
+  import: "@nova-create-hub/components",
+};
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { LaunchpadPreview } from "../previews/code/LaunchpadPreview";
+import { LaunchpadLoadingPreview } from "../previews/code/LaunchpadLoadingPreview";
+import { LaunchpadDirectEntryPreview, LaunchpadFullscreenPreview } from "../previews/code/LaunchpadFullscreenPreview";
+import launchpadSource from "../previews/examples/launchpad.example.tsx?raw";
+import launchpadLoadingSource from "../previews/examples/launchpad-loading.example.tsx?raw";
+import launchpadFullscreenSource from "../previews/examples/launchpad-fullscreen.example.tsx?raw";
+
+# Launchpad
+
+A purpose-built "app directory" launcher for switching between NOVA CREATE HUB systems, a 3×3 grid of up to 9 apps, with a small ghost expand button at the top right of the panel (always rendered, opens a scaled-up "See all" modal showing every app uncapped), a muted "See more" line under the grid (rendered only when `apps.length` exceeds the 9-app cap, styled as plain text but clickable, opens the same modal as the top-right button). On a phone (640px and narrower) both controls grow the panel in place instead of opening the modal, up to the height of the page, and the panel scrolls from there. The role switcher lives in the profile menu, not here. It grew out of the same underlying popover/grid idea as [`AppSwitcher`](/docs/app-switcher), with a much smaller, more opinionated API and every icon rendered on a fixed brand tile system with no escape hatch.
+
+Prefer `Launchpad` for all new work — `AppSwitcher` is deprecated and no longer maintained. `Launchpad` doesn't (yet) cover every `AppSwitcher` capability (flexible column count, an uncapped or differently-capped grid, a fully custom `footer`); if your case genuinely needs one of those, check with the team before reaching for the deprecated component.
+
+## Examples
+
+<ExampleTabs
+  title="With apps, expand button and See more under the grid"
+  preview={<LaunchpadPreview />}
+  code={launchpadSource}
+  canvasClassName="demo-docs__preview-canvas--launchpad"
+/>
+
+<ExampleTabs
+  title="Loading state"
+  preview={<LaunchpadLoadingPreview />}
+  code={launchpadLoadingSource}
+  canvasClassName="demo-docs__preview-canvas--launchpad"
+/>
+
+## Direct expanded entry
+
+Use `presentation="expanded"` to open every supplied app directly in the same rounded, inset Modal used by See more. It retains the desktop margins, shared padding, title, Close action, scrolling and Adinkra footer. There is no nine-app cap or intermediate popover in this presentation. `presentation="fullscreen"` is an optional phone layout; on desktop it uses the inset expanded Modal too. The following examples use fifteen sample portals; applications supply their own entitled apps and navigation.
+
+<ExampleTabs
+  title="Expanded modal with a composed button"
+  preview={<LaunchpadFullscreenPreview />}
+  code={launchpadFullscreenSource}
+/>
+
+`triggerAsChild` requires one element that accepts button props and a ref, such as the shared `Button`. It preserves that button's accessible name, sizing, disabled state and handlers. A handler that prevents the click also prevents opening. There is no enclosing native button.
+
+<ExampleTabs
+  title="Controlled expanded modal with an external trigger"
+  preview={<LaunchpadDirectEntryPreview />}
+  code={launchpadFullscreenSource}
+/>
+
+For direct entry after setup or sign-in, initialize the controlled state with `useState(true)`. Use `hideTrigger` with `returnFocusRef` when the entry button belongs to the surrounding page. Close, Escape and app selection request `onOpenChange(false)`; the owner must update `open`. Focus stays inside the open dialog and returns to `returnFocusRef` or the composed trigger on dismissal. With no available target, the shared Modal restores the element focused before opening.
+
+Direct entry initially focuses its title; press Tab to reach the first enabled app. Opening it does not leave a tile outlined. Keyboard navigation keeps the normal focus ring, and the saved Strong focus preference adds a thicker outline and halo.
+
+Expanded entry retains the supplied app order, loading and empty states, disabled apps, shared icons and brand strip. Its grid scrolls and all enabled supplied apps remain reachable by keyboard. The component does not fetch apps, filter entitlements or change roles.
+
+Under "All", each tile has an arrange menu: the round button at the icon's lower right (always shown on a touch screen, on hover under a mouse), or Shift+F10 or the Menu key from the tile. It moves the tile one place left or right, or into a folder: an existing folder, or a new one made with another system. Alt+Left and Alt+Right move the focused tile too. Each move is announced to screen readers. A directorate tab is a filtered view, so its tiles stay put and Alt+Left does nothing there.
+
+## Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `apps` | `LaunchpadApp[]` | — | Apps to show. Popover grid is capped at 9 — not configurable; the built-in expand modal shows every app in `apps`, uncapped. |
+| `loading` | `boolean` | `false` | Shows the loading grid instead of apps in the chosen presentation |
+| `onAppSelect` | `(app: LaunchpadApp) => void` | — | Called when an app is selected, from either the popover grid or the expanded modal |
+| `open` | `boolean` | Uncontrolled | Controls the chosen presentation: compact popover or expanded modal |
+| `onOpenChange` | `(open: boolean) => void` | — | Open state callback |
+| `trigger` | `ReactNode` | 2x2 box-grid icon | Replaces the icon, or supplies one whole button with `triggerAsChild` |
+| `presentation` | `"popover" \| "expanded" \| "fullscreen"` | `"popover"` | Opens the compact popover or existing expanded Modal; fullscreen fills phones only |
+| `triggerAsChild` | `boolean` | `false` | Composes one supplied button, preserving its name, ref, handlers and sizing |
+| `hideTrigger` | `boolean` | `false` | Omits the internal trigger for a controlled expanded entry |
+| `returnFocusRef` | `RefObject<HTMLElement \| null>` | None | Focus destination on dismissal; otherwise uses the internal trigger or previous focus |
+| `className` | `string` | — | Root CSS class |
+| `style` | `CSSProperties` | — | Root inline styles |
+| `showBrandStrip` | `boolean` | `true` | Shows the decorative brand strip along the bottom of the popover and of the expanded "See all" modal |
+| `userKey` | `string` | none | Scopes the saved layout to one reader. Pass the signed-in user's id |
+
+The title remains **Launchpad**, and the built-in icon trigger keeps **Open Launchpad** as its accessible name and tooltip. A composed trigger retains its own accessible name. The default popover retains its nine-app cap, expand controls and phone behavior. Direct entry shows every supplied app, with three apps per row on narrow screens up to 768px. Icons shrink to fit each column while keeping square tiles. Reduced side padding, narrower column gaps and small labels preserve room for names; labels still follow the text-size preference. App icons and branding remain shared; applications supply apps, navigation and any composed entry button.
+
+## Types
+
+### `LaunchpadApp`
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `id` | `string` | Unique identifier |
+| `name` | `string` | Display name below the icon |
+| `icon` | `<SystemLaunchpadIcon>` \| `<LaunchpadIconTile>` element | Must be one of these two components — a closed set enforced at the type level, so no raw image URL, emoji, or arbitrary icon can opt an app out of the shared tile design |
+| `href` | `string` | Optional navigation URL |
+| `onClick` | `(app: LaunchpadApp) => void` | Optional click handler |
+| `disabled` | `boolean` | Disables the app cell and greys its tile; the count and the New marker are hidden |
+| `disabledReason` | `string` | Accessible explanation for a disabled app, without a visible overlay |
+| `directorate` | `LaunchpadDirectorate` | The directorate that owns the system. Tabs are built from the directorates present; apps without one are listed under Other |
+| `count` | `number` | Alerts or actions waiting in the system, shown on the tile and capped at 99+ |
+| `badge` | `string` | A short text label under the name, such as the reader's role in the system |
+
+### `LaunchpadDirectorate`
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `id` | `string` | Stable identifier, such as the directorate code |
+| `name` | `string` | Full name, shown as the tab's tooltip |
+| `shortName` | `string` | Short label for the tab strip. Falls back to `name` |
+
+### Saved layout
+
+The tile order, the reader's folders and the systems already seen are kept in a cookie on the site's parent domain, with a copy in `localStorage`, so every app under that domain shows the same layout. Pass `userKey` (the signed-in user's id) to keep one layout per reader. A system is marked New when the saved list has never held it; the first list ever loaded is saved whole, so first use marks nothing.
+
+### Moving tiles and folders
+
+Press and hold a tile to lift it. Nothing moves while it travels; where the pointer rests beside a tile, the neighbours glide to make room. Resting a system on the middle of another tile makes a folder holding both, or adds it to a folder already there. A folder opens in place: its title is pressed to rename it, and each system inside carries a control that takes it back out. A folder left empty is removed. Directorate tabs always list their systems flat.
+
+### `LaunchpadProps`
+
+Props for `Launchpad`. Requires `apps`; supports `loading` and panel/trigger customization.
+
+Also exported: `UseLaunchpadOptions`, `UseLaunchpadReturn`.
+
+## Hooks
+
+**`useLaunchpad`** — headless open/close state for custom UI:
+
+```tsx title="App.tsx"
+import { useLaunchpad } from "@nova-create-hub/components";
+
+const { open, toggle, close, triggerRef, panelRef } = useLaunchpad();
+```
+
+## Design tokens
+
+| Token | Default | Used for |
+|-------|---------|----------|
+| `--nova-shadow` | `--nova-shadow-sm` | Shadow theming hook on the root element |
+| `--nova-item-size` | `80px` (popover panel; root default is `50px`) | Width (and min-height) of each app grid item |
+| `--nova-icon-size` | `50px` | Width and height of the icon slot inside each item |
+| `--nova-launchpad-font` | `--nova-font-body` | Font family for the root element |
+
+## Notes
+
+- **`icon` is a closed set — every app renders on the shared tile system, no exceptions.** `LaunchpadApp.icon` only type-checks as a `SystemLaunchpadIcon` or `LaunchpadIconTile` element. This is deliberate: NOVA CREATE HUB is a component library for building a family of systems, and per-app custom icons (logos, image URLs, emoji) would let individual apps opt out of the shared visual language. Pass `icon={<SystemLaunchpadIcon name="System Name" />}` — it renders a rounded-square tile (`--nova-radius-base`) with the system's initials on top of a fixed brand gradient (one of 9) and a decorative overlay shape (one of 9), each picked by an independent hash of `name` — same name always produces the same tile, and the gradient/overlay combination varies independently (up to 81 distinct looks). Need a custom glyph instead of initials? Use `<LaunchpadIconTile name="System Name"><YourIcon /></LaunchpadIconTile>` — same tile, same gradient/overlay rules, just a different glyph on top.
+- Fetch apps in your application and pass `apps` + `loading`; Launchpad does not call APIs internally.
+- Also exported: `LaunchpadItem`, `LaunchpadGridIcon`, `SystemLaunchpadIcon`, `LaunchpadIconTile`.
+- **The default popover keeps its expand controls.** The See more button below the grid appears when `apps.length > 9`. It opens the same expanded modal as the header button; on a phone it grows the panel in place and becomes See less. Use `presentation="fullscreen"` for direct entry to every supplied app without this intermediate popover.
+- Only the app grid scrolls and fades at the top/bottom edge (a `mask-image` gradient on `.nova-launchpad__grid-scroll`) to hint there's more to scroll. The "See more" line sits outside that scrollable/masked area, so it stays fully visible and undimmed while the grid scrolls. The expanded modal's scrollable grid wrapper fades the same way.
+- Decorative tile overlays render at 5% opacity (`.nova-launchpad__tile-overlay`).
+- Each app's name label reserves a fixed 2-line height regardless of actual text length, so short and long names don't produce uneven grid row heights — true in both the popover and the expanded modal.
+- The panel scrolls (`max-height` + `overflow-y: auto`) once the grid content grows tall. On a phone the panel is the page width minus a 16px gutter and, expanded, as tall as the page allows.
+- `Launchpad` is a fully independent component tree from `AppSwitcher` — separate types, CSS classes (`.nova-launchpad*` vs `.nova-app-switcher*`), and hook (`useLaunchpad` vs `useAppSwitcher`). Adopting `Launchpad` doesn't affect any existing `AppSwitcher` usage.
+- Override shared tokens on `.nova-launchpad` for theming (see [Theme](/docs/theme)).

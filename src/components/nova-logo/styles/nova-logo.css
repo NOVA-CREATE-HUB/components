@@ -1,0 +1,26 @@
+.nova-logo {
+  display: inline-flex;
+  flex-shrink: 0;
+  line-height: 0;
+}
+
+.nova-logo__art {
+  display: block;
+  width: auto;
+  /* A reset that caps an image's width (Tailwind's max-width: 100%) narrows the mark: it keeps its shape instead. */
+  object-fit: contain;
+  user-select: none;
+}
+
+/* With no surface named, the mark follows the theme. */
+.nova-logo__art--dark {
+  display: none;
+}
+
+:is(:root[data-nova-theme="dark"], :root[data-nova-theme="dark"], .dark, .nova-theme[data-nova-theme="dark"], .nova-theme[data-nova-theme="dark"]) .nova-logo__art--dark {
+  display: block;
+}
+
+:is(:root[data-nova-theme="dark"], :root[data-nova-theme="dark"], .dark, .nova-theme[data-nova-theme="dark"], .nova-theme[data-nova-theme="dark"]) .nova-logo__art--light {
+  display: none;
+}

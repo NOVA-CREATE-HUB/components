@@ -1,0 +1,49 @@
+export const meta = {
+  title: "ButtonList",
+  description: "A divided row of actions where the last one is always primary",
+  category: "Components",
+  keywords: ["button list", "action row", "footer buttons", "cancel apply", "button group", "drawer footer"],
+  since: "2.5.0",
+  status: "stable",
+  related: ["button", "sheet", "popup", "date-selector"],
+  import: "@nova-create-hub/components",
+};
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { ButtonListPreview } from "../previews/code/ButtonListPreview";
+import buttonListSource from "../previews/examples/button-list.example.tsx?raw";
+
+# ButtonList
+
+A row of actions under a divider. Pass them as data: the **last button is always the primary action** and every other one is a secondary outline button, so a screen cannot end up with two primaries or a primary in the wrong place. The buttons share the row equally by default.
+
+`SheetFooter` takes the same `actions`, and the date pickers use it for Cancel and Apply.
+
+## Example
+
+<ExampleTabs
+  title="Fill and end"
+  preview={<ButtonListPreview />}
+  code={buttonListSource}
+/>
+
+## Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `actions` | `ButtonListAction[]` | required | The buttons, in order. The last is primary, the rest secondary |
+| `divider` | `boolean` | `true` | The rule above the row |
+| `align` | `"fill" \| "end"` | `"fill"` | Share the row equally, or keep content width and push right |
+| `size` | `ButtonSize` | `"md"` | Button size |
+| `classNames` | `ButtonListClassNames` | None | `root` and `button` overrides |
+
+### `ButtonListAction`
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `label` | `ReactNode` | The button text |
+| `onClick` | `() => void` | Handler |
+| `disabled` | `boolean` | Disables the button |
+| `loading` | `boolean` | Shows the spinner |
+| `leadingIcon` / `trailingIcon` | `ReactNode` | Icons around the label |
+| `type` | `"button" \| "submit"` | Use `"submit"` for the action that submits a form |

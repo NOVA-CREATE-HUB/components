@@ -1,0 +1,47 @@
+:root,
+:root[data-nova-theme="light"],
+.light,
+.nova-theme[data-nova-theme="light"],
+.nova-theme.light {
+  --nova-bg: #fff;
+  --nova-document-filter: none;
+  --nova-text: #3c4043;
+  --nova-signature-ink: var(--nova-text);
+  --nova-signature-line: var(--nova-border-strong);
+  --nova-text-secondary: #5f6368;
+  --nova-text-muted: #616872;
+  --nova-border: #dadce073;
+  --nova-border-strong: #898f96;
+  --nova-border-subtle: #ececef;
+  --nova-hover: #f1f3f4;
+  --nova-surface-subtle: #f5f5f5;
+  --nova-surface-dark: #e8eaed;
+  --nova-surface-panel: #f7f8fa;
+  --nova-main-bg: var(--nova-bg);
+  --nova-primary: #083755;
+  --nova-primary-text: #083755;
+  --nova-primary-light: #e7ebee;
+  --nova-primary-surface: #083755;
+  --nova-secondary: #b8960c;
+  --nova-secondary-text: #7d5f18;
+  --nova-focus: var(--nova-primary);
+  --nova-on-avatar: #fff;
+  --nova-on-secondary: #082438;
+  --nova-on-primary: #fff;
+  --nova-on-primary-surface: #fff;
+  --nova-info: #0a72bb;
+  --nova-info-text: #075985;
+  --nova-on-info: #fff;
+  --nova-on-success: #04240f;
+  --nova-on-warning: #422006;
+  --nova-on-error: #fff;
+  --nova-error: #dc2626;
+  --nova-error-text: #991b1b;
+  --nova-error-bg: #fef2f2;
+  --nova-success: #16a34a;
+  --nova-success-text: #166534;
+  --nova-warning: #eab308;
+  --nova-warning-text: #713f08;
+  --nova-overlay: rgb(60 64 67 / 45%);
+  --nova-shimmer-highlight: rgb(255 255 255 / 70%);
+}

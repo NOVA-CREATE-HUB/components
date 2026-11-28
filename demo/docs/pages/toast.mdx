@@ -1,0 +1,152 @@
+export const meta = {
+  title: "Toast",
+  description: "Notification toasts",
+  category: "Components",
+  keywords: ["toast", "notification", "snackbar", "alert message", "sonner"],
+  since: "1.8.0",
+  status: "stable",
+  related: ["hooks"],
+  import: "@nova-create-hub/components",
+};
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import {
+  ToastIconsPreview,
+  ToastPreview,
+} from "../previews/code/ToastPreview";
+import toastSource from "../previews/examples/toast.example.tsx?raw";
+import toastIconsSource from "../previews/examples/toast-icons.example.tsx?raw";
+
+# Toast
+
+Show brief, accessible notifications from anywhere in your app. Wrap the tree in `ToastProvider`, render `Toaster` once, and trigger toasts with `useToast()`.
+
+## Example
+
+<ExampleTabs
+  title="Trigger variants"
+  preview={<ToastPreview />}
+  code={toastSource}
+/>
+
+## Icons
+
+Pass any `ReactNode` to `icon` in `toast()` to render a leading icon in the `.nova-toast__icon` slot. Icons sit to the left of the title and description in the toast flex row.
+
+- **Any React node**: SVG components (e.g. Phosphor), or custom markup
+- **Variant tinting** — `success`, `warning`, and `error` variants apply semantic color to the icon slot; `default` uses muted text color
+- **Decorative** — mark icons `aria-hidden` when the title already conveys the message
+- **Optional** — omit `icon` for text-only toasts; variant styling still applies to the toast shell
+
+```tsx
+import { CheckCircleIcon } from "@phosphor-icons/react/ssr";
+import { useToast } from "@nova-create-hub/components";
+
+const { toast } = useToast();
+
+toast({
+  title: "Profile saved",
+  description: "Your changes were applied.",
+  variant: "success",
+  icon: <CheckCircleIcon size={18} aria-hidden />,
+});
+```
+
+Icons work with actions, custom durations, and all variants. Use `size={18}` (or similar) for SVG icons to match the toast typography scale.
+
+<ExampleTabs
+  title="Icon patterns"
+  preview={<ToastIconsPreview />}
+  code={toastIconsSource}
+/>
+
+## Setup
+
+```tsx
+import { ToastProvider, Toaster } from "@nova-create-hub/components";
+
+<ToastProvider>
+  <App />
+  <Toaster />
+</ToastProvider>
+```
+
+## `useToast`
+
+| Return / method | Type | Description |
+|-----------------|------|-------------|
+| `toast(options)` | `(options: ToastOptions) => ToastReturn` | Show or update a toast; returns `{ id, dismiss }` |
+| `dismiss(id?)` | `(id?: string) => void` | Dismiss one toast by id, or all when omitted |
+| `toasts` | `never[]` | **Deprecated.** Always `[]` — Sonner does not expose its queue |
+
+### `ToastOptions`
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `id` | `string` | auto-generated | Stable id for updates |
+| `title` | `ReactNode` | — | Primary message |
+| `description` | `ReactNode` | — | Supporting text |
+| `icon` | `ReactNode` | — | Optional leading icon in `.nova-toast__icon`; tinted by variant (`success` / `warning` / `error`) |
+| `variant` | `ToastVariant` | `"default"` | Visual style |
+| `duration` | `number` | provider default | Visible time in ms; use `Infinity` to persist |
+| `action` | `ToastAction` | — | Optional action button `{ label, onClick }` |
+
+## Components
+
+### `ToastProvider`
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `duration` | `number` | `5000` | Default visible time per toast (ms) |
+| `limit` | `number` | `3` | Maximum visible toasts |
+
+### `Toaster`
+
+Renders the Sonner viewport with NOVA CREATE HUB styling.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `classNames` | `Pick<ToastClassNames, "viewport">` | — | Viewport class overrides |
+| `className` | `string` | — | Merged onto the viewport |
+
+## Types
+
+### `ToastVariant`
+
+`"default" | "success" | "warning" | "error"`
+
+### `ToastClassNames`
+
+| Key | Applied to |
+|-----|------------|
+| `viewport` | `.nova-toast__viewport` |
+| `toast` | `.nova-toast` |
+| `icon` | `.nova-toast__icon` |
+| `title` | `.nova-toast__title` |
+| `description` | `.nova-toast__description` |
+| `actionButton` | `.nova-toast__action` |
+| `closeButton` | `.nova-toast__close` |
+| `default` / `success` / `warning` / `error` | Variant modifiers on `.nova-toast` |
+
+## Design tokens
+
+| Token | Default | Used for |
+|-------|---------|----------|
+| `--nova-toast-font` | `var(--nova-font-body)` | Font family for the toast viewport and its content |
+
+## Notes
+
+- Toast notifications are powered by [Sonner](https://sonner.emilkowal.ski/) with NOVA CREATE HUB styling via `unstyled` class names.
+- Toast layout uses a flex row: optional leading icon (`.nova-toast__icon`), main content column (title, description, action), and close control.
+- Pass `icon` in `toast()` with any `ReactNode`; use `aria-hidden` on decorative SVGs when the title is sufficient.
+- Render a single `Toaster` near the app root (sibling to your routes is fine).
+- Viewport is bottom-right on desktop and inset full-width on screens `<= 768px`.
+- Respects `prefers-reduced-motion: reduce` (no entry/exit animation).
+- Base `nova-*` classes are always applied; `classNames` and `className` append consumer classes.
+- `swipeDirection` and `label` provider props from the previous Radix implementation are not supported.
+
+## Do
+
+- Set up once at the app root as `<ToastProvider><App/><Toaster/></ToastProvider>`.
+- Size icons at `size={18} strokeWidth={2}` and mark them `aria-hidden`.
+- Always extract `toast(...)` calls into named handler functions rather than calling inline in JSX/render.

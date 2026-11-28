@@ -1,0 +1,83 @@
+:root {
+  --nova-field-label-text-size: calc(14px * var(--nova-text-scale, 1));
+  --nova-field-hint-text-size: calc(12px * var(--nova-text-scale, 1));
+  --nova-field-hint-icon: #a1a1aa;
+  --nova-field-hint-text: #71717a;
+  --nova-field-error: var(--nova-error-text);
+}
+
+:root[data-nova-theme="dark"],
+.dark,
+.nova-theme.dark {
+  --nova-field-hint-icon: var(--nova-text-secondary);
+  --nova-field-hint-text: var(--nova-text-secondary);
+  --nova-field-error: var(--nova-error-text);
+}
+
+.nova-field {
+  --nova-field-font: var(--nova-font-body);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  font-family: var(--nova-field-font);
+}
+
+.nova-field__label {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  font-size: var(--nova-field-label-text-size);
+  font-weight: 500;
+  font-feature-settings: "cv09" on, "ss11" on, "calt" off, "liga" off;
+  letter-spacing: -0.006em;
+  line-height: 20px;
+  color: var(--nova-input-text, var(--nova-text));
+}
+
+.nova-field__control-scope {
+  display: contents;
+}
+
+.nova-field__required {
+  font-weight: 500;
+  color: var(--nova-primary);
+}
+
+/* The label's 1px gap keeps the required star tight; this makes the marker a separate word, 4px in all. */
+.nova-field__optional {
+  margin-inline-start: 3px;
+  font-weight: 400;
+  color: var(--nova-field-hint-text);
+}
+
+/* Hint and error share one row: a 16px mark, then the words. */
+.nova-field__description,
+.nova-field__error {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  margin: 0;
+  padding: 2px 0;
+  font-size: var(--nova-field-hint-text-size);
+  font-feature-settings: "cv09" on, "ss11" on, "calt" off, "liga" off;
+  line-height: 16px;
+}
+
+.nova-field__description {
+  color: var(--nova-field-hint-text);
+}
+
+.nova-field__error {
+  color: var(--nova-field-error);
+}
+
+.nova-field__hint-icon {
+  flex: none;
+  color: var(--nova-field-hint-icon);
+}
+
+.nova-field__error .nova-field__hint-icon {
+  color: var(--nova-field-error);
+}

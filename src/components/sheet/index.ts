@@ -1,0 +1,31 @@
+export {
+  Sheet,
+  SheetBody,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetOverlay,
+  SheetPortal,
+  SheetTitle,
+  SheetTrigger,
+} from "./Sheet";
+
+export type {
+  SheetBodyClassNames,
+  SheetBodyProps,
+  SheetContentClassNames,
+  SheetContentProps,
+  SheetDescriptionClassNames,
+  SheetDescriptionProps,
+  SheetFooterClassNames,
+  SheetFooterProps,
+  SheetHeaderClassNames,
+  SheetHeaderProps,
+  SheetOverlayClassNames,
+  SheetOverlayProps,
+  SheetSide,
+  SheetTitleClassNames,
+  SheetTitleProps,
+} from "../../types/sheet";

@@ -1,0 +1,504 @@
+/* ── Root ── */
+
+.nova-time-selector {
+  --nova-time-selector-font: var(--nova-font-body);
+  --nova-time-selector-trigger-height: 40px;
+
+  display: inline-block;
+  min-width: 0;
+  position: relative;
+}
+
+/* ── Trigger ── */
+
+.nova-time-selector__trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--nova-time-selector-trigger-height);
+  padding: 0 10px 0 12px;
+  border: 1px solid var(--nova-input-border);
+  border-radius: 10px;
+  background-color: var(--nova-input-bg);
+  box-shadow: var(--nova-input-shadow);
+  color: var(--nova-input-text);
+  font-family: var(--nova-time-selector-font);
+  font-size: var(--nova-text-size-base);
+  font-feature-settings: "calt" off, "liga" off;
+  letter-spacing: -0.006em;
+  line-height: 20px;
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    box-shadow 150ms ease;
+  text-align: left;
+}
+
+.nova-time-selector__trigger-icon {
+  flex-shrink: 0;
+  color: var(--nova-input-icon);
+}
+
+.nova-time-selector__trigger-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nova-time-selector__trigger--placeholder .nova-time-selector__trigger-text {
+  color: var(--nova-input-placeholder);
+}
+
+.nova-time-selector__trigger:hover:not(:disabled, :focus-visible) {
+  border-color: var(--nova-input-border);
+  background-color: var(--nova-input-bg-hover);
+  box-shadow: none;
+  color: var(--nova-input-text-hover);
+}
+
+.nova-time-selector__trigger:focus-visible {
+  outline: none;
+  border-color: var(--nova-input-border-focus);
+  box-shadow:
+    0 0 0 2px var(--nova-bg),
+    0 0 0 4px var(--nova-input-ring);
+}
+
+.nova-time-selector--invalid .nova-time-selector__trigger,
+.nova-time-selector__trigger[aria-invalid="true"] {
+  border-color: var(--nova-input-error);
+}
+
+.nova-time-selector--invalid .nova-time-selector__trigger:focus-visible,
+.nova-time-selector__trigger[aria-invalid="true"]:focus-visible {
+  border-color: var(--nova-input-error);
+  box-shadow:
+    0 0 0 2px var(--nova-bg),
+    0 0 0 4px var(--nova-input-ring-error);
+}
+
+.nova-time-selector--disabled .nova-time-selector__trigger,
+.nova-time-selector__trigger:disabled {
+  border-color: transparent;
+  background-color: var(--nova-input-disabled-bg);
+  box-shadow: none;
+  color: var(--nova-input-disabled);
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+/* ── Panel ── */
+
+.nova-time-selector__panel {
+  --nova-time-selector-panel-font: var(--nova-font-body);
+  --nova-time-selector-panel-min-width: 256px;
+  --nova-time-selector-panel-padding: 20px;
+  --nova-time-selector-wheel-item-height: 44px;
+  --nova-time-selector-wheel-visible-count: 5;
+  --nova-time-selector-dial-size: 232px;
+  --nova-time-selector-dial-dual-size: 276px;
+  --nova-time-selector-dial-number-size: 40px;
+  --nova-time-selector-dial-inner-number-size: 32px;
+  --nova-time-selector-field-width: 72px;
+  --nova-time-selector-field-height: 48px;
+
+  z-index: var(--nova-z-dropdown);
+  min-width: var(--nova-time-selector-panel-min-width);
+  padding: var(--nova-time-selector-panel-padding);
+  border: 1px solid var(--nova-border);
+  border-radius: var(--nova-radius-base);
+  background: var(--nova-bg);
+  box-shadow: var(--nova-shadow-md);
+  font-family: var(--nova-time-selector-panel-font);
+  color: var(--nova-text);
+}
+
+.nova-time-selector__panel[data-state="open"] {
+  animation: nova-time-selector-panel-in 150ms ease forwards;
+}
+
+.nova-time-selector__panel[data-state="closed"] {
+  animation: nova-time-selector-panel-out 100ms ease forwards;
+}
+
+/* ── Title ── */
+
+.nova-time-selector__title {
+  margin-bottom: 16px;
+  font-size: var(--nova-text-size-md);
+  font-weight: 600;
+  color: var(--nova-text);
+  text-align: center;
+  user-select: none;
+}
+
+.nova-time-selector__panel--clock .nova-time-selector__title {
+  margin-bottom: 0;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--nova-border);
+  text-align: left;
+}
+
+/* ── Shared hour/minute separator ── */
+
+.nova-time-selector__separator {
+  /* The wheel band is positioned, so the separator has to be too — otherwise
+     the band's opaque background paints straight over it. */
+  position: relative;
+  z-index: 1;
+  font-size: var(--nova-text-size-base);
+  font-weight: 500;
+  color: var(--nova-text-secondary);
+  user-select: none;
+}
+
+/* ── Wheel variant ── */
+
+.nova-time-selector__wheels {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+/* Centred selection band, painted behind the columns. */
+.nova-time-selector__wheel-band {
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: var(--nova-time-selector-wheel-item-height);
+  transform: translateY(-50%);
+
+  /* No border — the band already reads as a selection from its fill alone. */
+  border-radius: var(--nova-radius-base);
+  background: var(--nova-surface-subtle);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.nova-time-selector__wheel {
+  position: relative;
+  z-index: 1;
+  height: calc(
+    var(--nova-time-selector-wheel-item-height) *
+      var(--nova-time-selector-wheel-visible-count)
+  );
+  padding-block: calc(
+    var(--nova-time-selector-wheel-item-height) * 2
+  );
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+
+  /* Fade the resting options out toward the top and bottom edges. */
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgb(0 0 0 / 25%) 18%,
+    rgb(0 0 0 / 100%) 42%,
+    rgb(0 0 0 / 100%) 58%,
+    rgb(0 0 0 / 25%) 82%,
+    transparent 100%
+  );
+}
+
+.nova-time-selector__wheel::-webkit-scrollbar {
+  display: none;
+}
+
+.nova-time-selector__wheel-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 56px;
+  height: var(--nova-time-selector-wheel-item-height);
+  padding: 0 12px;
+  border: none;
+  background: none;
+  scroll-snap-align: center;
+  font-family: inherit;
+
+  /* Matches the trigger/date-box text size — the wheel reads as an input, not
+     as display type. */
+  font-size: var(--nova-text-size-base);
+  font-weight: 500;
+  color: var(--nova-text-secondary);
+  cursor: pointer;
+  transition:
+    color 120ms ease,
+    font-weight 120ms ease;
+}
+
+.nova-time-selector__wheel-option--selected {
+  color: var(--nova-text);
+  font-weight: 600;
+}
+
+.nova-time-selector__wheel-option:focus-visible {
+  outline: 2px solid var(--nova-primary);
+  outline-offset: -2px;
+  border-radius: var(--nova-radius-base);
+}
+
+/* ── Clock variant — fields ── */
+
+.nova-time-selector__fields {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.nova-time-selector__field {
+  box-sizing: border-box;
+  width: var(--nova-time-selector-field-width);
+  height: var(--nova-time-selector-field-height);
+  padding: 0 8px;
+  border: 1px solid var(--nova-border);
+  border-radius: var(--nova-radius-base);
+  background: var(--nova-bg);
+  font-family: inherit;
+  font-size: var(--nova-text-size-base);
+  font-weight: 500;
+  color: var(--nova-text);
+  text-align: center;
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+/* The panel autofocuses the hour field and selects it so typing replaces the
+   value — without this the default highlight paints straight over the digits
+   in dark mode. */
+.nova-time-selector__field::selection {
+  background: var(--nova-primary);
+  color: var(--nova-on-primary);
+}
+
+.nova-time-selector__field--active {
+  border-color: var(--nova-primary);
+  background: var(--nova-primary-light);
+  color: var(--nova-primary-text);
+}
+
+.nova-time-selector__field:focus-visible {
+  outline: none;
+  border-color: var(--nova-primary);
+  box-shadow: 0 0 0 1px var(--nova-primary);
+}
+
+.nova-time-selector__meridiem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: 8px;
+}
+
+.nova-time-selector__meridiem-option {
+  min-height: 40px;
+  padding: 0 4px;
+  border: none;
+  background: none;
+  font-family: inherit;
+  font-size: var(--nova-text-size-base);
+  font-weight: 500;
+  color: var(--nova-text-muted);
+  cursor: pointer;
+  transition: color 120ms ease;
+}
+
+.nova-time-selector__meridiem-option--selected {
+  color: var(--nova-primary-text);
+  font-weight: 600;
+}
+
+.nova-time-selector__meridiem-option:focus-visible {
+  outline: 2px solid var(--nova-primary);
+  outline-offset: 2px;
+  border-radius: var(--nova-radius-base);
+}
+
+/* ── Clock variant — dial ── */
+
+.nova-time-selector__dial {
+  position: relative;
+  box-sizing: border-box;
+  width: var(--nova-time-selector-dial-size);
+  height: var(--nova-time-selector-dial-size);
+  margin: 20px auto;
+  border: 1px solid var(--nova-border);
+  border-radius: 50%;
+}
+
+/* The 24-hour scale packs two rings onto one face, so it needs more room. */
+.nova-time-selector__dial--dual {
+  width: var(--nova-time-selector-dial-dual-size);
+  height: var(--nova-time-selector-dial-dual-size);
+}
+
+.nova-time-selector__dial-hand {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  border-radius: 2px;
+  background: var(--nova-primary);
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+
+/* Pivot dot at the centre of the face. */
+.nova-time-selector__dial-hand::before {
+  content: "";
+  position: absolute;
+  left: -3px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--nova-primary);
+  transform: translateY(-50%);
+}
+
+.nova-time-selector__dial-number {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--nova-time-selector-dial-number-size);
+  height: var(--nova-time-selector-dial-number-size);
+  transform: translate(-50%, -50%);
+  border: none;
+  border-radius: 50%;
+  background: none;
+  font-family: inherit;
+  font-size: var(--nova-text-size-base);
+  font-weight: 500;
+  color: var(--nova-text);
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.nova-time-selector__dial-number--inner {
+  width: var(
+    --nova-time-selector-dial-inner-number-size,
+    var(--nova-time-selector-dial-inner-number-size)
+  );
+  height: var(
+    --nova-time-selector-dial-inner-number-size,
+    var(--nova-time-selector-dial-inner-number-size)
+  );
+  font-size: var(--nova-text-size-sm);
+  color: var(--nova-text-secondary);
+}
+
+.nova-time-selector__dial-number:hover:not(
+    .nova-time-selector__dial-number--selected
+  ) {
+  background: var(--nova-hover);
+}
+
+.nova-time-selector__dial-number--selected {
+  background: var(--nova-primary);
+  color: var(--nova-on-primary);
+  font-weight: 600;
+}
+
+.nova-time-selector__dial-number:focus-visible {
+  outline: 2px solid var(--nova-primary);
+  outline-offset: 2px;
+}
+
+/* ── Footer ── */
+
+.nova-time-selector__footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.nova-time-selector__panel--clock .nova-time-selector__footer {
+  margin-top: 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--nova-border);
+}
+
+/* ── Animations ── */
+
+@keyframes nova-time-selector-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes nova-time-selector-panel-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* ── Responsive ── */
+
+@media (width <= 768px) {
+  .nova-time-selector__panel {
+    --nova-time-selector-wheel-item-height: 40px;
+    --nova-time-selector-dial-size: 208px;
+    --nova-time-selector-dial-dual-size: 240px;
+    --nova-time-selector-field-width: 64px;
+
+    min-width: 264px;
+    padding: 16px;
+  }
+
+  .nova-time-selector__wheel-option {
+    min-width: 48px;
+    padding: 0 8px;
+  }
+}
+
+/* ── Reduced motion ── */
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-time-selector__trigger,
+  .nova-time-selector__wheel-option,
+  .nova-time-selector__field,
+  .nova-time-selector__meridiem-option,
+  .nova-time-selector__dial-number {
+    transition: none;
+  }
+
+  .nova-time-selector__wheel {
+    scroll-behavior: auto;
+  }
+
+  .nova-time-selector__panel[data-state="open"],
+  .nova-time-selector__panel[data-state="closed"] {
+    animation: none;
+  }
+}

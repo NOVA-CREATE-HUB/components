@@ -1,0 +1,229 @@
+export const meta = {
+  title: "MetricCard",
+  description: "Metric display card",
+  category: "Components",
+  keywords: ["metric card", "stat card", "kpi card", "dashboard metric", "trend indicator"],
+  since: "1.9.0",
+  status: "stable",
+  related: ["card", "badge"],
+  import: "@nova-create-hub/components",
+};
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { MetricCardPreview } from "../previews/code/MetricCardPreview";
+import { MetricCardLoadingPreview } from "../previews/code/MetricCardLoadingPreview";
+import { MetricCardsPreview } from "../previews/code/MetricCardsPreview";
+import { MetricCardsItemsPreview } from "../previews/code/MetricCardsItemsPreview";
+import metricCardSource from "../previews/examples/metric-card.example.tsx?raw";
+import metricCardLoadingSource from "../previews/examples/metric-card-loading.example.tsx?raw";
+import metricCardsSource from "../previews/examples/metric-cards.example.tsx?raw";
+import metricCardsItemsSource from "../previews/examples/metric-cards-items.example.tsx?raw";
+
+# MetricCard
+
+Metric display card for dashboards and overviews. Renders a compact card with a label, large value, optional trend arrow with percentage, icon, and description.
+
+## Example
+
+<ExampleTabs
+  title="Metric cards"
+  preview={<MetricCardPreview />}
+  code={metricCardSource}
+/>
+
+## Loading state
+
+Set `loading` to show shimmering skeleton placeholders instead of the label/value/trend/description content — useful while the metric value is still being fetched. The skeleton shape follows whichever of `icon`, `trend`, and `description` you pass, so the loaded and loading layouts line up.
+
+<ExampleTabs
+  title="Loading state"
+  preview={<MetricCardLoadingPreview />}
+  code={metricCardLoadingSource}
+/>
+
+## Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `label` | `string` | — | Metric label shown above the value (uppercased via CSS) |
+| `value` | `string \| number` | — | The primary metric value |
+| `icon` | `ReactNode` | — | Optional icon rendered next to the label (always muted tint) |
+| `description` | `string` | — | Subtitle shown below the value row |
+| `descriptionAdornment` | `ReactNode` | — | Arbitrary node (icon, JSX, anything) rendered to the left of the description text. Only renders with `description`. |
+| `trend` | `"up" \| "down" \| "neutral"` | — | Trend direction; renders an arrow icon |
+| `trendValue` | `string` | — | Formatted trend text (e.g. `"+12.5%"`) |
+| `variant` | `"default" \| "outline" \| "bordered" \| "soft"` | `"default"` | Card style: `"soft"` is a borderless card on a shadow with a brand watermark; `"outline"` is a bordered, no-fill card with chevron trend icons; `"bordered"` is the default layout with a 1px border added |
+| `mark` | `MetricCardMark \| ReactNode \| false` | hashed from `label` | `"soft"` only: which bundled watermark to draw, your own node, or `false` for none |
+| `animate` | `boolean` | `false` | Enable count-up animation from 0 to the target value on mount and value change |
+| `animationDuration` | `number` | `1500` | Duration of the count-up animation in ms |
+| `loading` | `boolean` | `false` | Show shimmering skeleton placeholders instead of the label/value/trend/description |
+| `loadingLabel` | `string` | `"Loading metric"` | Accessible label announced while loading |
+| `href` | `string` | - | In-app route the card opens. The card renders inside the router adapter's `Link`, so it navigates without a page reload, shows a focus ring and keeps its full height inside `MetricCards`. Ignored while `loading` |
+| `classNames` | `MetricCardClassNames` | — | Part-level class overrides |
+| `className` | `string` | — | Merged onto the root element |
+
+Also accepts remaining `HTMLAttributes<HTMLDivElement>`.
+
+## Variants
+
+Variants only affect the **trend indicator color**, not the background or text of the card:
+
+| Variant | Trend color |
+|---------|-------------|
+| `"default"` | `--nova-success` (up), `--nova-error` (down), `--nova-text-muted` (neutral) |
+| `"outline"` | Same as `"default"` — uses chevron icons instead of arrows, no `+`/`-` prefix |
+| `"bordered"` | Same as `"default"` — adds a 1px border to the card |
+
+### Soft variant
+
+`variant="soft"` is the current preferred card: no border, a `--nova-shadow-md` lift, and the same
+`--nova-radius-xl` corner the `Card` component uses, so a row of metrics and a card below them
+share one radius. A brand watermark sits in the bottom-right, bleeding off both edges and clipped
+by the card's own `overflow: hidden`.
+
+```tsx
+<MetricCard
+  variant="soft"
+  label="Open Risks"
+  value={6}
+  description="0 critical - 1 high"
+/>
+```
+
+The watermark comes from a bundled set of sixteen Adinkra symbols, each id named for the symbol it
+draws:
+
+| | | | |
+|---|---|---|---|
+| `adinkra-hene` | `akofena` | `akoko-nan` | `akoma-ntoaso` |
+| `epa` | `hwemudua` | `mate-masie` | `mpuannum` |
+| `nkyimkyim` | `nkyimu` | `nyansapo` | `ohene-adwa` |
+| `ohene-aniwa` | `okodee-mmowere` | `osram-ne-nsroma` | `sepow` |
+
+Omit `mark` and one is chosen by hashing `label` (FNV-1a), so the same label always draws the same
+symbol and a row of differently-labelled cards spreads across the set without anyone picking. Pass
+an id to fix a specific one, a node to supply your own artwork, or `false` to draw none.
+
+```tsx
+<MetricCard variant="soft" mark="nyansapo" label="Compliance Rate" value="60%" />
+<MetricCard variant="soft" mark={false} label="No watermark" value={12} />
+```
+
+Both of the mark's offsets derive from `--nova-metric-card-mark-size` at a fixed 3:1 right-to-bottom
+ratio, so scaling the mark keeps the crop identical: there is one number to change, not three.
+
+### Outline variant
+
+Set `variant="outline"` for a bordered, no-fill card. It differs structurally from the default:
+
+- **Page background** — uses `--nova-main-bg` (not the default variant's `--nova-default-metric-card-bg`) with a `1px` border in `--nova-border`, radius `--nova-radius-base` — reads as a bordered cutout against a panel background rather than a filled card.
+- **Chevron trend icons** — `up` renders a chevron up, `down` a chevron down, `neutral` a dash.
+- **No `+`/`-` prefix** — a leading sign is stripped from `trendValue` (pass `"12.5%"`, not `"+12.5%"`).
+- **Larger value** — `32px` font size.
+- **Padding `24px`** with a unified `8px` gap between the label, value, and description.
+
+```tsx
+<MetricCard
+  variant="outline"
+  label="Revenue"
+  value="$128.4k"
+  description="Total revenue this quarter"
+  trend="up"
+  trendValue="12.5%"
+/>
+```
+
+## MetricCards
+
+`MetricCards` lays a set of cards out in a wrapping row. By default the cards sit on a [`Card`](/docs/card) with `variant="panel"` (a tinted panel on the lightest shadow), and `MetricCards` only adds the grid that arranges them; `variant="transparent"` drops the panel so they sit straight on the page.
+
+`columns` is the most cards on one row (default 4). With fewer cards than `columns` they share the full width, and a single card fills the row. With more, every row keeps the same column width, so a fifth card under four columns sits alone in the second row at one column's width instead of stretching across. Tablet widths cap it at 2 columns and phones at 1.
+
+<ExampleTabs
+  title="Cards in a row"
+  preview={<MetricCardsPreview />}
+  code={metricCardsSource}
+/>
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `variant` | `"default" \| "transparent"` | `"default"` | Panel behind the cards, or none |
+| `columns` | `number` | `4` | Most cards per row; fewer cards share the row, extra rows keep the column width |
+| `items` | `MetricCardsItem[]` | - | Cards to draw. When set, `MetricCards` renders every card itself and `children` is ignored |
+| `cardVariant` | `MetricCardVariant` | `"soft"` | Variant of every card drawn from `items` or as a placeholder |
+| `loading` | `boolean` | `false` | Draws `placeholderCount` skeleton cards in place of the cards |
+| `placeholderCount` | `number` | `4` | Skeleton cards drawn while loading |
+| `loadingLabel` | `string` | `"Loading metric"` | Accessible label of each skeleton card |
+| `unavailableLabel` | `string` | `"Unavailable"` | Value shown on an item that is `unavailable` or has a `null` value |
+| `animateValues` | `boolean` | `true` | Counts each available item value up from zero |
+| `classNames` | `MetricCardsClassNames` | - | `root` override |
+| `className` | `string` | - | Merged onto the root |
+
+### Cards from data
+
+Pass `items` and `MetricCards` draws the cards itself. An item with an `href` opens that route through the router, so no `Link` wrapper is needed. An item whose value could not be read (`unavailable`, or a `null` value) shows "Unavailable" and never counts up, so a failed figure never reads as zero. `loading` holds the row at `placeholderCount` skeleton cards so it does not re-flow when the figures arrive.
+
+<ExampleTabs
+  title="Cards from data"
+  preview={<MetricCardsItemsPreview />}
+  code={metricCardsItemsSource}
+/>
+
+### `MetricCardsItem`
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `key` | `string` | Stable React key |
+| `label` | `string` | Card label |
+| `value` | `string \| number \| null` | The figure; `null` reads as unavailable |
+| `href` | `string` | In-app route the card opens |
+| `icon`, `description`, `descriptionAdornment`, `trend`, `trendValue` | | Passed to the card |
+| `unavailable` | `boolean` | The figure could not be read |
+
+## Types
+
+### `MetricCardProps`
+
+See the props table above.
+
+### `MetricCardClassNames`
+
+| Key | Applied to |
+|-----|------------|
+| `root` | Root element (`.nova-metric-card`) |
+| `icon` | Icon wrapper (`.nova-metric-card__icon`) |
+| `label` | Label text (`.nova-metric-card__label`) |
+| `value` | Value text (`.nova-metric-card__value`) |
+| `description` | Description text (`.nova-metric-card__description`) |
+| `descriptionAdornment` | Node left of the description (`.nova-metric-card__description-adornment`) |
+| `trend` | Trend indicator (`.nova-metric-card__trend`) |
+
+Also exported: `MetricCardVariant`, `MetricTrend`.
+
+## Design tokens
+
+| Token | Default | Used for |
+|-------|---------|----------|
+| `--nova-metric-card-font` | `--nova-font-body` | Card font family |
+| `--nova-metric-card-value-font` | `--nova-font-header` | Main value (header) font family — now defaults to the theme's header font token `--nova-font-header` |
+| `--nova-metric-card-value-size` | `28px` (`32px` outline) | Main value (header) font size |
+| `--nova-metric-card-value-color` | `--nova-text` | Main value (header) color |
+| `--nova-metric-card-description-size` | `13px` | Description font size |
+| `--nova-default-metric-card-bg` | `--nova-surface-card` | Card background — `"default"`/color variants only |
+| `--nova-metric-card-mark-size` | `68px` | `"soft"` watermark size; its right/bottom bleed derive from this at 3:1 |
+| `--nova-metric-card-mark-opacity` | `0.22` | `"soft"` watermark opacity |
+| `--nova-metric-card-radius` | `--nova-radius-xl` | Card border-radius |
+| `--nova-metric-card-shadow` | `none` | Card box-shadow |
+
+Override card background via `--nova-default-metric-card-bg`, radius via `--nova-metric-card-radius`, or shadow via `--nova-metric-card-shadow`. The `"outline"` variant reads the global `--nova-main-bg` directly instead of `--nova-default-metric-card-bg` — override `--nova-main-bg` (or `classNames.root`) to change it.
+
+## Notes
+
+- Background and text remain neutral across all variants — only the trend indicator changes color. Use the `color` prop for full control.
+- The icon always renders in `--nova-text-muted` regardless of variant.
+- Card width is determined by the parent container. Use a grid or flex wrapper for layout.
+- On mobile (`<= 768px`), padding reduces to 16px and value font size to 24px.
+
+## Do
+
+- Use `classNames={{root: "shadow-primary"}}` for a primary-tinted drop shadow instead of the default `none` shadow.

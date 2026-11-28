@@ -1,0 +1,72 @@
+/* ScoreMeter: faint band regions show the thresholds ahead; the fill is the score.
+   The reading text keeps a token colour because band tones are too light to read. */
+.nova-score-meter {
+  --nova-score-meter-height: 10px;
+  --nova-score-meter-track-bg: var(--nova-surface-subtle);
+  --nova-score-meter-band-opacity: 0.2;
+  --nova-score-meter-label-size: calc(12px * var(--nova-text-scale, 1));
+  --nova-score-meter-reading-size: calc(14px * var(--nova-text-scale, 1));
+
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nova-score-meter__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.nova-score-meter__label {
+  color: var(--nova-text-muted);
+  font-size: var(--nova-score-meter-label-size);
+}
+
+.nova-score-meter__reading {
+  color: var(--nova-text);
+  font-size: var(--nova-score-meter-reading-size);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.nova-score-meter--invalid .nova-score-meter__reading {
+  color: var(--nova-error-text);
+}
+
+.nova-score-meter__track {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: var(--nova-score-meter-height);
+  border-radius: 999px;
+  background: var(--nova-score-meter-track-bg);
+}
+
+/* Banded, the segments carry the track themselves, so the gaps between them stay clear. */
+.nova-score-meter__track--banded {
+  background: transparent;
+}
+
+/* Each band is its own rounded segment. */
+.nova-score-meter__band {
+  position: absolute;
+  inset-block: 0;
+  border-radius: 999px;
+  opacity: var(--nova-score-meter-band-opacity);
+}
+
+.nova-score-meter__fill {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  border-radius: 999px;
+  transition: width 200ms ease, background-color 200ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-score-meter__fill {
+    transition: none;
+  }
+}

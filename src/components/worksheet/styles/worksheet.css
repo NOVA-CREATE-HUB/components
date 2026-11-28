@@ -1,0 +1,436 @@
+/* Worksheet: a read-only workbook drawn as an Excel sheet in outline view.
+   Component tokens are --nova-worksheet-*. */
+.nova-worksheet {
+  --nova-worksheet-bg: var(--nova-bg);
+  --nova-worksheet-chrome-bg: var(--nova-surface-subtle);
+  --nova-worksheet-border-color: var(--nova-border);
+  --nova-worksheet-radius: var(--nova-radius-base);
+  --nova-worksheet-text-color: var(--nova-text);
+  --nova-worksheet-muted-color: var(--nova-text-secondary);
+  --nova-worksheet-font: var(--nova-font-body);
+  --nova-worksheet-font-size: var(--nova-text-size-sm);
+  --nova-worksheet-header-font-size: var(--nova-text-size-xs);
+  --nova-worksheet-row-height: 28px;
+  --nova-worksheet-grid-max-height: 560px;
+  --nova-worksheet-accent: var(--nova-success);
+  --nova-worksheet-selection-bg: color-mix(in srgb, var(--nova-worksheet-accent) 12%, transparent);
+  --nova-worksheet-header-lit-bg: color-mix(in srgb, var(--nova-worksheet-accent) 18%, var(--nova-bg));
+  --nova-worksheet-band-bg: var(--nova-surface-subtle);
+  --nova-worksheet-bar-positive: var(--nova-success);
+  --nova-worksheet-bar-negative: var(--nova-error);
+  --nova-worksheet-bar-opacity: 0.3;
+  --nova-worksheet-negative-color: var(--nova-error-text);
+  --nova-worksheet-rule-color: var(--nova-text);
+  --nova-worksheet-focus-color: var(--nova-primary);
+
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--nova-worksheet-border-color);
+  border-radius: var(--nova-worksheet-radius);
+  background: var(--nova-worksheet-bg);
+  color: var(--nova-worksheet-text-color);
+  font-family: var(--nova-worksheet-font);
+  font-size: var(--nova-worksheet-font-size);
+}
+
+/* Title bar */
+.nova-worksheet__title-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--nova-worksheet-border-color);
+  background: var(--nova-worksheet-chrome-bg);
+}
+
+.nova-worksheet__title-icon {
+  flex-shrink: 0;
+  color: var(--nova-worksheet-accent);
+}
+
+.nova-worksheet__file-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+/* Name box and formula bar */
+.nova-worksheet__formula-bar {
+  display: flex;
+  align-items: stretch;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--nova-worksheet-border-color);
+  font-size: var(--nova-worksheet-header-font-size);
+}
+
+.nova-worksheet__name-box,
+.nova-worksheet__formula {
+  display: block;
+  padding: 6px 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: nowrap;
+}
+
+.nova-worksheet__name-box {
+  flex-shrink: 0;
+  width: 80px;
+  border-right: 1px solid var(--nova-worksheet-border-color);
+}
+
+.nova-worksheet__fx {
+  padding: 6px 8px;
+  border-right: 1px solid var(--nova-worksheet-border-color);
+  color: var(--nova-worksheet-muted-color);
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+}
+
+.nova-worksheet__formula {
+  flex: 1;
+  min-width: 0;
+  min-height: calc(1em + 12px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Grid */
+.nova-worksheet__scroll {
+  flex: 1;
+  min-height: 0;
+  max-height: var(--nova-worksheet-grid-max-height);
+  overflow: auto;
+}
+
+.nova-worksheet__table {
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+
+.nova-worksheet__table:focus {
+  outline: none;
+}
+
+.nova-worksheet__table:focus-visible {
+  outline: 2px solid var(--nova-worksheet-focus-color);
+  outline-offset: -2px;
+}
+
+/* Column letters, frozen at the top */
+.nova-worksheet__head th,
+.nova-worksheet__head td {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.nova-worksheet__col-head,
+.nova-worksheet__row-head,
+.nova-worksheet__corner,
+.nova-worksheet__gutter {
+  border-right: 1px solid var(--nova-worksheet-border-color);
+  border-bottom: 1px solid var(--nova-worksheet-border-color);
+  background: var(--nova-worksheet-chrome-bg);
+  color: var(--nova-worksheet-muted-color);
+  font-size: var(--nova-worksheet-header-font-size);
+  font-weight: 400;
+}
+
+.nova-worksheet__col-head {
+  padding: 4px 8px;
+  text-align: center;
+  cursor: default;
+}
+
+.nova-worksheet__row-head {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  padding: 0 4px;
+  text-align: center;
+  cursor: default;
+}
+
+.nova-worksheet__table--outline .nova-worksheet__row-head,
+.nova-worksheet__table--outline .nova-worksheet__corner--rows {
+  left: 52px;
+}
+
+.nova-worksheet__gutter {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  padding: 0;
+  text-align: center;
+  vertical-align: middle;
+  border-bottom-color: transparent;
+}
+
+.nova-worksheet__corner {
+  padding: 0;
+}
+
+.nova-worksheet__head .nova-worksheet__corner {
+  left: 0;
+  z-index: 3;
+}
+
+.nova-worksheet__table--outline .nova-worksheet__head .nova-worksheet__corner--rows {
+  left: 52px;
+}
+
+.nova-worksheet__col-head--lit,
+.nova-worksheet__row-head--lit {
+  background: var(--nova-worksheet-header-lit-bg);
+  color: var(--nova-worksheet-text-color);
+  font-weight: 600;
+}
+
+/* Outline levels and fold toggles */
+.nova-worksheet__levels {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  padding: 3px 0;
+}
+
+.nova-worksheet__level,
+.nova-worksheet__toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid var(--nova-worksheet-border-color);
+  border-radius: 3px;
+  background: var(--nova-worksheet-bg);
+  color: var(--nova-worksheet-muted-color);
+  font-family: inherit;
+  font-size: var(--nova-worksheet-header-font-size);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.nova-worksheet__level:hover,
+.nova-worksheet__toggle:hover {
+  color: var(--nova-worksheet-text-color);
+  border-color: var(--nova-worksheet-muted-color);
+}
+
+.nova-worksheet__level:focus-visible,
+.nova-worksheet__toggle:focus-visible {
+  outline: 2px solid var(--nova-worksheet-focus-color);
+  outline-offset: 1px;
+}
+
+.nova-worksheet__bracket {
+  display: block;
+  width: 1px;
+  height: var(--nova-worksheet-row-height);
+  margin-inline: auto;
+  background: var(--nova-worksheet-muted-color);
+  opacity: 0.5;
+}
+
+/* Rows */
+.nova-worksheet__row--band > .nova-worksheet__cell {
+  background: var(--nova-worksheet-band-bg);
+}
+
+.nova-worksheet__row--title {
+  font-size: var(--nova-text-size-base);
+  font-weight: 600;
+}
+
+.nova-worksheet__row--subtitle {
+  font-weight: 500;
+}
+
+.nova-worksheet__row--note {
+  color: var(--nova-worksheet-muted-color);
+  font-size: var(--nova-worksheet-header-font-size);
+}
+
+.nova-worksheet__row--head {
+  color: var(--nova-worksheet-muted-color);
+  font-size: var(--nova-worksheet-header-font-size);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.nova-worksheet__row--section,
+.nova-worksheet__row--subtotal,
+.nova-worksheet__row--total {
+  font-weight: 600;
+}
+
+.nova-worksheet__row--detail {
+  color: var(--nova-worksheet-muted-color);
+}
+
+/* Cells */
+.nova-worksheet__cell {
+  position: relative;
+  box-sizing: border-box;
+  height: var(--nova-worksheet-row-height);
+  padding: 0 8px;
+  overflow: hidden;
+  border-right: 1px solid var(--nova-worksheet-border-color);
+  border-bottom: 1px solid var(--nova-worksheet-border-color);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: left;
+}
+
+.nova-worksheet__cell--merged {
+  border-right-color: transparent;
+  border-bottom-color: transparent;
+  text-align: center;
+}
+
+.nova-worksheet__cell--right {
+  text-align: right;
+}
+
+.nova-worksheet__cell--center {
+  text-align: center;
+}
+
+.nova-worksheet__cell--indent {
+  padding-inline-start: calc(8px + var(--nova-worksheet-indent, 0) * 16px);
+}
+
+.nova-worksheet__cell--negative {
+  color: var(--nova-worksheet-negative-color);
+}
+
+.nova-worksheet__row > .nova-worksheet__cell--selected {
+  background: var(--nova-worksheet-selection-bg);
+}
+
+.nova-worksheet__cell--active {
+  outline: 2px solid var(--nova-worksheet-accent);
+  outline-offset: -2px;
+}
+
+/* Data bar: Excel's conditional formatting, scaled to the column's largest amount */
+.nova-worksheet__bar {
+  position: absolute;
+  inset-block: 6px;
+  inset-inline-start: 4px;
+  width: calc((100% - 8px) * var(--nova-worksheet-bar-fill, 0));
+  border-radius: 2px;
+  background: var(--nova-worksheet-bar-positive);
+  opacity: var(--nova-worksheet-bar-opacity);
+  pointer-events: none;
+}
+
+.nova-worksheet__bar--negative {
+  background: var(--nova-worksheet-bar-negative);
+}
+
+.nova-worksheet__value {
+  position: relative;
+  display: inline-block;
+  padding: 0 2px;
+}
+
+/* Accounting rules: a single rule above a subtotal; single above and double below the total */
+.nova-worksheet__value--subtotal {
+  border-top: 1px solid var(--nova-worksheet-rule-color);
+}
+
+.nova-worksheet__value--total {
+  border-top: 1px solid var(--nova-worksheet-rule-color);
+  border-bottom: 3px double var(--nova-worksheet-rule-color);
+}
+
+/* Sheet tabs and status bar */
+.nova-worksheet__footer {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+  border-top: 1px solid var(--nova-worksheet-border-color);
+  background: var(--nova-worksheet-chrome-bg);
+  font-size: var(--nova-worksheet-header-font-size);
+}
+
+.nova-worksheet__tabs {
+  display: flex;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.nova-worksheet__tab {
+  min-height: 32px;
+  padding: 6px 16px;
+  border: 0;
+  border-right: 1px solid var(--nova-worksheet-border-color);
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--nova-worksheet-muted-color);
+  font-family: inherit;
+  font-size: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.nova-worksheet__tab:hover {
+  background: var(--nova-worksheet-bg);
+}
+
+.nova-worksheet__tab:focus-visible {
+  outline: 2px solid var(--nova-worksheet-focus-color);
+  outline-offset: -2px;
+}
+
+.nova-worksheet__tab--active {
+  border-bottom-color: var(--nova-worksheet-accent);
+  background: var(--nova-worksheet-bg);
+  color: var(--nova-worksheet-text-color);
+  font-weight: 600;
+}
+
+.nova-worksheet__status {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 12px;
+  color: var(--nova-worksheet-muted-color);
+  white-space: nowrap;
+}
+
+@media (forced-colors: active) {
+  .nova-worksheet__cell--active {
+    outline-color: Highlight;
+  }
+
+  .nova-worksheet__row > .nova-worksheet__cell--selected {
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+
+.nova-worksheet__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

@@ -1,0 +1,24 @@
+# Builds the documentation site image (Dockerfile.demo) for the UAT deployment.
+name: Demo image
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: demo-image-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  image:
+    permissions:
+      contents: read
+      packages: write
+    uses: nova-create-hub/.github/.github/workflows/image.yml@v2
+    with:
+      image_name: nova-components-demo
+      dockerfile: Dockerfile.demo

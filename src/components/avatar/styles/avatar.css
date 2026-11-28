@@ -1,0 +1,70 @@
+
+
+/*  Scale-aware text sizes for this component. Declared on :root so a
+   novaTheme() override at the component selector still wins, and so
+   portaled parts inherit them.  */
+
+:root {
+  --nova-avatar-initials-xs-text-size: min(calc(9px * var(--nova-text-scale, 1)), 42cqmin);
+  --nova-avatar-initials-sm-text-size: min(calc(11px * var(--nova-text-scale, 1)), 42cqmin);
+  --nova-avatar-initials-md-text-size: min(calc(13px * var(--nova-text-scale, 1)), 42cqmin);
+  --nova-avatar-initials-lg-text-size: min(calc(17px * var(--nova-text-scale, 1)), 42cqmin);
+}
+
+.nova-avatar {
+  --nova-avatar-font: var(--nova-font-body);
+  --nova-avatar-bg: #1f3d6b;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  font-family: var(--nova-avatar-font);
+  /* The disc is a fixed size, so its initials are measured against it (cqmin) and never clip at the largest text size. */
+  container-type: size;
+}
+
+/* Text spacing widens letters across the page; two initials in a fixed disc keep their own spacing. */
+html[data-nova-text-spacing] .nova-avatar__initials {
+  letter-spacing: normal !important;
+  word-spacing: normal !important;
+}
+
+.nova-avatar__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.nova-avatar__initials {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--nova-avatar-bg);
+  color: var(--nova-avatar-color, var(--nova-on-avatar));
+  font-weight: 600;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.nova-avatar--xs .nova-avatar__initials {
+  font-size: var(--nova-avatar-initials-xs-text-size);
+}
+
+.nova-avatar--sm .nova-avatar__initials {
+  font-size: var(--nova-avatar-initials-sm-text-size);
+}
+
+.nova-avatar--md .nova-avatar__initials {
+  font-size: var(--nova-avatar-initials-md-text-size);
+}
+
+.nova-avatar--lg .nova-avatar__initials {
+  font-size: var(--nova-avatar-initials-lg-text-size);
+}

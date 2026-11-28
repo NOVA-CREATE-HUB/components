@@ -1,0 +1,85 @@
+export const meta = {
+  title: "OfficialDocument",
+  description: "A printable official record with a letterhead, body, signing lines and archive footer",
+  category: "Components",
+  keywords: ["document", "official record", "minutes", "print", "pdf", "letterhead", "signatures", "policy"],
+  since: "2.5.0",
+  status: "stable",
+  related: ["signature", "document-viewer", "approval-chain"],
+  import: "@nova-create-hub/components",
+};
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { OfficialDocumentPreview } from "../previews/code/OfficialDocumentPreview";
+import officialDocumentSource from "../previews/examples/official-document.example.tsx?raw";
+
+# OfficialDocument
+
+A formal record on a white sheet: the issuer's letterhead, the body, the signing lines from the record's metadata, and an archive footer. The toolbar above the sheet (back and **Print / Save as PDF**) never prints, and neither does the shadow.
+
+Give it a route of its own, outside the app shell, so the sidebar and header stay out of the PDF.
+
+## Example
+
+<ExampleTabs
+  title="Minutes, one signature waiting"
+  preview={<OfficialDocumentPreview />}
+  code={officialDocumentSource}
+/>
+
+## The signatures page
+
+The signatures are always the last part of the document. Pass the record's signatures, parsed from its metadata, plus a slot for each signer still to come:
+
+```tsx
+const signed = signaturesFromMetadata.parse(record.metadata);
+const waiting = requiredSigners.filter((s) => !signed.some((r) => r.role === s.role));
+
+<OfficialDocument issuer="NOVA CREATE HUB" signatures={[...signed, ...waiting]}>
+  {body}
+</OfficialDocument>
+```
+
+Once someone signs (see [Signature](/docs/signature)), append to the metadata and save the record. The next time anyone opens it, the signature is on the page.
+
+## The approvals page
+
+Pass the same steps you give `ApprovalChain` as `approvals`, and they become a grid on the document's last page (it starts a new page when printed):
+
+- An approver who signed shows their signature.
+- An approver who approved without signing shows their initials, the first letters of their first and last names.
+- A step still pending shows **Awaiting approval**.
+- Rejected, returned and skipped steps are decisions on the route, not approvals of the document, so they stay in the chain and off the page.
+
+```tsx
+<ApprovalChain steps={steps} />
+
+<OfficialDocument issuer="NOVA CREATE HUB" approvals={steps}>
+  {body}
+</OfficialDocument>
+```
+
+`approvalsToSignatures(steps)` does the same conversion for a `SignatureGrid` of your own, such as the last page of a `DocumentViewer`.
+
+## Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `issuer` | `ReactNode` | required | The issuing body, e.g. `"NOVA CREATE HUB"` |
+| `subtitle` | `ReactNode` | None | The spaced line under the issuer |
+| `logoSrc` / `logo` | `string` / `ReactNode` | None | The crest, as a URL or your own element |
+| `watermark` | `string` | None | A faint mark behind the body |
+| `title` | `ReactNode` | None | A heading above the body |
+| `children` | `ReactNode` | required | The body. `h2` to `h4`, paragraphs, lists and `strong` are styled as a printed record |
+| `signatures` | `SignatureSlot[]` | None | The signing lines |
+| `signatureGridProps` | `SignatureGridProps` without `signatures` | None | Heading, columns and labels for the grid |
+| `approvals` | `ApprovalStep[]` | None | The approval route, shown as a grid on the last page |
+| `approvalGridProps` | `SignatureGridProps` without `signatures` | Heading `"Approvals"` | Heading, columns and labels for the approvals grid |
+| `footer` | `ReactNode` | None | e.g. the archive reference |
+| `onBack` / `backLabel` | `() => void` / `ReactNode` | None / `"Back"` | The back link |
+| `printable` / `printLabel` | `boolean` / `ReactNode` | `true` / `"Print / Save as PDF"` | The print button |
+| `toolbarActions` | `ReactNode` | None | More controls beside print |
+
+## Theming
+
+`--nova-official-document-width` (820px), `-paper`, `-ink`, `-muted`, `-rule` and `-shadow`.

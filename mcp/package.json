@@ -1,0 +1,22 @@
+{
+  "name": "nova-components-mcp-dev",
+  "private": true,
+  "description": "Dev workspace for the MCP server + novaui CLI. Not published on its own — it compiles into the root @nova-create-hub/components package's dist/mcp/ and ships as part of that one package. See ../mcp/README.md.",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx src/index.ts",
+    "index": "tsx src/indexer.ts",
+    "cli": "tsx src/cli.ts",
+    "build": "tsc -p tsconfig.json && node scripts/prepare-dist.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "esbuild": "0.28.2",
+    "tsx": "^4.23.0",
+    "typescript": "^7.0.2"
+  }
+}

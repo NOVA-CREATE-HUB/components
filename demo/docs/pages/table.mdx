@@ -1,0 +1,734 @@
+export const meta = {
+  title: "Table",
+  description: "Data table",
+  category: "Components",
+  keywords: ["table", "data table", "data grid", "pagination", "bulk actions", "sortable columns", "row selection"],
+  since: "1.9.0",
+  status: "stable",
+  related: ["tabs", "dropdown", "form-field", "badge"],
+  import: "@nova-create-hub/components",
+};
+
+import { TableFailurePreview } from "../previews/code/TableFailurePreview";
+import tableFailureSource from "../previews/examples/table-failure.example.tsx?raw";
+import { ExampleTabs } from "../components/ExampleTabs";
+import { TablePreview } from "../previews/code/TablePreview";
+import { TablePreviewEmpty } from "../previews/code/TablePreviewEmpty";
+import { TablePreviewPanel } from "../previews/code/TablePreviewPanel";
+import { TableCrudPreview } from "../previews/code/TableCrudPreview";
+import { TableActionsPreview } from "../previews/code/TableActionsPreview";
+import { TableFilterSpreadPreview } from "../previews/code/TableFilterSpreadPreview";
+import tableSource from "../previews/examples/table.example.tsx?raw";
+import tableEmptySource from "../previews/examples/table-empty.example.tsx?raw";
+import tablePanelSource from "../previews/examples/table-panel.example.tsx?raw";
+import tableCrudSource from "../previews/examples/table-crud.example.tsx?raw";
+import tableActionsSource from "../previews/examples/table-actions.example.tsx?raw";
+import tableFilterSpreadSource from "../previews/examples/table-filter-spread.example.tsx?raw";
+
+# Table
+
+Compound table component with built-in URL-driven search, pagination, filters, column sorting, selection, bulk actions, and loading skeletons. All state lives in the URL: components read and write search params internally. Pass `paramPrefix` to `<Table>` to namespace state for multiple tables on one page.
+
+## Example
+
+<ExampleTabs
+  title="Basic table with selection"
+  preview={<TablePreview />}
+  code={tableSource}
+/>
+
+## Example Empty State
+
+<ExampleTabs
+  title="Empty state"
+  preview={<TablePreviewEmpty />}
+  code={tableEmptySource}
+/>
+
+## Soft variant
+
+`Table variant="soft"` is the current preferred table. It restyles the controls the table already
+composes rather than introducing new ones:
+
+- The header rounds the filter trigger,
+  the search field and any `Dropdown` into pills on a faint shadow.
+- **Pagination** draws the current page as a filled `--nova-info` disc, collapses Previous/Next to
+  their chevrons, and keeps "Showing X-Y of Z" with the page-size pill together on the left.
+- Pair it with `TableContent variant="soft"` for the tinted header band and hairline row rules.
+
+```tsx
+<Table paramPrefix="submissions" variant="soft">
+  <TableHeader>
+    <TableSearch placeholder="Search submission" />
+    <TableFilter variant="spread">
+      <Dropdown options={statuses} placeholder="All Statuses" aria-label="Filter by status" />
+    </TableFilter>
+  </TableHeader>
+  <TableContent variant="soft" columns={columns} data={rows} />
+  <TableFooter noBorder>
+    <TablePagination totalPages={totalPages} totalItems={total} />
+  </TableFooter>
+</Table>
+```
+
+Every one of those controls is the ordinary component with its ordinary API: the variant reaches
+them by drilling down from the root `.nova-table--soft` class. So keep composing `Dropdown`,
+`TableSearch` and `TablePagination` as normal: there is no separate soft filter or pagination
+component, and hand-rolling one loses their URL-state and keyboard handling. `TableHeader` children
+stay in their usual order too; the left/right swap is the variant's own.
+
+| Token | Fallback | Used for |
+|-------|----------|----------|
+| `--nova-table-control-radius` | `999px` | Pill radius on the filter, search and dropdowns |
+| `--nova-table-control-shadow` | `--nova-shadow-soft` | Lift under those pills: the same shadow the soft `MetricCard` uses |
+| `--nova-table-page-size` | `32px` | Diameter of the pagination discs |
+| `--nova-info` | `#098be6` | Fill of the current-page disc and the prev/next chevrons |
+
+## Panel variant
+
+Pass `variant="panel"` to `<TableContent>` for a faint recessed surface with
+subtle row dividers and a border all around. It reads well when the table is
+embedded directly in a page, for example inside pill tabs, without a wrapping
+card. The look is a pure CSS override driven by the
+`--nova-surface-panel` and `--nova-border-subtle` tokens (both have light and dark
+values).
+
+<ExampleTabs
+  title="Panel tables in pill tabs"
+  preview={<TablePreviewPanel />}
+  code={tablePanelSource}
+/>
+
+## CRUD with bulk delete and a row action menu
+
+Selectable rows drive `TableBulkActions`, which opens a confirm `Dialog` before the destructive
+action actually runs: nothing is deleted until the user confirms. Each row also has its own
+`Popover` action menu, built by hand for richer per-row content: prefer [`rowActions`](#row-actions)
+(kebab click + cursor-anchored right-click, no custom `Popover` wiring) unless you need content
+`rowActions` can't express.
+
+<ExampleTabs
+  title="Selectable table with bulk delete and row actions"
+  preview={<TableCrudPreview />}
+  code={tableCrudSource}
+/>
+
+## Toolbar filters with `TableActions`
+
+`TableActions` is a layout slot inside `TableHeader` for toolbar-level controls, like a filter
+`Dropdown`, that are distinct from per-row `rowActions` and bulk `TableBulkActions`. Wire it to
+`useTableState().filters` to drive client-side (or server) filtering.
+
+<ExampleTabs
+  title="Role filter via TableActions"
+  preview={<TableActionsPreview />}
+  code={tableActionsSource}
+/>
+
+## Spread filter variant
+
+Pass `variant="spread"` to `<TableFilter>` to drop the popover entirely. The
+fields render inline as a flex row (with a consistent gap) directly in the
+toolbar, with a "Clear filters" button once a filter is set, and no Apply button. Fields auto-apply as
+soon as their value changes (no popover to dismiss, so there's nothing an
+explicit Apply click would gate). Same `onApply`/`onReset` and URL behavior
+as the default popover variant otherwise, just no trigger button or panel.
+
+<ExampleTabs
+  title="Spread variant: no popover, fields inline"
+  preview={<TableFilterSpreadPreview />}
+  code={tableFilterSpreadSource}
+/>
+
+## Filter fields: two rules
+
+`<TableFilter>` collects its values from the form it wraps, so a field joins the
+table's state only when it renders a named form control. Both variants enforce
+this in development and report a violation to the console.
+
+1. **Every field carries a `name`.** The name is the filter key: `name="status"`
+   writes `?<prefix>.f_status=`. A field without one keeps its value to itself,
+   filters nothing, and is left behind by "Clear filters": it looks wired up while
+   doing nothing. `Dropdown` and `Combobox` both take `name`.
+2. **Every field is seeded from the URL.** Read the initial value from
+   `useTableState({ paramPrefix }).filters` so a reload, a shared link or a
+   back-navigation restores the selection the URL describes. A field that
+   renders a different value than its param is reported the same way.
+
+```tsx
+const { filters } = useTableState({ paramPrefix: "members" });
+const [status, setStatus] = useState(filters.status ?? "");
+
+<TableFilter variant="spread">
+  <Combobox
+    name="status"
+    value={status || null}
+    onValueChange={(v) => setStatus(v ?? "")}
+    options={statusOptions}
+    placeholder="All statuses"
+  />
+</TableFilter>;
+```
+
+"Clear filters" empties every named field, including controlled ones a native form
+reset cannot reach, and removes only the filter params the form owns. A param
+belonging to something else on the page is left alone.
+
+## Architecture
+
+Every child component reads and writes its own URL keys through `useSearchParams`. The root `<Table paramPrefix>` provides a shared namespace via React Context. No prop drilling: pass `totalPages` and `totalItems` to `<TablePagination>`; everything else is fully automatic.
+
+```
+<Table paramPrefix="members">
+  <TableSearch />              → writes ?members.search=term
+  <TableFilter>                → writes ?members.f_role=admin
+    <Dropdown name="role" value={roleValue} onValueChange={setRoleValue} ... />
+  </TableFilter>
+  <TableContent />             → renders data + sort headers
+  <TableBulkActions />         → shows selection bar with inline actions
+  <TablePagination />          → reads/writes ?members.page=1&members.pageSize=10
+</Table>
+```
+
+Filter fields must be *named* form-associated elements for `FormData` to capture them, never a raw `<select>`/native `<button>`/native `<input>` as the visible control. `Dropdown` participates in native form submission on its own via its `name` prop (backed by Radix's hidden bubble `<select>`), so no separate hidden input is needed. Other custom inputs without built-in form participation still need a hand-paired `<input type="hidden" name="...">`.
+
+Multiple tables on one page share the same URL without collision by using different prefixes:
+
+```tsx
+<Table paramPrefix="members">{/* ... */}</Table>
+<Table paramPrefix="invoices">{/* ... */}</Table>
+// URL: ?members.page=1&invoices.page=2&invoices.search=paid
+```
+
+## `<Table>`
+
+Root wrapper. Accepts a `paramPrefix` that is provided via Context to all children.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `paramPrefix` | `string` | none | **Required.** URL key namespace shared by all child components |
+| `variant` | `"default" \| "soft"` | `"default"` | `"soft"` rounds the header's filter and search into pills and turns the current page into a filled `--nova-info` disc: see [Soft variant](#soft-variant) |
+| `height` | `number \| string` | none | Constrain the table height. Required when using `virtualRowHeight`. Number = px, string = CSS value. |
+| `classNames` | `TableClassNames` | none | Part-level class overrides |
+| `className` | `string` | none | Merged onto the root div |
+
+## `<TableSearch>`
+
+Search input with debounce and a clear button. Writes the search term to `?search=` (or `?prefix.search=`) in the URL, resets page to 1 on change.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `placeholder` | `string` | `"Search..."` | Placeholder text |
+| `debounceMs` | `number` | `300` | Debounce delay in ms |
+| `onSearch` | `(value: string) => void` | none | Callback that fires on the **debounced** search value (not every keystroke) |
+| `onChange` | `(e: ChangeEvent) => void` | none | Raw input change event (fires on every keystroke) |
+| `classNames` | `TableSearchClassNames` | none | Part-level class overrides |
+| `className` | `string` | none | Merged onto the search wrapper |
+
+## `<TableFilter>`
+
+Popover with filter fields and Apply / Reset buttons. Wraps children in a `<form>` element. On Apply, reads `FormData` from named fields and writes `f_{name}={value}` to the URL. On Reset, clears all `f_*` params.
+
+Filter fields must be *named* form-associated elements for `FormData` to read them, never a raw `<select>`/native `<button>`/native `<input>` as the visible control. Pass `name="status"` straight to `Dropdown` and it participates in native form submission on its own (backed by Radix's hidden bubble `<select>`), and the `name` becomes the URL key. Other custom inputs without built-in form participation still need a hand-paired `<input type="hidden" name="...">` driving the same value.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `children` | `ReactNode` | none | Filter form content (inputs with `name` attributes) |
+| `onApply` | `() => void` | none | Optional callback when Apply is clicked (URL write happens first) |
+| `onReset` | `() => void` | none | Optional callback when Reset is clicked (URL clear happens first) |
+| `applyLabel` | `string` | `"Apply Filter"` | Apply button text |
+| `resetLabel` | `string` | `"Reset"` | Reset button aria-label |
+| `variant` | `"popover" \| "spread"` | `"popover"` | `"spread"` removes the popover and lays fields out inline as a flex row: see [Spread filter variant](#spread-filter-variant) |
+| `aria-label` / `aria-labelledby` | `string` | none | Accessible name of the trigger, which defaults to its visible "Filters". The popover panel takes the same name |
+| `popoverLabel` | `string` | none | Accessible name of the popover panel (`role="dialog"`) when it should differ from the trigger's. Without it the panel takes the trigger's `aria-label` or `aria-labelledby`, and otherwise its own "Filters" heading |
+| `classNames` | `TableFilterClassNames` | none | Part-level class overrides |
+| `className` | `string` | none | Merged onto the root div |
+
+```tsx
+<TableFilter aria-label="Filter deliveries" popoverLabel="Delivery filters">
+  <Dropdown name="status" options={statuses} aria-label="Status" />
+</TableFilter>
+```
+
+## `<TableContent>`
+
+Renders a `<table>` with columns, data, optional sort, row selection, and loading skeletons.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `variant` | `"default" \| "panel" \| "soft"` | `"default"` | `"panel"` renders a faint recessed surface with subtle row dividers and a border all around; `"soft"` drops the outer border for a tinted header band and hairline row dividers (both CSS-only overrides) |
+| `columns` | `TableColumn<T>[]` | none | Column definitions |
+| `data` | `T[]` | none | Row data |
+| `rowKey` | `(row: T) => string \| number` | none | Unique key extractor for each row |
+| `loading` | `boolean` | `false` | Show skeleton rows instead of data |
+| `loadingRows` | `number` | `5` | Number of skeleton rows to display |
+| `selectable` | `boolean` | `false` | Show a checkbox selection column with select-all in the header |
+| `selectedIds` | `Set<string \| number>` | `new Set()` | Controlled set of selected row keys. Pass with `onSelectionChange`. Required for `TableBulkActions` sync. |
+| `onSelectionChange` | `(selectedIds: Set<string \| number>) => void` | none | Called with a new `Set` on any selection toggle |
+| `rowActions` | `TableRowAction<T>[]` | none | Row-level actions rendered as a kebab dropdown at the end of each row. Opens from the kebab button on click, or at the cursor position on right-click anywhere in the row: see [Row actions](#row-actions) below. |
+| `bulkActions` | `TableBulkAction[]` | none | Surfaces bulk actions inside the row-actions menu (kebab click or right-click) as a "Bulk actions" section: always includes a Select all/Deselect all toggle, with the rest of the list appearing once one or more rows are selected. Requires `selectable`. See [Row actions](#row-actions) below. |
+| `bulkActionsFooter` | `boolean` | `false` | Also render the `TableBulkActions` bar at the bottom of the table automatically, wired to the same `bulkActions`/`selectedIds`: skip placing `<TableBulkActions>` yourself as a sibling. When `false`, `bulkActions` only surface inside the row-actions menu. |
+| `onRowClick` | `(row: T, event: MouseEvent<HTMLTableRowElement>) => void` | none | Called when a row is clicked. Fires in addition to selection toggling when `selectable` is set: use it to e.g. open a detail view on row click. |
+| `className` | `string` | none | Merged onto the wrapper div |
+| `virtualRowHeight` | `number` | none | Row height in px. Set this to enable virtual scrolling. The parent `<Table>` must have a `height` set. |
+| `emptyIcon` | `ReactNode` | none | Icon shown above the empty text when `data` is empty. No icon renders without it. |
+| `emptyText` | `string` | `"No results"` | Message shown when `data` is empty |
+| `filteredEmptyText` | `ReactNode` | `"No matching results"` | Title shown instead of `emptyText` when a search term or filter values are active |
+| `filteredEmptyDescription` | `ReactNode` | `"Try removing a filter..."` | Supporting copy for the filtered-empty state |
+| `emptyContent` | `ReactNode` | none | Rich empty state rendered in place of the icon + text when `data` is empty (e.g. `<EmptyState illustration={...} title={...} />`). Headers still render above it. |
+| `classNames` | `TableContentClassNames` | none | Part-level class overrides |
+
+When `selectable` is true, a checkbox column is always present, collapsed to 0 width when no rows are selected. The header checkbox selects or deselects all visible rows.
+
+Rows show hover state and cursor pointer when `selectable` or `onRowClick` is set.
+
+### Row actions
+
+`rowActions` is the **preferred** way to add a per-row action menu: prefer it over hand-rolling a `Popover` per row (see the CRUD example below, kept only for cases needing fully custom menu content). It renders a single kebab-triggered dropdown that opens two ways:
+
+- **Kebab click**: opens anchored to the kebab button, right-aligned underneath it, same as any dropdown trigger.
+- **Right-click anywhere in the row**: opens at the exact cursor position (`clientX`/`clientY`), not snapped to the kebab column. This lets users right-click near the data they care about instead of hunting for the actions column. Right-clicking the same row again while its menu is already open closes it, instead of re-opening at the new cursor position.
+
+Both open the same menu and share the same `TableRowAction<T>[]` items: no extra wiring needed.
+
+```tsx
+<TableContent
+  columns={columns}
+  data={rows}
+  rowKey={(row) => row.id}
+  rowActions={[
+    { id: "view", label: "View", icon: <Eye size={14} />, onClick: (row) => openView(row) },
+    { id: "edit", label: "Edit", icon: <Edit size={14} />, onClick: (row) => openEdit(row) },
+    {
+      id: "delete",
+      label: "Delete",
+      icon: <Trash2 size={14} />,
+      variant: "destructive",
+      onClick: (row) => deleteRow(row.id),
+    },
+  ]}
+/>
+```
+
+**Bulk actions in the row-actions menu.** Pass `bulkActions` (requires `selectable`) to surface bulk actions inside that same kebab/right-click menu, under a "Bulk actions" section label. A Select all/Deselect all toggle always shows there; the rest of `bulkActions` only appears once one or more rows are selected. Add `bulkActionsFooter` to also render the `TableBulkActions` bar at the bottom automatically: otherwise `bulkActions` only ever surface inside the menu, and you place `<TableBulkActions>` yourself if you want the bottom bar:
+
+```tsx
+<TableContent
+  columns={columns}
+  data={rows}
+  rowKey={(row) => row.id}
+  selectable
+  selectedIds={selected}
+  onSelectionChange={setSelected}
+  rowActions={rowActions}
+  bulkActions={[
+    { id: "export", label: "Export", icon: <Download size={14} />, onClick: (ids) => exportRows(ids) },
+    { id: "delete", label: "Delete", icon: <Trash2 size={14} />, destructive: true, onClick: (ids) => deleteRows(ids) },
+  ]}
+  bulkActionsFooter
+/>
+```
+
+Need a plain row click instead (e.g. navigating to a detail page)? Use `onRowClick`: it fires independently of `rowActions` and of selection toggling:
+
+```tsx
+<TableContent
+  columns={columns}
+  data={rows}
+  rowKey={(row) => row.id}
+  onRowClick={(row) => navigate(`/members/${row.id}`)}
+/>
+```
+
+### `TableColumn<T>`
+
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
+| `id` | `string` | none | Unique column identifier |
+| `header` | `string` | none | Column header text |
+| `accessorKey` | `keyof T` | none | Property path on the row |
+| `accessorFn` | `(row: T) => ReactNode` | none | Custom value extractor (takes priority over `accessorKey`) |
+| `cell` | `(info: { row: T; value: ReactNode }) => ReactNode` | none | Custom cell renderer |
+| `width` | `number` | none | Fixed width in px |
+| `minWidth` | `number` | `120` | Minimum width (used when `width` is omitted) |
+| `maxWidth` | `number` | none | Maximum width in px |
+| `sortable` | `boolean` | `false` | Enable column sorting (client-side only) |
+| `align` | `"left" \| "center" \| "right"` | `"left"` | Text alignment |
+
+## `<TableBulkActions>`
+
+A bar that appears when rows are selected, showing "Selected N" on the left and action buttons on the right. Place it as a child of `<Table>`, between `<TableContent>` and `<TableFooter>`. Auto-hides when no rows are selected (`selectedIds.size === 0`).
+
+Action handlers receive `selectedIds` automatically: consumers never reference the selection state directly in their handlers.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `selectedIds` | `Set<string \| number>` | none | **Required.** Currently selected row keys. Auto-hides when empty. |
+| `selectedCount` | `number` | `selectedIds.size` | Override displayed count |
+| `onClear` | `() => void` | none | Called when the X clear button is clicked |
+| `actions` | `TableBulkAction[]` | none | Predefined actions rendered as inline buttons |
+| `renderActions` | `({ selectedIds }) => ReactNode` | none | Render prop for custom action content. Replaces the default buttons. |
+| `classNames` | `TableBulkActionsClassNames` | none | Part-level class overrides |
+| `className` | `string` | none | Merged onto the root bar |
+
+### Basic usage
+
+```tsx
+const [selected, setSelected] = useState<Set<string | number>>(new Set());
+
+<Table paramPrefix="users">
+  <TableContent
+    selectable
+    selectedIds={selected}
+    onSelectionChange={setSelected}
+    columns={columns}
+    data={users}
+    rowKey={(u) => u.id}
+  />
+  <TableBulkActions
+    selectedIds={selected}
+    actions={[
+      {
+        id: "delete",
+        label: "Delete",
+        icon: <Trash2 size={14} />,
+        onClick: (ids) => deleteUsers(ids),
+        destructive: true,
+      },
+    ]}
+  />
+</Table>
+```
+
+`selectedIds` is controlled: pass it alongside `onSelectionChange` so both `TableContent` and `TableBulkActions` read from the same source. `onClear` on `TableBulkActions` resets the shared state. Add `rowActions` to render a per-row kebab dropdown.
+
+### Custom render
+
+Use `renderActions` to replace the button group with your own content:
+
+```tsx
+<TableBulkActions
+  selectedIds={selected}
+  renderActions={({ selectedIds }) => (
+    <>
+      <Button size="sm" variant="outline" onClick={() => handleCustom(selectedIds)}>
+        Custom
+      </Button>
+    </>
+  )}
+/>
+```
+
+## `<TablePagination>`
+
+Renders "Showing X-Y of Z" with a page-size dropdown on the left, and page number buttons with Previous/Next on the right. Reads `page` and `pageSize` from the URL; writes changes back. Uses a sliding window with ellipsis when total pages exceed `visiblePages`. A `page` or `pageSize` must be a positive safe integer written in decimal digits; `0`, `-10`, `2.7`, `25rows`, `Infinity` and unsafe integers read as the default, here and in `useTableState` and `useTablePagination`. The pager caps `pageSize` at the largest of `pageSizeOptions`. The hooks apply that cap only when their options are explicitly supplied. Pass matching `pageSizeOptions` and `defaultPageSize` to the hook and pager, especially for custom sizes such as `[25, 50, 200]`. From a page past the end, Previous goes straight to the last page; the URL is not rewritten on its own, because totals often arrive after the page.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `totalPages` | `number` | none | Total number of pages. It sets the last page and the page buttons; when it is 0, both come from `totalItems` and the page size, and an empty list shows no page buttons |
+| `totalItems` | `number` | none | Total item count (shown as "Showing X-Y of N", "No records" when empty, and "Showing 0 of N" on a page past the end, which holds no rows) |
+| `pageSizeOptions` | `number[]` | `[10,20,50,100]` | Options in the page-size dropdown. The largest caps a `pageSize` read from the URL |
+| `visiblePages` | `number` | `10` | Max page number buttons before ellipsis |
+| `classNames` | `TablePaginationClassNames` | none | Part-level class overrides |
+| `className` | `string` | none | Merged onto the root div |
+
+## `<TableHeader>`
+
+Layout wrapper for the header bar. Typically contains `<TableSearch>` and `<TableFilter>`.
+
+| Prop | Type | Description |
+|------|------|-------------|
+| `children` | `ReactNode` | Header content |
+| `classNames` | `TableHeaderClassNames` | none | Part-level class overrides |
+| `className` | `string` | Merged onto the header bar |
+
+## `<TableFooter>`
+
+Layout wrapper for the footer bar with `border-top`. Typically contains `<TablePagination>`. Pass `noBorder` to remove the top border: preferred inside `TableContent variant="panel"` layouts, where the panel itself already provides a boundary.
+
+| Prop | Type | Description |
+|------|------|-------------|
+| `children` | `ReactNode` | Footer content |
+| `noBorder` | `boolean` | Removes the footer's top border |
+| `classNames` | `TableFooterClassNames` | none | Part-level class overrides |
+| `className` | `string` | Merged onto the footer bar |
+
+## `<TableActions>`
+
+Actions area inside the header bar. Layout wrapper for action buttons.
+
+| Prop | Type | Description |
+|------|------|-------------|
+| `children` | `ReactNode` | Action content |
+| `classNames` | `TableActionsClassNames` | Part-level class overrides |
+| `className` | `string` | Merged onto the actions wrapper |
+
+## `useTableState`
+
+**Recommended**: the single hook for all table state. Reads page, pageSize, search, filters, and sort from URL params. Use it to derive filtered/paged data from your raw dataset. Prefer this over `useTableFilter` and `useTablePagination` individually.
+
+```tsx
+const { page, pageSize, search, filters, pageSizeOptions } = useTableState({
+  defaultPageSize: 10,
+  paramPrefix: "members",
+});
+```
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `defaultPage` | `number` | `1` | Initial page when URL has no value |
+| `defaultPageSize` | `number` | `10` | Initial page size |
+| `pageSizeOptions` | `number[]` | `[10,20,50,100]` | Options passed to pagination dropdown |
+| `defaultSearch` | `string` | `""` | Initial search term |
+| `defaultFilters` | `Partial<TFilters>` | none | Initial filter defaults |
+| `defaultSort` | `{ column, direction } \| null` | `null` | Initial sort state |
+| `paramPrefix` | `string` | none | Must match `<Table paramPrefix>` |
+
+**Returns:** `{ page, pageSize, pageSizeOptions, setPage, setPageSize, search, setSearch, filters, setFilters, setFilter, sort, setSort, resetAll }`
+
+Filters are stored as `Record<string, string>`. Values from URL are always strings: coerce in your filtering logic as needed. Use `filters.status ?? ""` to provide a default.
+
+## `useTableFilter`
+
+Standalone hook for URL-driven filter state without search, pagination, or sort.
+
+```tsx
+import { useTableFilter } from "@nova-create-hub/components";
+
+const { filters, setFilter, setFilters, resetFilters } = useTableFilter({
+  defaults: { role: "admin" },
+  paramPrefix: "members",
+});
+```
+
+| Option | Type | Default |
+|--------|------|---------|
+| `defaults` | `Record<string, string>` | none | Default filter values |
+| `paramPrefix` | `string` | none | URL key namespace |
+
+**Returns:** `{ filters, setFilter, setFilters, resetFilters }`
+
+## `useTablePagination`
+
+Standalone hook for URL-driven pagination without search or filters.
+
+```tsx
+const { page, pageSize, setPage, setPageSize, reset } = useTablePagination({
+  defaultPageSize: 10,
+});
+```
+
+| Option | Type | Default |
+|--------|------|---------|
+| `defaultPage` | `number` | `1` |
+| `defaultPageSize` | `number` | `10` |
+| `paramPrefix` | `string` | none |
+
+**Returns:** `{ page, pageSize, setPage, setPageSize, reset }`
+
+## Types
+
+### `TableProps`
+
+Root props including `paramPrefix`, `classNames`, and `className`.
+
+### `TableClassNames`
+
+| Key | Applied to |
+|-----|------------|
+| `root` | Root wrapper (`.nova-table`) |
+| `header` | Header bar (`.nova-table__header-bar`) |
+| `content` | Content wrapper (`.nova-table__content`) |
+| `footer` | Footer bar (`.nova-table__footer`) |
+| `selectionCell` | Selection checkbox cells (`.nova-table__checkbox-cell`) |
+
+### `TableBulkAction`
+
+| Key | Type | Description |
+|-----|------|-------------|
+| `id` | `string` | Unique action identifier |
+| `label` | `string` | Display label in the menu |
+| `icon` | `ReactNode` | Optional leading icon |
+| `onClick` | `(selectedIds: Set<string \| number>) => void` | Called with the current selection |
+| `destructive` | `boolean` | Renders the action in error color |
+
+### `TableRowAction`
+
+| Key | Type | Description |
+|-----|------|-------------|
+| `id` | `string` | Unique action identifier |
+| `label` | `string` | Display label in the dropdown |
+| `icon` | `ReactNode` | Optional leading icon |
+| `variant` | `"default" \| "destructive"` | Visual style. `"destructive"` renders in error color. |
+| `onClick` | `(row: T) => void` | Called with the row data when the action is selected |
+| `condition` | `(row: T) => boolean` | If provided, action only appears when this returns `true` for the row |
+
+### `TableBulkActionsClassNames`
+
+| Key | Applied to |
+|-----|------------|
+| `root` | Bar wrapper (`.nova-table__bulk-actions-bar`) |
+| `count` | "Selected N" label |
+
+### `TableContentClassNames`
+
+| Key | Applied to |
+|-----|------------|
+| `root` | Content wrapper (`.nova-table__content`) |
+| `empty` | Empty state container (`.nova-table__empty`) |
+| `emptyIcon` | Empty state icon (`.nova-table__empty-icon`) |
+| `emptyText` | Empty state text (`.nova-table__empty-text`) |
+| `th` | Column header cells |
+| `thLabel` | Header label text (`.nova-table__th-label`) |
+| `sortIcon` | Sort indicator (`.nova-table__sort-icon`) |
+| `checkboxCell` | Selection checkbox cells (`.nova-table__checkbox-cell`) |
+| `actionsCell` | Actions column cell (`.nova-table__actions-cell`) |
+| `actionsTrigger` | Kebab trigger button (`.nova-table__actions-trigger`) |
+| `actionsMenu` | Actions popover content (`.nova-table__actions-menu`) |
+| `actionsItem` | Individual action item (`.nova-table__actions-item`) |
+| `actionsSectionLabel` | "Bulk actions" section label inside the row-actions menu, shown when `bulkActions` is set (`.nova-table__actions-section-label`) |
+| `skeleton` | Loading skeleton spans (`.nova-table__skeleton--*`) |
+| `viewport` | Virtual scroll viewport (`.nova-table__viewport`) |
+
+### `TableSearchClassNames`
+
+| Key | Applied to |
+|-----|------------|
+| `root` | Search wrapper (`.nova-table__search`) |
+| `icon` | Search icon (`.nova-table__search-icon`) |
+| `input` | Search input (`.nova-table__search-input`) |
+| `clear` | Clear button (`.nova-table__search-clear`) |
+
+### `TableFilterClassNames`
+
+| Key | Applied to |
+|-----|------------|
+| `root` | Filter wrapper (`.nova-table__filter`) |
+| `trigger` | Filter trigger button (`.nova-table__filter-trigger`) |
+| `badge` | Active filter count badge (`.nova-table__filter-badge`) |
+| `content` | Popover content (`.nova-table__filter-content`) |
+| `header` | Popover header bar (`.nova-table__filter-header`) |
+| `resetButton` | Reset button (`.nova-table__filter-btn--reset`) |
+| `fields` | Filter form fields container (`.nova-table__filter-fields`) |
+| `actions` | Filter actions bar (`.nova-table__filter-actions`) |
+| `applyButton` | Apply button (`.nova-table__filter-btn--apply`) |
+
+### `TablePaginationClassNames`
+
+| Key | Applied to |
+|-----|------------|
+| `root` | Pagination wrapper (`.nova-table__pagination`) |
+| `results` | Results summary (`.nova-table__page-results`) |
+| `pageSize` | Page size dropdown (`.nova-table__page-size`) |
+| `pages` | Page number buttons container (`.nova-table__pagination-pages`) |
+| `ellipsis` | Ellipsis indicator (`.nova-table__page-ellipsis`) |
+
+### `TableHeaderClassNames`
+
+| Key | Applied to |
+|-----|------------|
+| `root` | Header bar (`.nova-table__header-bar`) |
+
+### `TableFooterClassNames`
+
+| Key | Applied to |
+|-----|------------|
+| `root` | Footer bar (`.nova-table__footer`) |
+
+### `TableActionsClassNames`
+
+| Key | Applied to |
+|-----|------------|
+| `root` | Actions wrapper (`.nova-table__actions`) |
+
+### `PaginationControlsProps`
+
+Props for `TablePagination`: see the props section above.
+
+## Design tokens
+
+The table uses the standard `--nova-*` palette. The tokens with the most visual impact:
+
+| Token | Effect |
+|-------|--------|
+| `--nova-radius-base` | All border radii |
+| `--nova-surface-panel` | Background of the `panel` variant content surface |
+| `--nova-border-subtle` | Row dividers and outer border of the `panel` variant |
+| `--nova-table-font` | Font family for the table root, search input, and filter trigger: default `var(--nova-font-body)` |
+| `--nova-table-filter-font` | Font family for the filter popover's apply/reset buttons: default `var(--nova-font-body)` |
+| `--nova-table-actions-font` | Font family for row actions menu items: default `var(--nova-font-body)` |
+| `--nova-progress-modal-font` | Font family for the bulk-import progress modal's status text: default `var(--nova-font-body)` |
+
+## Notes
+
+- All URL writes are `replace: true` except page changes which use `pushState` for back-button support.
+- Changing search, filters, or page size automatically resets to page 1.
+- Sort is client-side only (`localeCompare`). No server integration.
+- Loading skeletons use a pulse animation; reduced-motion users get a static version.
+- Without a `paramPrefix`, keys are plain (`page`, `search`, `f_status`). With one, they are namespaced (`members.page`, `members.search`, `members.f_status`).
+- `paramPrefix` is required on `<Table>`: every table must have a unique namespace to avoid URL collisions.
+- The filter form captures all elements with a `name` attribute via `FormData`. For custom inputs (date pickers, multi-selects), ensure they set a `name` and participate in `FormData`.
+- Selection is page-local: "select all" only selects rows on the current page. Selection is fully controlled via `selectedIds` / `onSelectionChange`: pass the same `selectedIds` to `TableBulkActions` for sync.
+- At `768px` and below (matching the breakpoint `Sidebar` uses for its mobile drawer), `TableHeader`'s children stack full-width instead of squeezing into one row, both `TableFilter` variants stack their fields, `TablePagination` wraps and centers its two rows (results/page-size, then prev/pages/next), and the bulk-actions bar wraps instead of clipping.
+
+## Do
+
+- Use the `TableActions` slot inside `TableHeader` for toolbar-level filters or actions (e.g. a `Dropdown` filter) that are distinct from per-row `TableRowAction`s and bulk `TableBulkActions`.
+- Prefer `rowActions` over a hand-rolled per-row `Popover` for kebab menus: it gets cursor-anchored right-click for free, alongside the standard kebab-click trigger.
+- Prefer `bulkActions` + `bulkActionsFooter` on `TableContent` over manually pairing it with a standalone `<TableBulkActions>` sibling: one prop pair keeps the row-actions menu's "Bulk actions" section and the bottom bar in sync automatically. Reach for a standalone `<TableBulkActions>` only if you need it placed somewhere `TableContent` can't reach (e.g. outside `<Table>` context) or without the in-menu section.
+
+## Don't
+
+- Don't pull `TableSearch`, `TableFilter`, `TableActions`, or a view-mode toggle out of `<Table>` context into a plain `<div>`: these children require the ancestor `<Table paramPrefix>` to function.
+- When a page has a list/tile view toggle, don't rebuild `TableHeader` per mode: keep it (search, filters, toggle) identical for both, and only swap `TableContent` (list) for a grid (tiles) inside `<Table>`.
+- Don't hand-roll `onContextMenu` + a controlled `Popover` to get a cursor-anchored right-click menu: `rowActions` already does this.
+
+
+## Failed requests
+
+Pass `error={{ title, description, onRetry, retryLabel, onReset, resetLabel }}` to `Table` when its request fails.
+The title and description are consumer-owned copy. Retry is optional; its default label is
+"Try again". A failed table hides stale rows, empty-state copy and all bulk actions. Paging is disabled and
+reports "Total unavailable" instead of zero records. Search, filters and unrelated header actions
+stay usable so request parameters can be corrected. Reset table clears the namespaced search,
+filters, sort and paging parameters while preserving other URL state. Supply `onReset` to reset
+controlled request state instead, and `resetLabel` to change its label. Clear `error` when
+retrying and use `loading` on `TableContent` for the next request. For content rendered without
+`Table`, `TableContent` also accepts `error`; use the parent API for compound tables so sibling
+controls receive the same state. `error` takes precedence over `loading`.
+
+<ExampleTabs title="Failed register with retry" preview={<TableFailurePreview />} code={tableFailureSource} />
+
+## Server ordering
+
+The application sends ordering, search, filters and paging to the server. `TableContent` does
+not fetch or paginate data. Use controlled headers with `manualSorting` to keep the server's row
+order exactly as supplied:
+
+```tsx
+const table = useTableState({ paramPrefix: "people" });
+// Fetch the current page using table.page, table.pageSize and table.sort.
+<TableContent columns={columns} data={response.data} rowKey={row => row.id}
+  manualSorting sort={table.sort} onSortChange={table.setSort} />
+```
+
+`setSort` writes namespaced `sort` and `direction` URL parameters and returns to page one.
+The application must whitelist sortable field IDs before translating them into backend ordering.
+Reload and browser history restore controlled header direction. Existing uncontrolled local
+sorting remains compatible for bounded, already-loaded datasets; it never claims to sort unseen
+server pages. No client dataset pagination is introduced.
+
+## Standalone pagination
+
+`Pagination` uses the same controls as `TablePagination` without requiring `Table` or a router:
+
+```tsx
+<Pagination page={page} pageSize={pageSize} totalItems={response.total}
+  onPageChange={setPage} onPageSizeChange={setPageSize} />
+```
+
+The application fetches each page. `totalPages` can override the count derived from `totalItems`.
+An omitted total is unknown, not empty: Previous and Next remain available without inventing a
+last page, and no results message is shown. `unavailableLabel` explicitly supplies an unavailable
+status if needed. `TablePagination` supplies that message only for a failed request. `disabled`
+prevents page/size changes during a failure.

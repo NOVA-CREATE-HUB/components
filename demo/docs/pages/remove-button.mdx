@@ -1,0 +1,29 @@
+export const meta = { title: "RemoveButton", description: "The remove control of a list row", category: "platform-tools", since: "2.5.1", keywords: ["remove", "delete", "trash", "list row", "list field"], related: ["list-item", "button"], import: "@nova-create-hub/components" };
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { RemoveButtonPreview } from "../previews/code/RemoveButtonPreview";
+import source from "../previews/examples/remove-button.example.tsx?raw";
+
+# RemoveButton
+
+A platform tool for editable lists. A trash icon with no hover fill that grows slightly on hover, placed in a `ListItem`'s `trailing` slot. Use it for every removable row instead of an X or a styled ghost `Button`.
+
+## Example
+
+<ExampleTabs title="Removable rows" preview={<RemoveButtonPreview />} code={source} />
+
+## Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `label` | `string` | - | Accessible name stating what is removed |
+| `className` | `string` | - | Merged onto the button |
+
+Also accepts remaining button attributes (`onClick`, `disabled`, `ref`).
+
+## Design tokens
+
+| Token | Default | Used for |
+|-------|---------|----------|
+| `--nova-remove-button-size` | `32px` | Hit area |
+| `--nova-remove-button-radius` | `--nova-radius-base` | Focus ring corner |

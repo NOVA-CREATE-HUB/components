@@ -1,0 +1,229 @@
+.nova-timeline {
+  --nova-timeline-font: var(--nova-font-body);
+
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--nova-timeline-font);
+  color: var(--nova-text);
+}
+
+.nova-timeline__item {
+  --nova-timeline-stagger-step: 60ms;
+  --nova-timeline-draw-duration: 300ms;
+  --nova-timeline-pop-duration: 200ms;
+  --nova-timeline-index: 0;
+
+  position: relative;
+  display: flex;
+  gap: 16px;
+  min-width: 0;
+  padding-bottom: 32px;
+}
+
+.nova-timeline__item:nth-child(1) { --nova-timeline-index: 0; }
+.nova-timeline__item:nth-child(2) { --nova-timeline-index: 1; }
+.nova-timeline__item:nth-child(3) { --nova-timeline-index: 2; }
+.nova-timeline__item:nth-child(4) { --nova-timeline-index: 3; }
+.nova-timeline__item:nth-child(5) { --nova-timeline-index: 4; }
+.nova-timeline__item:nth-child(6) { --nova-timeline-index: 5; }
+.nova-timeline__item:nth-child(7) { --nova-timeline-index: 6; }
+.nova-timeline__item:nth-child(8) { --nova-timeline-index: 7; }
+.nova-timeline__item:nth-child(9) { --nova-timeline-index: 8; }
+.nova-timeline__item:nth-child(10) { --nova-timeline-index: 9; }
+.nova-timeline__item:nth-child(11) { --nova-timeline-index: 10; }
+.nova-timeline__item:nth-child(12) { --nova-timeline-index: 11; }
+.nova-timeline__item:nth-child(13) { --nova-timeline-index: 12; }
+.nova-timeline__item:nth-child(14) { --nova-timeline-index: 13; }
+.nova-timeline__item:nth-child(15) { --nova-timeline-index: 14; }
+.nova-timeline__item:nth-child(16) { --nova-timeline-index: 15; }
+.nova-timeline__item:nth-child(17) { --nova-timeline-index: 16; }
+.nova-timeline__item:nth-child(18) { --nova-timeline-index: 17; }
+.nova-timeline__item:nth-child(19) { --nova-timeline-index: 18; }
+.nova-timeline__item:nth-child(20) { --nova-timeline-index: 19; }
+.nova-timeline__item:nth-child(21) { --nova-timeline-index: 20; }
+.nova-timeline__item:nth-child(22) { --nova-timeline-index: 21; }
+.nova-timeline__item:nth-child(23) { --nova-timeline-index: 22; }
+.nova-timeline__item:nth-child(24) { --nova-timeline-index: 23; }
+.nova-timeline__item:nth-child(25) { --nova-timeline-index: 24; }
+.nova-timeline__item:nth-child(26) { --nova-timeline-index: 25; }
+.nova-timeline__item:nth-child(27) { --nova-timeline-index: 26; }
+.nova-timeline__item:nth-child(28) { --nova-timeline-index: 27; }
+.nova-timeline__item:nth-child(29) { --nova-timeline-index: 28; }
+.nova-timeline__item:nth-child(30) { --nova-timeline-index: 29; }
+
+.nova-timeline__item:last-child {
+  padding-bottom: 0;
+}
+
+.nova-timeline__rail {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: center;
+  width: 20px;
+}
+
+.nova-timeline__connector {
+  position: absolute;
+  top: 16px;
+  bottom: -32px;
+  left: 50%;
+  width: 1px;
+  background: var(--nova-border);
+  transform: translateX(-50%) scaleY(0);
+  transform-origin: top;
+  animation: nova-timeline-draw var(--nova-timeline-draw-duration) ease-out
+    forwards
+    calc(var(--nova-timeline-index) * var(--nova-timeline-stagger-step));
+}
+
+.nova-timeline__item:last-child .nova-timeline__connector {
+  display: none;
+}
+
+.nova-timeline__dot {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin-top: 4px;
+  border-radius: 50%;
+  background: var(--nova-bg);
+  border: 2px solid var(--nova-border);
+  color: var(--nova-text-secondary);
+  box-shadow: 0 0 0 3px var(--nova-timeline-halo, var(--nova-bg));
+  transform: scale(0);
+  animation: nova-timeline-pop var(--nova-timeline-pop-duration) ease-out
+    forwards
+    calc(var(--nova-timeline-index) * var(--nova-timeline-stagger-step));
+}
+
+.nova-timeline__dot svg {
+  width: 10px;
+  height: 10px;
+}
+
+.nova-timeline__dot--primary {
+  background: var(--nova-primary);
+  border-color: var(--nova-primary);
+  color: var(--nova-on-primary);
+  box-shadow:
+    0 0 0 3px var(--nova-timeline-halo, var(--nova-bg)),
+    0 0 0 5px var(--nova-primary-light);
+}
+
+.nova-timeline__dot--primary::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  background: var(--nova-primary);
+  opacity: 0.4;
+  animation: nova-timeline-pulse 1.6s ease-out infinite;
+}
+
+.nova-timeline__dot--success {
+  background: var(--nova-success);
+  border-color: var(--nova-success);
+  color: var(--nova-on-success);
+}
+
+.nova-timeline__dot--warning {
+  background: var(--nova-warning);
+  border-color: var(--nova-warning);
+  color: var(--nova-on-warning);
+}
+
+.nova-timeline__dot--error {
+  background: var(--nova-error);
+  border-color: var(--nova-error);
+  color: var(--nova-on-error);
+}
+
+.nova-timeline__dot--muted {
+  background: transparent;
+  border-color: var(--nova-text-muted);
+  color: var(--nova-text-muted);
+}
+
+.nova-timeline__content {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-top: 2px;
+}
+
+.nova-timeline__title {
+  margin: 0;
+  font-size: var(--nova-text-size-md);
+  font-weight: 600;
+  color: var(--nova-text);
+}
+
+.nova-timeline__data {
+  margin: 4px 0 0;
+  font-size: var(--nova-text-size-base);
+  color: var(--nova-text-secondary);
+}
+
+.nova-timeline__data + .nova-timeline__data {
+  margin-top: 2px;
+}
+
+.nova-timeline__footer {
+  margin-top: 8px;
+  font-size: var(--nova-text-size-base);
+  color: var(--nova-text-secondary);
+}
+
+@keyframes nova-timeline-draw {
+  to {
+    transform: translateX(-50%) scaleY(1);
+  }
+}
+
+@keyframes nova-timeline-pop {
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes nova-timeline-pulse {
+  to {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+@media (width <= 768px) {
+  .nova-timeline__item {
+    gap: 12px;
+    padding-bottom: 24px;
+  }
+
+  .nova-timeline__connector {
+    bottom: -24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-timeline__connector {
+    animation: none;
+    transform: translateX(-50%) scaleY(1);
+  }
+
+  .nova-timeline__dot {
+    animation: none;
+    transform: scale(1);
+  }
+
+  .nova-timeline__dot--primary::after {
+    animation: none;
+    opacity: 0;
+  }
+}

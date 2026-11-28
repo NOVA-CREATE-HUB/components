@@ -1,0 +1,73 @@
+.whats-new__intro .nova-section-header__description {
+  white-space: normal;
+}
+
+.whats-new__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--nova-app-layout-body-gap);
+}
+
+.whats-new__entry {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nova-app-layout-body-gap);
+  min-width: 0;
+  scroll-margin-top: var(--nova-app-layout-body-gap);
+}
+
+.whats-new__entry--wide {
+  grid-column: 1 / -1;
+}
+
+.whats-new__entry .nova-card__header {
+  flex-wrap: wrap;
+  gap: var(--nova-app-layout-body-gap);
+  margin-bottom: 0;
+}
+
+[data-release-entry="badge"] .whats-new__preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.whats-new__description {
+  margin: 0;
+  color: var(--nova-text-secondary);
+  font-size: var(--nova-text-size-sm);
+  line-height: 1.6;
+}
+
+.whats-new__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--nova-primary);
+  font-size: var(--nova-text-size-sm);
+  white-space: nowrap;
+}
+
+.whats-new__preview {
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.whats-new__screen-popup .nova-modal__body {
+  min-height: 0;
+}
+
+.whats-new__screen-popup .nova-error-screen,
+.whats-new__screen-popup .nova-login-screen {
+  min-height: 0;
+  height: 100%;
+}
+
+@media (width <= 1024px) {
+  .whats-new__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.whats-new__document {
+  height: 280px;
+}

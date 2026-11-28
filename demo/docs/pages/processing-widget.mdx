@@ -1,0 +1,63 @@
+export const meta = { title: "ProcessingWidget", description: "A collapsible progress panel for background work", category: "platform-tools", since: "2.5.0", keywords: ["processing", "upload", "progress", "queue", "widget"], related: ["record-preview", "card", "progress-bar"], import: "@nova-create-hub/components" };
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { ProcessingWidgetPreview } from "../previews/code/ProcessingWidgetPreview";
+import source from "../previews/examples/processing-widget.example.tsx?raw";
+
+# ProcessingWidget
+
+A floating Card at the bottom left. Collapse it into a summary bar, inspect each item's progress and failure details, or open an item through your application's action. File visuals use the internal FileTypeIcon and optional thumbnail with an icon fallback. The status SVGs are fixed internally.
+
+## Example
+
+These are demonstration files and simulated progress. DEMO-1, DEMO-2 and DEMO-3 are sample business references supplied by this example. In an application, supply the actual record reference or omit `reference`; the internal attempt `id` is never displayed. The component itself does not poll, upload or invent progress.
+
+<ExampleTabs title="Background processing" preview={<ProcessingWidgetPreview />} code={source} />
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| items | readonly ProcessingItem[] | required | Stable attempt ID, name, status, optional progress, stage and failure information. |
+| onItemClick | (item) => void | none | Open a preview or application detail for any item. Runs before successful item dismissal. |
+| onDismiss | (item) => void | none | Remove a notification from application state. Does not cancel work. |
+| onRetry | (item) => void | none | Offered only for failed items with retryable=true. The application calls its authorised retry route. |
+| expanded | boolean | uncontrolled | Controlled expanded state. |
+| defaultExpanded | boolean | true | Initial uncontrolled expanded state. |
+| onExpandedChange | (expanded) => void | none | Reports the collapse control. |
+| autoDismissDelay | number | 10000 | Delay in milliseconds for successful items. 0 disables automatic dismissal. Hover or keyboard focus restarts the delay after interaction ends. Failed and active items never auto-dismiss. |
+| labels | Partial ProcessingWidgetLabels | built-in copy | Override title, statuses, buttons and dynamic summary/accessibility labels. |
+| className | string | none | Root class. Layout, status icons and animations remain internal. |
+
+## Item contract
+
+`status` is `pending`, `processing`, `succeeded` or `failed`. `progress` is an optional reported percentage from 0 to 100; missing or non-finite progress is indeterminate. The donut beside each item fills from its reported percentage. Missing progress spins without a percentage. A full ring with a check appears only after `succeeded`; a reported 100 while still active stays indeterminate until completion is confirmed. When collapsed, the header donut displays the unweighted mean only when every active item has a reported percentage.
+
+`id` is an internal attempt key, not a displayed identifier. Supply a human-readable `reference` when available. `name`, `file`, `imageSrc` and application-formatted `stage` are editable. A failed item accepts `failureReason`, `failureDetails` (`field` or `file`, and `message`), `retryable` and `retryBlockReason`. Pass user-facing information, never stack traces or raw diagnostics.
+
+Keep the queue in application state and persist pending attempt IDs if monitoring must survive refresh. Poll your own authorised backend proxy with bounded backoff, or supply updates from your application's stream. Stop job polling at a terminal state and refresh the relevant records; a completed ingest is distinct from subsequent review. The library performs no network calls and has no cancellation endpoint assumption.
+
+## Preview integration
+
+```tsx
+<ProcessingWidget items={jobs} onItemClick={openRecord} onDismiss={dismissNotification} />
+<RecordPreview
+  recordName={selected.name}
+  recordId={selected.reference ?? localReference}
+  items={selected.status === "succeeded" ? attachments : []}
+  processing={selected.status === "pending" || selected.status === "processing"}
+  open={previewOpen}
+  onOpenChange={setPreviewOpen}
+/>
+```
+
+RecordPreview processing mode shows a centred static SVG and message. It does not load attachments or show progress. Keep the selected record outside the queue so its preview remains open after its notification dismisses.
+
+## Behaviour and accessibility
+
+- Rows show the name, optional business reference, circular status and progress indicators without visible status, stage or percentage subtext. Only failed rows show an error message. The error icon opens full failure details; an optional retry icon sits alongside it. Only the header has a dismiss control. Override `labels.details(name)` to edit the failure-details action label. Stage descriptions remain available to assistive technology.
+- The widget is absent for an empty queue. Individual success notifications animate out after the delay or immediately after an open action, with a 200ms exit window. Failed items remain until explicitly dismissed.
+- Retry updates using the same attempt ID become visible again after a status change. Use a new ID for a new attempt.
+- The list scrolls independently. Its collapse button supports keyboard activation and exposes the controlled panel through aria-expanded and aria-controls. Progress indicators are named and unknown progress has no fabricated percentage.
+- Status changes announce a concise summary rather than every polling tick. CSS SVG animation respects OS reduced motion and the shared accessibility preference.
+- At narrow widths the widget spans the available width, with safe-area insets and space below for the shared accessibility control.

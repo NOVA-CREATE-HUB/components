@@ -1,0 +1,22 @@
+.nova-otp-input {
+  display: flex;
+  gap: 8px;
+}
+
+.nova-otp-input__slot {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  text-align: center;
+  appearance: textfield;
+}
+
+.nova-otp-input__slot::-webkit-outer-spin-button,
+.nova-otp-input__slot::-webkit-inner-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+.nova-otp-input--disabled {
+  opacity: 0.6;
+}

@@ -1,0 +1,6 @@
+/* VersionPin is a scoping wrapper only: it stamps
+   data-nova-version / data-nova-version so src/styles/versions.css can freeze
+   older versions additively. No visual styles of its own. */
+.nova-version-pin {
+  display: contents;
+}

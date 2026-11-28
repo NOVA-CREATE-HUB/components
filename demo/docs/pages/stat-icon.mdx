@@ -1,0 +1,26 @@
+export const meta = { title: "StatIcon", description: "An icon coloured by what a figure means", category: "platform-tools", since: "2.5.1", keywords: ["metric", "icon", "tone", "status", "adornment"], related: ["metric-card"], import: "@nova-create-hub/components" };
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { StatIconPreview } from "../previews/code/StatIconPreview";
+import source from "../previews/examples/stat-icon.example.tsx?raw";
+
+# StatIcon
+
+A platform tool for dashboards. A decorative icon coloured by what a figure means, made for a `MetricCard` `descriptionAdornment`: error for a breach, warning for pressure, success for healthy.
+
+## Example
+
+<ExampleTabs title="Metric icons" preview={<StatIconPreview />} code={source} />
+
+## Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `icon` | `Icon` | - | The Phosphor icon component, e.g. `TrendUpIcon` from `@phosphor-icons/react/ssr` |
+| `tone` | `"neutral" \| "info" \| "success" \| "warning" \| "error"` | `"neutral"` | Colour by meaning |
+| `size` | `number` | `16` | Icon size in px |
+| `className` | `string` | - | Merged onto the icon |
+
+## Notes
+
+- The icon is hidden from assistive technology. The description text must say what the colour means.

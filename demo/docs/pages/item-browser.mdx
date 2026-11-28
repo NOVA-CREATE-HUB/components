@@ -1,0 +1,132 @@
+export const meta = {
+  title: "Item browser",
+  description: "File-browser tiles, a grid or list switch and multi-select facets for a collection of records",
+  category: "Components",
+  keywords: ["item card", "record card", "file tile", "grid view", "list view", "view toggle", "facets", "facet filter", "file type icon", "records"],
+  since: "2.4.8",
+  status: "stable",
+  related: ["table", "combobox", "empty-state"],
+  import: "@nova-create-hub/components",
+};
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { ItemBrowserPreview } from "../previews/code/ItemBrowserPreview";
+import itemBrowserSource from "../previews/examples/item-browser.example.tsx?raw";
+
+# Item browser
+
+The pieces of a records register, taken from the records archive so every app shows a collection the same way:
+
+- **`ItemCard`**: one item as a file tile. The format icon and title (the link), a preview of its first page, who it came from, when, and its reference. A restricted item hides its title, preview and owner.
+- **`ItemGrid`**: a page of `ItemCard`s under a heading and a count, with placeholder tiles while loading and your empty state when there is nothing.
+- **`ViewToggle`**: the grid or list switch. It changes the layout, not the region, so it is a radio group: one tab stop, arrows move and choose.
+- **`FacetFilter`**: one facet, such as Directorate. Pick any number of values (OR within the facet), each with its count. "All" leads the list and is ticked while nothing is picked; the trigger then reads the facet's name with a count of picked values. Give it a `name` inside a `TableFilter` and the table counts and clears it with its other filters.
+- **`FileTypeIcon`** and **`fileKindOf`**: the format of a file from its name, then its type, drawn as a sheet with a coloured tab.
+
+## Example
+
+Narrow by directorate or type, then switch between the grid and the list. The restricted record keeps its place but shows nothing of itself.
+
+<ExampleTabs
+  title="Records register"
+  preview={<ItemBrowserPreview />}
+  code={itemBrowserSource}
+/>
+
+## Selection and permitted actions
+
+Applications own selected record IDs and action permissions. Use `selected` and `onSelectedChange` on each ItemCard, and `selection` on ItemGrid for select-all. Pass the same controlled IDs to TableContent when switching views. Select-all should affect visible records and preserve selections outside the current filter.
+
+Checkboxes stay hidden until an item is selected from its corner or right-click menu. Selection reveals the grid's item and select-all checkboxes. Clearing the last selected item hides them again.
+
+```tsx
+<ItemGrid
+  heading="Records"
+  selection={{ checked: allSelected, onCheckedChange: selectVisible }}
+  bulkActions={bulkActions}
+>
+  <ItemCard
+    title={record.name}
+    reference={record.id}
+    to={record.url}
+    file={{ filename: record.filename }}
+    selected={selectedIds.has(record.id)}
+    onSelectedChange={(selected) => selectRecord(record.id, selected)}
+    menuActions={permittedActions}
+  />
+</ItemGrid>
+```
+
+An `ItemCardAction` has `id`, `label` and `onClick`, with optional `icon`, `disabled` and `variant="destructive"`. The corner menu and right-click menu use the same list. Shift+F10 opens it from the keyboard; Escape closes it and returns focus. The library supplies the selection controls, file icons and menu frame. Callers supply record data, optional preview images and permitted actions. Restricted records retain the built-in lock icon.
+
+## Keep it in the URL
+
+`useViewState` and `useFacetState` hold the layout and each facet in the URL, shaped like `useState`, so a reload, a shared link or the back button shows the same screen. The example above uses both.
+
+```tsx
+const [view, setView] = useViewState();                 // ?view=list, gone at the default
+const [directorates, setDirectorates] = useFacetState("directorate"); // ?f_directorate=fin,gov
+
+<ViewToggle label="Records layout" value={view} onValueChange={setView} />
+<FacetFilter name="directorate" label="Directorate" value={directorates} onValueChange={setDirectorates} options={options} />
+```
+
+A facet uses the same `f_<name>` param as `TableFilter`, so a table on the page counts and clears it with its other filters, and a change goes back to page 1. Pass `paramPrefix` when the page holds more than one table.
+
+## Props
+
+### `ItemCard`
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `title` | `string` | required | The item's name, and the link |
+| `to` | `string` | required | Where it goes, through the app's router |
+| `file` | `{ filename?, mimeType? }` | None | Sets the format icon and the placeholder |
+| `icon` | `ReactNode` | None | Your own icon in place of the format icon |
+| `previewSrc` | `string` | None | An image of the first page. A broken image falls back to the placeholder |
+| `previewLoading` | `boolean` | `false` | A pulse while the preview loads |
+| `restricted` | `boolean` | `false` | Hides the title, preview and owner |
+| `owner` | `string` | None | An avatar and name, e.g. the source system |
+| `meta` | `ReactNode` | None | e.g. `"Filed · 24 Sept"` |
+| `reference` | `string` | None | Shown in monospace |
+| `actions` | `ReactNode` | None | An existing custom corner action slot |
+| `menuActions` | `ItemCardAction[]` | None | Permitted actions shared by the corner menu, right-click and Shift+F10 |
+| `selected` | `boolean` | `false` | Controlled selection state |
+| `onSelectedChange` | `(selected: boolean) => void` | None | Enables menu selection and checkboxes while selection is active |
+
+### `ItemGrid`
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `heading` | `string` | required | What the grid shows; it names the section |
+| `countLabel` | `ReactNode` | None | e.g. `"1,204 records"`. Hidden while loading |
+| `loading` | `boolean` | `false` | Placeholder tiles instead of items |
+| `skeletonCount` | `number` | `8` | |
+| `empty` | `ReactNode` | None | Shown when there are no items |
+| `listLabel` | `string` | `"Items"` | Names the list |
+| `selection` | `{ checked: boolean \| "indeterminate", onCheckedChange }` | None | Controls Select all for visible items |
+| `actions` | `ReactNode` | None | Selection toolbar above populated tiles |
+| `bulkActions` | `ItemCardAction[]` | None | Also offered in each tile context menu |
+
+### `ViewToggle`
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `value` / `onValueChange` | `"grid" \| "list"` | required | |
+| `label` | `string` | required | Names the group, e.g. `"Records layout"` |
+| `first` | `"grid" \| "list"` | `"grid"` | The choice the screen opens on comes first |
+
+### `FacetFilter`
+
+For server-paginated facets, pass `hasMore`, `onLoadMore`, `loadingMore` and optionally `loadingMoreLabel`. The internal Combobox owns the infinite cursor. Selecting every currently loaded value keeps those explicit selections while more values exist. Pagination is strongly recommended for unbounded queried lists, optional for bounded lists. Keep selected labels in the supplied options across page updates.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `label` | `string` | required | e.g. `"Directorate"` |
+| `value` / `onValueChange` | `string[]` | required | Empty means every value |
+| `options` | `{ value, label, count? }[]` | required | `count` shows at the end of the row |
+| `allLabel` | `string` | `"All <label>"` | |
+| `name` | `string` | None | The field a `TableFilter` reads |
+| `loading` | `boolean` | `false` | Options still being fetched |
+
+`Combobox` gained the two props the facet uses: `count` on an option, and `selectedLabel` for a multi-select's trigger text.

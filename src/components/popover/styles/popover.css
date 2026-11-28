@@ -1,0 +1,69 @@
+.nova-popover {
+  --nova-popover-font: var(--nova-font-body);
+  z-index: var(--nova-z-popover);
+  padding: 12px;
+  background: var(--nova-bg);
+  border: 1px solid var(--nova-border);
+  border-radius: var(--nova-radius-base);
+  box-shadow: var(--nova-shadow-md);
+  font-family: var(--nova-popover-font);
+  font-size: var(--nova-text-size-base);
+  line-height: 1.4;
+  color: var(--nova-text);
+}
+
+
+.nova-popover:focus-visible {
+  outline: 2px solid var(--nova-focus);
+  outline-offset: 2px;
+}
+
+.nova-popover--menu {
+  padding: 4px;
+}
+
+.nova-popover__menu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 160px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nova-popover__menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 12px;
+  border: none;
+  border-radius: calc(var(--nova-radius-base) - 2px);
+  background: transparent;
+  font-family: inherit;
+  font-size: var(--nova-text-size-base);
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--nova-text);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.nova-popover__menu-item:hover {
+  background: var(--nova-hover);
+}
+
+.nova-popover__menu-item:focus-visible {
+  outline: 2px solid var(--nova-focus);
+  outline-offset: -2px;
+}
+
+.nova-popover__menu-item--destructive {
+  color: var(--nova-error-text);
+}
+
+.nova-popover__menu-item--destructive:hover {
+  background: var(--nova-error-bg);
+}

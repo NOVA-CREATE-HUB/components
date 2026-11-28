@@ -1,0 +1,131 @@
+export const meta = {
+  title: "Signature",
+  description: "Capture a drawn signature, store it as JSON on a record, and render it on any document",
+  category: "Components",
+  keywords: ["signature", "sign", "e-signature", "signature pad", "sign off", "countersign", "approve", "metadata"],
+  since: "2.5.0",
+  status: "stable",
+  related: ["official-document", "approval-chain", "popup"],
+  import: "@nova-create-hub/components",
+};
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { SignaturePreview } from "../previews/code/SignaturePreview";
+import signatureSource from "../previews/examples/signature.example.tsx?raw";
+
+# Signature
+
+Everything a record needs to be signed: a popup to capture the signature, a JSON shape to store it in, and the pieces that draw it back onto a page.
+
+- **`SignaturePopup`** opens over the page with a drawing pad. When the signer already has a signature on file it shows that first, with a way to draw a new one. `onSign` hands back the drawing as JSON, SVG and PNG.
+- **`SignaturePad`** is the drawing surface on its own, for a signing step that is not a popup.
+- **`Signature`** draws one stored signature.
+- **`SignatureBlock`** is one signing line: the mark, a rule, the signer's name and role, and the date.
+- **`SignatureGrid`** lays out every signature on a record, including the ones still waiting.
+
+## Example
+
+Press the button, draw, then sign. The new signature lands in the grid beside the Registrar's.
+
+Signature ink follows the theme's text colour, including drawings already on an open pad. The default stroke is 3.5px for capture and stored JSON signatures. `penColor`, `penWidth`, `color` and `strokeWidth` still allow explicit overrides.
+
+<ExampleTabs
+  title="Sign and show"
+  preview={<SignaturePreview />}
+  code={signatureSource}
+/>
+
+## Where signatures are kept
+
+Signatures live in the record's metadata, under the `signatures` key (`SIGNATURES_METADATA_KEY`). Every record that accepts metadata can carry them, and every screen that shows the record can draw them, because the shape is always the same.
+
+Each entry is a `SignatureRecord`: the signer's `name` and `role` as plain strings, the `system` it was collected in, the `kind` of sign-off, `signedAt`, and the `signature` itself. The signature is the `SignatureData` JSON from the pad (the strokes, a few kilobytes), or an image URL for signatures captured before this format.
+
+Parse metadata where it comes in, then append and send it back:
+
+```tsx
+import {
+  appendSignature,
+  signatureMetadataSchema,
+  signaturesFromMetadata,
+} from "@nova-create-hub/components";
+
+// Showing a record
+const signatures = signaturesFromMetadata.parse(record.metadata);
+
+// After SignaturePopup's onSign
+const metadata = appendSignature(signatureMetadataSchema.parse(record.metadata), {
+  name: me.fullName,
+  role: "Director General",
+  system: "Governance portal",
+  kind: "signature",
+  signedAt: new Date().toISOString(),
+  signature: result.source === "drawn" ? result.data : result.signature,
+});
+await updateRecord({ id: record.id, metadata });
+```
+
+Entries this version cannot read are left out when showing, and kept as they are when appending, so writing metadata back never loses anything. A record type that drops metadata drops its signatures too: give those record types a metadata field before you sign them.
+
+## Sign-off or approval
+
+`kind` says what the signature attests, and the label under the line follows it:
+
+| `kind` | Means | Label |
+|--------|-------|-------|
+| `signature` | Signed the document | Signed |
+| `countersignature` | Signed after someone else, confirming it | Countersigned |
+| `stamp` | Applied the office's stamp, as on a policy | Stamped |
+| `approval` | Granted a request, such as access | Approved |
+
+For a request that passes through several people, show the route with `ApprovalChain`. A step there can carry the signature it was approved with.
+
+## Props
+
+### `SignaturePopup`
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `open` / `onOpenChange` | `boolean` / `(open) => void` | required | Controlled open state |
+| `onSign` | `(result: SignatureResult) => void` | required | `{ source: "drawn", data, svg, png }` or `{ source: "saved", signature }`. The popup stays open: close it once the save succeeds |
+| `savedSignature` | `SignatureSource` | None | A signature on file, offered first |
+| `title` | `ReactNode` | `"Sign document"` | |
+| `description` | `ReactNode` | None | What signing does |
+| `children` | `ReactNode` | None | Shown under the pad, e.g. a declaration |
+| `loading` | `boolean` | `false` | Spinner on the confirm button |
+| `confirmLabel`, `cancelLabel`, `redrawLabel`, `signatureLabel` | `ReactNode` | English | Button and label text |
+
+### `SignaturePad`
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `onChange` | `(capture: SignatureCapture \| null) => void` | required | The whole drawing after each stroke, `null` when cleared |
+| `height` | `number` | `180` | Drawing area height in px |
+| `penColor` / `penWidth` | `string` / `number` | `currentColor` / `3.5` | Theme text colour and stroke width in px |
+| `disabled` | `boolean` | `false` | |
+| `placeholder`, `clearLabel`, `aria-label` | | English | |
+
+### `Signature`
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `value` | `SignatureSource` | required | JSON or image URL |
+| `alt` | `string` | required | Whose signature it is |
+| `height` | `number` | `64` | |
+| `color` | `string` | `currentColor` | Ink for JSON signatures |
+| `strokeWidth` | `number` | `3.5` | Stroke width for JSON signatures in the capture's px |
+
+### `SignatureBlock` and `SignatureGrid`
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `entry` (block) / `signatures` (grid) | `SignatureSlot` / `SignatureSlot[]` | required | A slot without `signature` shows as not yet signed |
+| `heading` (grid) | `ReactNode` | `"Signatures"` | `null` for none |
+| `columns` (grid) | `1 \| 2 \| 3` | `2` | From 640px up |
+| `kindLabels` | `Partial<Record<SignatureKind, string>>` | English | Words before the date |
+| `pendingLabel` | `ReactNode` | `"Not yet signed"` | |
+| `locale` | `string` | `"en-GB"` | Date format |
+
+## Accessibility
+
+The pad is drawn with a pointer, so a signer who cannot use one needs another route to sign, such as a signature on file from their profile, which `SignaturePopup` offers first. Every rendered signature is an image named by `alt`.

@@ -1,0 +1,139 @@
+/* ExpandableItem: bordered card with a toggle header row and a plain
+   content region holding anything. The fold animation reuses the
+   grid-rows technique. */
+.nova-expandable-item {
+  --nova-expandable-item-font: var(--nova-font-body);
+
+  width: 100%;
+  border: 1px solid var(--nova-border);
+  border-radius: var(--nova-radius-xl);
+  background: var(--nova-bg);
+  font-family: var(--nova-expandable-item-font);
+  color: var(--nova-text);
+}
+
+.nova-expandable-item__header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 16px 20px;
+}
+
+/* A collapsed header invites the click that opens it. */
+.nova-expandable-item__header--collapsed {
+  cursor: pointer;
+}
+
+.nova-expandable-item__toggle {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--nova-border);
+  border-radius: var(--nova-radius-base);
+  background: transparent;
+  color: var(--nova-text-secondary);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.nova-expandable-item__toggle:hover {
+  background: var(--nova-hover);
+  color: var(--nova-text);
+}
+
+.nova-expandable-item__toggle:focus-visible {
+  outline: 2px solid var(--nova-focus);
+  outline-offset: 2px;
+}
+
+.nova-expandable-item__toggle svg {
+  transition: transform 200ms ease;
+}
+
+.nova-expandable-item--expanded .nova-expandable-item__toggle svg {
+  transform: rotate(180deg);
+}
+
+.nova-expandable-item__title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--nova-text-size-base);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nova-expandable-item__trailing {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  font-size: var(--nova-text-size-sm);
+  color: var(--nova-text-secondary);
+  white-space: nowrap;
+}
+
+/* Fold animation via grid-template-rows (0fr -> 1fr) so the height
+   transition is smooth. The inner wrapper clips overflow while collapsing. */
+.nova-expandable-item__content {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    grid-template-rows 220ms ease,
+    opacity 200ms ease,
+    visibility 0s linear 0s;
+}
+
+.nova-expandable-item__content-inner {
+  min-height: 0;
+  overflow: hidden;
+  padding: 4px 20px 20px;
+}
+
+.nova-expandable-item__content[data-state="collapsed"] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows 220ms ease,
+    opacity 200ms ease,
+    visibility 0s linear 220ms;
+}
+
+.nova-expandable-item__content[data-state="collapsed"]
+  .nova-expandable-item__content-inner {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+/* The content always sits on a tinted, rounded panel, so nothing custom is
+   needed to set it apart from the header. */
+.nova-expandable-item__panel {
+  padding: 16px 20px;
+  border-radius: calc(var(--nova-radius-xl) - 4px);
+  background: var(--nova-surface-subtle);
+}
+
+/* Chevron on the right: after the title and the trailing slot. */
+.nova-expandable-item--toggle-right .nova-expandable-item__toggle {
+  order: 3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-expandable-item__toggle,
+  .nova-expandable-item__toggle svg,
+  .nova-expandable-item__content {
+    transition: none;
+  }
+}

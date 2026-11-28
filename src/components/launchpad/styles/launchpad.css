@@ -1,0 +1,1237 @@
+
+
+/*  Scale-aware text sizes for this component. Declared on :root so a
+   novaTheme() override at the component selector still wins, and so
+   portaled parts inherit them.  */
+
+:root {
+  --nova-launchpad-trigger-tooltip-text-size: calc(11px * var(--nova-text-scale, 1));
+  --nova-launchpad-see-more-btn-text-size: calc(11px * var(--nova-text-scale, 1));
+  --nova-launchpad-see-more-text-size: calc(11px * var(--nova-text-scale, 1));
+  --nova-launchpad-expand-tile-glyph-text-size: calc(32px * var(--nova-text-scale, 1));
+  --nova-launchpad-name-text-size: calc(10px * var(--nova-text-scale, 1));
+  --nova-launchpad-badge-text-size: calc(10px * var(--nova-text-scale, 1));
+  --nova-launchpad-expand-title-text-size: calc(32px * var(--nova-text-scale, 1));
+  --nova-launchpad-expand-badge-text-size: calc(13px * var(--nova-text-scale, 1));
+  --nova-launchpad-surface-bg: color-mix(in srgb, var(--nova-bg) 90%, transparent);
+  --nova-launchpad-folder-bg: color-mix(in srgb, var(--nova-text) 9%, transparent);
+  --nova-launchpad-edge-blur-size: 10px;
+  --nova-launchpad-tile-radius: 16%;
+}
+
+.nova-launchpad {
+  --nova-shadow: var(--nova-shadow-sm);
+  --nova-item-size: 50px;
+  --nova-icon-size: 50px;
+  --nova-launchpad-font: var(--nova-font-body);
+
+  position: relative;
+  display: inline-block;
+  font-family: var(--nova-launchpad-font);
+}
+
+.nova-launchpad__trigger-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.nova-launchpad--composed {
+  display: block;
+  width: 100%;
+}
+
+.nova-launchpad--composed .nova-launchpad__trigger-wrap {
+  display: flex;
+  width: 100%;
+}
+
+.nova-launchpad__trigger-tooltip {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: var(--nova-z-tooltip, var(--nova-z-popover));
+  width: max-content;
+  max-width: 200px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--nova-text);
+  color: var(--nova-bg);
+  font-family: var(--nova-launchpad-font);
+  font-size: var(--nova-launchpad-trigger-tooltip-text-size);
+  line-height: 1.35;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 6px rgb(0 0 0 / 25%));
+}
+
+.nova-launchpad__trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--nova-bg);
+  box-shadow: var(--nova-shadow-soft);
+  color: var(--nova-text-secondary);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.nova-launchpad__trigger:hover {
+  background-color: var(--nova-hover);
+}
+
+.nova-launchpad__trigger:focus-visible {
+  outline: 2px solid var(--nova-focus);
+  outline-offset: 2px;
+}
+
+.nova-launchpad__panel {
+  --nova-shadow: var(--nova-shadow-sm);
+  --nova-item-size: 80px;
+  --nova-icon-size: 60px;
+  --nova-launchpad-font: var(--nova-font-body);
+
+  z-index: var(--nova-z-popover);
+  width: 274px;
+  max-width: calc(100vw - 16px);
+  max-height: min(80vh, 580px, var(--radix-popover-content-available-height, 580px));
+  overflow-y: auto;
+  padding: 8px 0;
+  font-family: var(--nova-launchpad-font);
+  background: var(--nova-launchpad-surface-bg);
+  backdrop-filter: blur(24px) saturate(1.4);
+  border: 1px solid var(--nova-border);
+  border-radius: var(--nova-radius-2xl);
+  box-shadow: var(--nova-shadow-md);
+}
+
+.nova-launchpad__grid-scroll {
+  padding-top: 16px;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    black 9px,
+    black calc(100% - 9px),
+    transparent
+  );
+  overflow-y: auto;
+  max-height: 340px;
+}
+
+
+.nova-launchpad__header {
+  position: relative;
+  padding-top: 16px;
+  padding-bottom: 4px;
+}
+
+.nova-launchpad__title {
+  font-family: var(--nova-font-header);
+  font-size: var(--nova-text-size-md);
+  font-weight: 600;
+  color: var(--nova-text);
+  text-align: center;
+}
+
+.nova-launchpad__header-actions {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  display: flex;
+  gap: 4px;
+}
+
+.nova-launchpad__header-actions .nova-button {
+  min-width: 28px;
+  min-height: 28px;
+  padding: 2px 6px;
+  gap: 4px;
+  font-size: var(--nova-launchpad-see-more-btn-text-size);
+  color: var(--nova-text-secondary);
+}
+
+.nova-launchpad__header-actions .nova-button__label {
+  gap: 4px;
+}
+
+.nova-launchpad__see-more {
+  display: block;
+  width: 100%;
+  padding: 10px 16px 8px;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: var(--nova-launchpad-see-more-text-size);
+  font-weight: 500;
+  color: var(--nova-text-secondary);
+  text-align: center;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.nova-launchpad__see-more:hover {
+  color: var(--nova-text);
+}
+
+.nova-launchpad__see-more:focus-visible {
+  outline: 2px solid var(--nova-focus);
+  outline-offset: -2px;
+}
+
+.nova-launchpad__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px 0;
+  padding: 4px 16px;
+}
+
+.nova-launchpad__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: start;
+  gap: 8px;
+  width: var(--nova-item-size);
+  min-height: var(--nova-item-size);
+  border: none;
+  border-radius: var(--nova-radius-base);
+  background: transparent;
+  color: var(--nova-text);
+  /* A bare <button>/<a>: without this the UA font beats inheritance and the
+     tile names render in the browser default while the rest of the Launchpad
+     is Matimo. Redundant with the base.css :where() control reset, kept as
+     the local guard for the reported bug. */
+  font-family: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  position: relative;
+  padding: 0;
+}
+
+.nova-launchpad__item:focus-visible {
+  outline: 2px solid var(--nova-focus);
+  outline-offset: 2px;
+}
+
+.nova-launchpad__item--disabled {
+  filter: grayscale(1);
+  color: var(--nova-text-muted);
+  cursor: not-allowed;
+}
+
+/* On the children, so the tile's own opacity stays free for the edge fade. */
+.nova-launchpad__item--disabled > * {
+  opacity: 0.4;
+}
+
+.nova-launchpad__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  width: var(--nova-icon-size);
+  height: var(--nova-icon-size);
+  flex-shrink: 0;
+  overflow: visible;
+  border-radius: var(--nova-launchpad-tile-radius);
+  background: transparent;
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+.nova-launchpad__item:hover:not(:disabled, .nova-launchpad__item--disabled) .nova-launchpad__icon {
+  transform: scale(1.15);
+  box-shadow: var(--nova-shadow-md);
+}
+
+.nova-launchpad__tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--nova-launchpad-tile-radius);
+  color: #fff;
+}
+
+/* Fixed brand gradient palette — an app's tile gradient is chosen by a
+   deterministic hash of its name (see gradientIndexFromString), independent
+   of which decorative overlay it lands on. */
+.nova-launchpad__tile--grad-0 {
+  background: linear-gradient(143.64deg, #051b2c 14.73%, #3e5f8a 82.09%);
+}
+
+.nova-launchpad__tile--grad-1 {
+  background: linear-gradient(133.62deg, #b8960c 6.41%, #ddb100 93.13%);
+}
+
+.nova-launchpad__tile--grad-2 {
+  background: linear-gradient(137.16deg, #0369a1 16.78%, #0284c7 88.75%);
+}
+
+.nova-launchpad__tile--grad-3 {
+  background: linear-gradient(138.68deg, #f59e0b 7.53%, #d97706 88.9%);
+}
+
+.nova-launchpad__tile--grad-4 {
+  background: linear-gradient(137.16deg, #0ea5e9 16.78%, #0369a1 88.75%);
+}
+
+.nova-launchpad__tile--grad-5 {
+  background: linear-gradient(138.68deg, #fbbf24 7.53%, #fcd34d 88.9%);
+}
+
+.nova-launchpad__tile--grad-6 {
+  background: linear-gradient(138.68deg, #38bdf8 7.53%, #0369a1 88.9%);
+}
+
+.nova-launchpad__tile--grad-7 {
+  background: linear-gradient(143.64deg, #3f3f46 14.73%, #52525b 82.09%);
+}
+
+.nova-launchpad__tile--grad-8 {
+  background: linear-gradient(143.64deg, #713b0c 14.73%, #431d06 82.09%);
+}
+
+/* Decorative overlays — 9 fixed shapes, each with its own baked-in
+   size/anchor (an overlay's alignment is part of its identity and is never
+   swapped with another's). Chosen by a hash independent of the gradient
+   (see overlayIndexFromString), so every gradient × overlay pairing can
+   occur. */
+.nova-launchpad__tile-overlay {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0.1;
+}
+
+.nova-launchpad__tile-overlay--0 {
+  width: 46.5%;
+  height: auto;
+  right: 0;
+  bottom: 0;
+}
+
+.nova-launchpad__tile-overlay--1 {
+  width: 80%;
+  height: auto;
+  top: 0;
+  right: 0;
+}
+
+.nova-launchpad__tile-overlay--2 {
+  width: auto;
+  height: 95%;
+  top: 0;
+  right: 0;
+}
+
+.nova-launchpad__tile-overlay--3 {
+  width: 97%;
+  height: auto;
+  top: 0;
+  right: 0;
+}
+
+.nova-launchpad__tile-overlay--4 {
+  width: 100%;
+  height: auto;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+}
+
+.nova-launchpad__tile-overlay--5 {
+  width: auto;
+  height: 100%;
+  top: 0;
+  right: 0;
+}
+
+.nova-launchpad__tile-overlay--6 {
+  width: 97%;
+  height: auto;
+  top: 0;
+  right: 0;
+}
+
+.nova-launchpad__tile-overlay--7 {
+  width: 95%;
+  height: auto;
+  right: 0;
+  bottom: 0;
+}
+
+.nova-launchpad__tile-overlay--8 {
+  width: calc(101% + 5px);
+  height: auto;
+  top: 10%;
+  left: 0;
+}
+
+.nova-launchpad__tile-glyph {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--nova-text-size-xs);
+  font-weight: 600;
+  color: #fff;
+  letter-spacing: 0.02em;
+}
+
+.nova-launchpad__expand-grid .nova-launchpad__tile-glyph {
+  font-size: var(--nova-launchpad-expand-tile-glyph-text-size);
+}
+.nova-launchpad__status {
+  padding: 24px 16px;
+  text-align: center;
+  font-size: var(--nova-text-size-sm);
+  color: var(--nova-text-secondary);
+}
+
+.nova-launchpad__skeleton-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: var(--nova-item-size);
+  min-height: var(--nova-item-size);
+}
+
+.nova-launchpad__skeleton-icon {
+  width: var(--nova-icon-size);
+  height: var(--nova-icon-size);
+  border-radius: var(--nova-launchpad-tile-radius);
+  background: var(--nova-hover);
+  animation: nova-launchpad-skeleton-pulse 1.1s ease-in-out infinite;
+}
+
+.nova-launchpad__skeleton-name {
+  width: 70%;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--nova-hover);
+  animation: nova-launchpad-skeleton-pulse 1.1s ease-in-out infinite;
+}
+
+.nova-launchpad__skeleton-item:nth-child(3n + 2) .nova-launchpad__skeleton-icon,
+.nova-launchpad__skeleton-item:nth-child(3n + 2) .nova-launchpad__skeleton-name {
+  animation-delay: 0.12s;
+}
+
+.nova-launchpad__skeleton-item:nth-child(3n + 3) .nova-launchpad__skeleton-icon,
+.nova-launchpad__skeleton-item:nth-child(3n + 3) .nova-launchpad__skeleton-name {
+  animation-delay: 0.24s;
+}
+
+@keyframes nova-launchpad-skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+
+  50% {
+    opacity: 0.9;
+  }
+}
+.nova-launchpad__name {
+  /* One line of the name's own size, so the clamped line has room once the text
+     scales up and a second line never shows under it. */
+  min-height: 1.3em;
+  flex-shrink: 0;
+  font-size: var(--nova-launchpad-name-text-size);
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+}
+
+.nova-launchpad__expand-grid .nova-launchpad__name {
+  padding-inline: 12px;
+  font-size: var(--nova-text-size-lg);
+  font-weight: 500;
+  height: auto;
+  -webkit-line-clamp: 2;
+}
+
+/* The app's text label, such as the reader's role there: a quiet pill on the icon's lower edge, so a tile with a
+   label is no taller than one without. */
+.nova-launchpad__badge {
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  z-index: 2;
+  max-width: calc(100% + 12px);
+  padding: 2px 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--nova-bg);
+  box-shadow: 0 0 0 1px var(--nova-border);
+  color: var(--nova-text-secondary);
+  font-size: var(--nova-launchpad-badge-text-size);
+  font-weight: 600;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.nova-launchpad__expand-grid .nova-launchpad__badge {
+  font-size: var(--nova-launchpad-expand-badge-text-size);
+}
+
+
+/* Phone: the panel is as wide as the page minus a 16px gutter on each side, so it
+   sits centred whichever header icon opened it. Radix clamps it into that gutter. */
+@media (width <= 640px) {
+  .nova-launchpad__panel {
+    width: calc(100vw - 32px);
+    max-width: none;
+  }
+
+  /* "See more" grows the panel to the room the page has, then it scrolls. */
+  .nova-launchpad__panel--expanded {
+    max-height: var(--radix-popover-content-available-height, calc(100dvh - 32px));
+  }
+
+  /* Phone tiles are larger, so three full rows need more room. */
+  .nova-launchpad__panel .nova-launchpad__surface--panel .nova-launchpad__scroll {
+    max-height: 460px;
+  }
+
+  .nova-launchpad__panel.nova-launchpad__panel--expanded .nova-launchpad__surface--panel .nova-launchpad__scroll {
+    max-height: none;
+    overflow-y: visible;
+  }
+
+  /* The grown panel scrolls with its own top padding above the tab strip: the strip's band covers that padding, so
+     no tile shows above the tabs. */
+  .nova-launchpad__panel.nova-launchpad__panel--expanded .nova-launchpad__sticky::before {
+    top: -9px;
+  }
+
+
+  /* The cells are wide on a phone: centre each tile in its column, let it use
+     the room (so names are not cropped), give names two lines and the icon a
+     little more size. */
+  .nova-launchpad__panel .nova-launchpad__grid {
+    --nova-icon-size: 68px;
+
+    gap: 16px 8px;
+  }
+
+  .nova-launchpad__panel .nova-launchpad__item {
+    justify-self: center;
+    width: 100%;
+    max-width: 112px;
+  }
+
+  .nova-launchpad__panel .nova-launchpad__name {
+    font-size: max(12px, var(--nova-launchpad-name-text-size));
+    -webkit-line-clamp: 2;
+  }
+}
+
+/* Expanded modal — a scaled-up version of the popover: same
+   tile system, bigger grid, no standard Modal header/footer chrome.
+   Compound selectors (.nova-modal.nova-launchpad__expand, etc.) so these
+   overrides win regardless of CSS import order relative to modal.css. */
+.nova-modal.nova-launchpad__expand {
+  border: none;
+  border-radius: var(--nova-radius-2xl);
+  padding: 50px;
+}
+
+.nova-modal.nova-launchpad__fullscreen {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: 100dvh;
+  padding: var(--nova-modal-padding);
+  border-radius: 0;
+}
+
+.nova-launchpad__fullscreen .nova-launchpad__grid.nova-launchpad__expand-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--nova-icon-size)), 1fr));
+  gap: var(--nova-modal-gap);
+}
+
+.nova-launchpad__direct .nova-modal__close {
+  min-width: 40px;
+  min-height: 40px;
+}
+
+@media (width <= 768px) {
+  .nova-modal.nova-launchpad__direct {
+    padding: var(--nova-modal-padding);
+    padding-inline: calc(var(--nova-modal-padding) * 0.75);
+  }
+
+  .nova-launchpad__direct .nova-launchpad__expand-title {
+    padding-inline-end: max(40px, var(--nova-close-size));
+    overflow-wrap: anywhere;
+  }
+
+  .nova-launchpad__direct .nova-launchpad__grid.nova-launchpad__expand-grid {
+    --nova-icon-size: 80px;
+
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--nova-modal-gap) calc(var(--nova-modal-gap) / 3);
+  }
+
+  .nova-launchpad__direct .nova-launchpad__expand-grid .nova-launchpad__icon {
+    width: min(100%, var(--nova-icon-size));
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 1;
+  }
+
+  .nova-launchpad__direct .nova-launchpad__expand-grid .nova-launchpad__name {
+    font-size: var(--nova-text-size-sm);
+  }
+}
+
+.nova-launchpad__expand-base {
+  margin-top: 32px;
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.nova-modal__title.nova-launchpad__expand-title {
+  margin: 0 0 8px;
+  font-family: var(--nova-font-header);
+  font-size: var(--nova-launchpad-expand-title-text-size);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--nova-text);
+  text-align: center;
+}
+
+.nova-launchpad__direct .nova-launchpad__expand-title {
+  margin-bottom: 0;
+}
+
+/* The initial announcement target is static text; app controls retain their focus rings. */
+.nova-launchpad__direct .nova-launchpad__expand-title[tabindex="-1"]:focus {
+  outline: none;
+}
+
+.nova-launchpad__expand-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    black 9px,
+    black calc(100% - 9px),
+    transparent
+  );
+  padding-block: 32px;
+}
+
+.nova-launchpad__direct .nova-launchpad__expand-scroll {
+  padding-top: calc(var(--nova-modal-padding) / 2);
+}
+
+.nova-launchpad__grid.nova-launchpad__expand-grid {
+  --nova-icon-size: 120px;
+
+  grid-template-columns: repeat(5, 1fr);
+  gap: 28px 0;
+  padding: 4px 8px;
+}
+
+.nova-launchpad__expand-grid .nova-launchpad__item {
+  width: 100%;
+}
+.nova-launchpad__expand-base .nova-modal__close {
+  border-radius: 999px;
+}
+
+/* ---------------------------------------------------------------------
+   Surface: the scrolling grid shared by the popover panel and the
+   expanded view. Directorate tabs stick to its top; tiles shrink, fade
+   and blur as they pass under the tabs and the bottom edge.
+   --------------------------------------------------------------------- */
+.nova-launchpad__surface {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* An open folder needs room for its systems even when the grid behind it is short. */
+.nova-launchpad__surface--panel:has(.nova-launchpad__folder-layer) {
+  min-height: 300px;
+}
+
+.nova-launchpad__surface--expand {
+  flex: 1 1 auto;
+}
+
+.nova-launchpad__scroll {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.nova-launchpad__surface--panel .nova-launchpad__scroll {
+  max-height: 400px;
+}
+
+.nova-launchpad__sticky {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  padding: 0 16px;
+}
+
+.nova-launchpad__sticky:has(.nova-launchpad__tabs) {
+  padding-block: 8px 4px;
+}
+
+/* The band behind the tabs, and the soft tail under it that tiles pass beneath. */
+.nova-launchpad__sticky::before,
+.nova-launchpad__sticky::after,
+.nova-launchpad__edge {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+  backdrop-filter: blur(var(--nova-launchpad-edge-blur-size));
+}
+
+.nova-launchpad__sticky::before {
+  inset-block: 0;
+  z-index: -1;
+}
+
+.nova-launchpad__sticky::after {
+  top: 100%;
+  height: 56px;
+  z-index: -1;
+  background: linear-gradient(to bottom, var(--nova-launchpad-surface-bg), transparent);
+  mask-image: linear-gradient(to bottom, black, rgb(0 0 0 / 55%) 40%, transparent);
+  opacity: var(--nova-launchpad-above, 0);
+}
+
+.nova-launchpad__edge {
+  bottom: 0;
+  height: 72px;
+  z-index: 2;
+  background: linear-gradient(to top, var(--nova-launchpad-surface-bg), transparent);
+  mask-image: linear-gradient(to top, black, rgb(0 0 0 / 55%) 40%, transparent);
+  opacity: var(--nova-launchpad-below, 0);
+}
+
+.nova-launchpad__tabs.nova-tabs__list {
+  max-width: 100%;
+}
+
+.nova-launchpad__pane {
+  padding-block: 12px;
+}
+
+.nova-launchpad__surface--expand .nova-launchpad__pane {
+  padding-block: 24px 40px;
+}
+
+.nova-launchpad__pane:focus-visible {
+  outline: none;
+}
+
+/* Tiles: a staggered arrival, then scale and opacity that follow the edges. */
+.nova-launchpad__surface .nova-launchpad__item {
+  justify-self: center;
+  scale: calc(0.7 + 0.3 * var(--nova-launchpad-edge, 1));
+  opacity: var(--nova-launchpad-edge, 1);
+  animation: nova-launchpad-tile-in 520ms cubic-bezier(0.16, 1, 0.3, 1) var(--nova-launchpad-entry-delay, 0ms) backwards;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+}
+
+/* A tile placed by the reader's own drop is already where it belongs. */
+.nova-launchpad__surface .nova-launchpad__grid--arranged .nova-launchpad__item {
+  animation: none;
+}
+
+@keyframes nova-launchpad-tile-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.6);
+  }
+}
+
+/* Dragging. The held tile is drawn on the page body (.nova-launchpad__drag) and follows the pointer; its place in
+   the grid stays open, the neighbours glide to make room, and the rest stir. Only transform and opacity move. */
+.nova-launchpad__surface .nova-launchpad__item--lifted {
+  opacity: 0;
+}
+
+.nova-launchpad__grid--reordering .nova-launchpad__item:not(.nova-launchpad__item--lifted, .nova-launchpad__item--merge-target) .nova-launchpad__icon {
+  animation: nova-launchpad-jiggle 160ms ease-in-out infinite alternate;
+}
+
+.nova-launchpad__grid--reordering .nova-launchpad__cell:nth-child(even) .nova-launchpad__item:not(.nova-launchpad__item--lifted, .nova-launchpad__item--merge-target) .nova-launchpad__icon {
+  animation-direction: alternate-reverse;
+}
+
+@keyframes nova-launchpad-jiggle {
+  from {
+    rotate: -1.4deg;
+  }
+
+  to {
+    rotate: 1.4deg;
+  }
+}
+
+/* The tile a held system is resting on: it swells into a folder outline, ready to take the system in. */
+.nova-launchpad__item .nova-launchpad__icon {
+  transition:
+    transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 220ms ease;
+}
+
+.nova-launchpad__item--merge-target .nova-launchpad__icon {
+  transform: scale(1.16);
+  box-shadow: 0 0 0 8px var(--nova-launchpad-folder-bg);
+}
+
+.nova-launchpad__drag {
+  font-family: var(--nova-font-body);
+  color: var(--nova-text);
+  cursor: grabbing;
+}
+
+.nova-launchpad__drag .nova-launchpad__item {
+  width: 100%;
+  cursor: grabbing;
+}
+
+/* The held tile travels without its name, which would otherwise print over its neighbours' names. */
+.nova-launchpad__drag .nova-launchpad__name {
+  opacity: 0;
+}
+
+.nova-launchpad__drag .nova-launchpad__icon {
+  transform: scale(1.12);
+  box-shadow: var(--nova-shadow-lg);
+}
+
+/* Over a tile's middle the held system shrinks, as if dropping into it. */
+.nova-launchpad__drag--merging .nova-launchpad__icon {
+  transform: scale(0.7);
+  opacity: 0.85;
+}
+
+/* A grid place: the tile, and the menu that arranges it without dragging. The cell spans its column, so the tile
+   keeps the alignment it has in the grid. */
+.nova-launchpad__cell {
+  position: relative;
+  display: grid;
+  min-width: 0;
+}
+
+.nova-launchpad__tile-menu {
+  position: absolute;
+  top: calc(var(--nova-icon-size) - 16px);
+  left: calc(50% + var(--nova-icon-size) / 2 - 16px);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: var(--nova-bg);
+  box-shadow: 0 0 0 1px var(--nova-border-strong);
+  color: var(--nova-text);
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.nova-launchpad__tile-menu:focus-visible {
+  outline: 2px solid var(--nova-focus);
+  outline-offset: 2px;
+}
+
+.nova-launchpad__cell--lifted .nova-launchpad__tile-menu,
+.nova-launchpad__grid--reordering .nova-launchpad__tile-menu {
+  visibility: hidden;
+}
+
+/* Under a mouse the menu shows on the tile it belongs to; on a touch screen it is always there. */
+@media (hover: hover) {
+  .nova-launchpad__tile-menu:not([data-state="open"]) {
+    opacity: 0;
+  }
+
+  .nova-launchpad__cell:hover .nova-launchpad__tile-menu,
+  .nova-launchpad__cell:focus-within .nova-launchpad__tile-menu {
+    opacity: 1;
+  }
+}
+
+.nova-launchpad__tile-menu-list {
+  max-height: min(320px, 60vh);
+  overflow-y: auto;
+}
+
+/* A system inside an open folder, with the control that takes it back out. */
+.nova-launchpad__folder-entry {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+.nova-launchpad__folder-remove {
+  position: absolute;
+  top: calc(var(--nova-icon-size) - 16px);
+  left: calc(50% + var(--nova-icon-size) / 2 - 16px);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: var(--nova-text);
+  box-shadow: 0 0 0 2px var(--nova-bg);
+  color: var(--nova-bg);
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.nova-launchpad__folder-remove:focus-visible {
+  outline: 2px solid var(--nova-focus);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .nova-launchpad__folder-remove {
+    opacity: 0;
+  }
+
+  .nova-launchpad__folder-entry:hover .nova-launchpad__folder-remove,
+  .nova-launchpad__folder-entry:focus-within .nova-launchpad__folder-remove {
+    opacity: 1;
+  }
+}
+
+/* Count of alerts or actions waiting in a system, and the marker on a system new to the reader. */
+.nova-launchpad__count,
+.nova-launchpad__new {
+  position: absolute;
+  top: -6px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 18px;
+  border-radius: 999px;
+  box-shadow: 0 0 0 2px var(--nova-bg);
+  font-size: var(--nova-launchpad-badge-text-size);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.nova-launchpad__count {
+  right: -6px;
+  min-width: 18px;
+  padding: 0 5px;
+  background: var(--nova-error);
+  color: var(--nova-bg);
+}
+
+.nova-launchpad__new {
+  left: -6px;
+  padding: 0 6px;
+  background: var(--nova-primary);
+  color: var(--nova-on-primary);
+}
+
+.nova-launchpad__expand-grid .nova-launchpad__count,
+.nova-launchpad__expand-grid .nova-launchpad__new {
+  top: -8px;
+  height: 26px;
+  font-size: var(--nova-launchpad-expand-badge-text-size);
+}
+
+.nova-launchpad__expand-grid .nova-launchpad__count {
+  right: -8px;
+  min-width: 26px;
+  padding: 0 8px;
+}
+
+.nova-launchpad__expand-grid .nova-launchpad__new {
+  left: -8px;
+  padding: 0 10px;
+}
+
+.nova-launchpad__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Grouped view: one folder per directorate, previewing its systems. */
+.nova-launchpad__folder-tile {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 6%;
+  width: 100%;
+  height: 100%;
+  padding: 12%;
+  border-radius: var(--nova-launchpad-tile-radius);
+  background: var(--nova-launchpad-folder-bg);
+  backdrop-filter: blur(12px);
+}
+
+.nova-launchpad__folder-cell {
+  position: relative;
+}
+
+/* A full-size tile drawn small, so its glyph and overlay keep their proportions. */
+.nova-launchpad__folder-mini {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--nova-icon-size);
+  height: var(--nova-icon-size);
+  transform: scale(0.2133);
+  transform-origin: 0 0;
+}
+
+.nova-launchpad__folder-mini .nova-launchpad__tile {
+  border-radius: 22%;
+}
+
+.nova-launchpad__folder-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: color-mix(in srgb, var(--nova-bg) 55%, transparent);
+  backdrop-filter: blur(14px) saturate(1.2);
+  animation: nova-launchpad-fade-in 200ms ease both;
+}
+
+.nova-launchpad__folder-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 720px;
+  max-height: 100%;
+  border-radius: var(--nova-radius-2xl);
+  background: var(--nova-bg);
+  box-shadow: var(--nova-shadow-md);
+  animation: nova-launchpad-folder-in 340ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.nova-launchpad__folder-layer--closing {
+  animation: nova-launchpad-fade-out 180ms ease both;
+}
+
+.nova-launchpad__folder-layer--closing .nova-launchpad__folder-panel {
+  animation: nova-launchpad-folder-out 180ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+.nova-launchpad__folder-header {
+  position: relative;
+  padding: 14px 40px 4px;
+}
+
+.nova-launchpad__folder-title {
+  font-family: var(--nova-font-header);
+  font-size: var(--nova-text-size-sm);
+  font-weight: 600;
+  color: var(--nova-text);
+  text-align: center;
+}
+
+/* The title is pressed to rename the folder; the field takes its place and its type. */
+.nova-launchpad__folder-rename,
+.nova-launchpad__folder-input {
+  display: block;
+  width: 100%;
+  padding: 2px 8px;
+  border: none;
+  border-radius: var(--nova-radius-base);
+  background: transparent;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The title wraps rather than being cut; only the field is held to one line. */
+.nova-launchpad__folder-rename {
+  cursor: text;
+  white-space: normal;
+  text-wrap: balance;
+}
+
+.nova-launchpad__folder-rename:hover {
+  background: var(--nova-hover);
+}
+
+.nova-launchpad__folder-rename:focus-visible,
+.nova-launchpad__folder-input:focus-visible {
+  outline: 2px solid var(--nova-focus);
+  outline-offset: 1px;
+}
+
+.nova-launchpad__folder-input {
+  background: var(--nova-hover);
+}
+
+.nova-launchpad__surface--expand .nova-launchpad__folder-title {
+  font-size: var(--nova-text-size-xl);
+}
+
+.nova-launchpad__surface--expand .nova-launchpad__folder-header {
+  padding-top: 24px;
+}
+
+.nova-launchpad__folder-close.nova-button {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 4px 6px;
+  color: var(--nova-text-secondary);
+}
+
+.nova-launchpad__folder-scroll {
+  min-height: 0;
+  overflow-y: auto;
+  padding-block: 12px;
+}
+
+.nova-launchpad__folder-panel .nova-launchpad__name,
+.nova-launchpad__surface--panel .nova-launchpad__name {
+  min-height: 2.6em;
+  -webkit-line-clamp: 2;
+}
+
+.nova-launchpad__surface--panel .nova-launchpad__folder-layer {
+  padding: 8px;
+}
+
+.nova-launchpad__surface--panel .nova-launchpad__folder-panel .nova-launchpad__grid {
+  padding-inline: 8px;
+}
+
+/* A folder's systems sit centred, however few there are. */
+.nova-launchpad__folder-panel .nova-launchpad__grid.nova-launchpad__expand-grid {
+  --nova-icon-size: 96px;
+
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 24px 16px;
+  padding-block: 12px 24px;
+}
+
+.nova-launchpad__folder-panel .nova-launchpad__expand-grid .nova-launchpad__item {
+  width: 152px;
+}
+
+
+@keyframes nova-launchpad-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes nova-launchpad-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes nova-launchpad-folder-in {
+  from {
+    opacity: 0;
+    transform: scale(0.18);
+  }
+}
+
+@keyframes nova-launchpad-folder-out {
+  to {
+    opacity: 0;
+    transform: scale(0.18);
+  }
+}
+
+/* The brand strip at the base of the popover panel. */
+.nova-launchpad__panel-base {
+  display: block;
+  width: calc(100% - 32px);
+  height: 14px;
+  margin: 8px 16px 6px;
+  object-fit: cover;
+  object-position: left center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-launchpad__surface .nova-launchpad__item,
+  .nova-launchpad__folder-layer,
+  .nova-launchpad__folder-panel,
+  .nova-launchpad__grid--reordering .nova-launchpad__item:not(.nova-launchpad__item--lifted, .nova-launchpad__item--merge-target) .nova-launchpad__icon {
+    animation: none;
+  }
+
+  .nova-launchpad__item .nova-launchpad__icon,
+  .nova-launchpad__folder-remove,
+  .nova-launchpad__tile-menu {
+    transition: none;
+  }
+
+  .nova-launchpad__surface .nova-launchpad__item {
+    scale: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --nova-launchpad-surface-bg: var(--nova-bg);
+  }
+}

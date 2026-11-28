@@ -1,0 +1,11 @@
+{
+  "buildCommand": "npm run generate:tokens && npx vite build --config vite.demo.config.ts",
+  "outputDirectory": "demo/dist/client",
+  "installCommand": "npx -y pnpm@11.10.0 install --frozen-lockfile",
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}

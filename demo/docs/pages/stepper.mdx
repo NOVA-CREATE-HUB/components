@@ -1,0 +1,167 @@
+export const meta = {
+  title: "Stepper",
+  description: "Horizontal step indicator for multi-step flows",
+  category: "Components",
+  keywords: ["stepper", "step indicator", "multi step flow", "wizard steps", "progress steps"],
+  since: "1.23.0",
+  status: "stable",
+  related: ["bulk-import-modal", "progress-bar"],
+  import: "@nova-create-hub/components",
+};
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { StepperPreview } from "../previews/code/StepperPreview";
+import { StepperWorkflowPreview } from "../previews/code/StepperWorkflowPreview";
+import stepperSource from "../previews/examples/stepper.example.tsx?raw";
+import stepperWorkflowSource from "../previews/examples/stepper-workflow.example.tsx?raw";
+
+# Stepper
+
+A horizontal step indicator for multi-step flows. `Stepper` holds the active step value and derives each `Step`'s `complete` / `active` / `upcoming` state. Each step renders a numbered circle that flips to a check when done, with a connector line that fills between completed steps. Add a `StepLabel` for the step's text.
+
+## Example
+
+Steps are clickable here — click a completed step to jump back, or use Back / Next.
+
+<ExampleTabs
+  title="Import flow"
+  preview={<StepperPreview />}
+  code={stepperSource}
+/>
+
+## Workflow variant
+
+`variant="workflow"` is for showing where a record is in a process: an appeal, an application, an approval chain. Each step is an icon marker on a dashed line with a title and a brief subtext under it, instead of a numbered circle.
+
+- The `Stepper`'s `value` is the step the record is on. Earlier steps are complete: the marker fills in the secondary colour, the line out of it fills in the same colour (animated, marker to marker, no gaps), and the subtext is dropped: the filled marker already says the step is done. Pass `doneLabel` on the `Stepper`, or per step, to print a word there.
+- The current step is ringed in the secondary colour. Later steps stay outlined, with a dashed line leading to them.
+- Pass `icon` and `description` on each `Step`; the title is the `StepLabel`.
+- Set `clickable` and `onValueChange` to let the user open a step, and `disabled` on a step your own rules do not allow yet. Clickable steps show a pointer cursor and a focus ring; there is no hover fill.
+- Put it in a [`Card`](/docs/card), or as the first thing in a tab's content. On phones the steps stack and the line runs down beside the markers.
+
+<ExampleTabs
+  title="Appeal workflow"
+  preview={<StepperWorkflowPreview />}
+  code={stepperWorkflowSource}
+/>
+
+## Components
+
+### `Stepper`
+
+Root container. Renders an `<ol>` and provides the active `value` to its `Step` children.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `value` | `number` | — | The active step's `value` (required, controlled) |
+| `clickable` | `boolean` | `false` | When true, each step renders as a button that calls `onValueChange` |
+| `size` | `"sm" \| "md" \| "lg"` | per variant | Marker diameter: 32, 40 or 46px. Unset keeps each variant's own size |
+| `connectors` | `boolean` | `true` | The lines joining the markers. Off gives a row of separate steps |
+| `variant` | `"default" \| "workflow"` | `"default"` | `"workflow"` draws icon markers on a dashed line with a title and subtext, for processes and workflows |
+| `doneLabel` | `ReactNode` | - | `workflow` only: subtext of a completed step. Nothing is printed by default |
+| `onValueChange` | `(value: number) => void` | — | Fired with a step's `value` when its button is clicked |
+| `classNames` | `StepperClassNames` | — | Part-level class overrides |
+| `className` | `string` | — | Merged onto the root |
+| `children` | `ReactNode` | — | `Step` children; non-`Step` children are filtered out |
+
+Also accepts standard native `<ol>` attributes (e.g. `aria-label`).
+
+### `Step`
+
+A single step. Compares its `value` against `Stepper.value` to derive state, then renders the numbered marker (or a check when complete) and the connector to the next step automatically.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `value` | `number` | — | Step identifier, also shown inside the marker (required) |
+| `disabled` | `boolean` | `false` | Dims the step and, when `clickable`, skips the button |
+| `icon` | `ReactNode` | - | `workflow` only: icon in the marker in place of the number |
+| `description` | `ReactNode` | - | `workflow` only: brief subtext under the label, replaced by the done label once the step is complete |
+| `doneLabel` | `ReactNode` | - | `workflow` only: replaces the stepper's `doneLabel` for this step |
+| `classNames` | `StepClassNames` | — | Part-level class overrides |
+| `className` | `string` | — | Merged onto the item |
+| `children` | `ReactNode` | — | Usually a `StepLabel` |
+
+Also accepts standard native `<li>` attributes.
+
+### `StepLabel`
+
+The step's text label. Renders a `<span>`; color follows the parent step's state automatically.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `classNames` | `StepLabelClassNames` | — | Part-level class overrides |
+| `className` | `string` | — | Merged onto the label |
+| `children` | `ReactNode` | — | Label text |
+
+Also accepts standard native `<span>` attributes.
+
+## Namespace
+
+`Stepper.Step` and `Stepper.StepLabel` are attached as static members for compound-style imports.
+
+```tsx
+import { Stepper } from "@nova-create-hub/components";
+
+<Stepper value={2}>
+  <Stepper.Step value={1}>
+    <Stepper.StepLabel>Upload Document</Stepper.StepLabel>
+  </Stepper.Step>
+  <Stepper.Step value={2}>
+    <Stepper.StepLabel>Validate data</Stepper.StepLabel>
+  </Stepper.Step>
+</Stepper>
+```
+
+## Types
+
+### `StepperClassNames`
+
+| Key | Applied to |
+|-----|------------|
+| `root` | `<ol>` element (`.nova-stepper`) |
+
+### `StepClassNames`
+
+| Key | Applied to |
+|-----|------------|
+| `root` | `<li>` element (`.nova-stepper__item`) |
+| `button` | Clickable wrapper (`.nova-stepper__button`) |
+| `marker` | Numbered circle (`.nova-stepper__marker`) |
+| `number` | Step number (`.nova-stepper__number`) |
+| `check` | Check icon (`.nova-stepper__check`) |
+| `connector` | Connector line (`.nova-stepper__connector`) |
+
+### `StepLabelClassNames`
+
+| Key | Applied to |
+|-----|------------|
+| `root` | Label span (`.nova-stepper__label`) |
+
+### `StepState`
+
+`"complete" | "active" | "upcoming"` — the derived state applied as a modifier class on each item.
+
+## Notes
+
+- The marker shows the step's `value` as its number and swaps to an animated check once the step is complete (`value < Stepper.value`).
+- The connector between two steps fills once the earlier step is complete.
+- The active step receives `aria-current="step"`.
+- When `clickable` is true, steps render as `<button>` and fire `onValueChange` with the clicked step's `value`; a `disabled` step is skipped.
+- All colors resolve from existing `--nova-*` tokens through the overridable internal variables below — no new colors are introduced.
+- Check-draw, marker-pop, and connector-fill animations are disabled under `prefers-reduced-motion: reduce`.
+
+## CSS Custom Properties
+
+Override these at any level to retheme without touching the component.
+
+| Token | Default | Description |
+|-------|---------|-------------|
+| `--nova-stepper-accent` | `var(--nova-primary)` | Color of active/complete markers and filled connectors. Set to `var(--nova-success)` for a green "done" look. |
+| `--nova-stepper-current` | `var(--nova-secondary)` | Background color of the active step's marker (falls back to `var(--nova-warning)` if unset) |
+| `--nova-stepper-marker-size` | `28px` | Diameter of the numbered circle |
+| `--nova-stepper-marker-border` | `2px` | Marker border width |
+| `--nova-stepper-track` | `var(--nova-border)` | Unfilled connector color |
+| `--nova-stepper-transition` | `250ms` | Marker color transition duration |
+| `--nova-stepper-connector-min` | `24px` | Minimum connector length |
+| `--nova-stepper-gap` | `10px` | Gap between marker, label, and connector |
+| `--nova-stepper-font` | `var(--nova-font-body)` | Font family for the stepper list and its steps |

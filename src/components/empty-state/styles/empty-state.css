@@ -1,0 +1,86 @@
+/* EmptyState: illustration + title + description + optional action.
+   Spacing straight from the Figma empty state: 460px column, 16px below the
+   illustration, 8px between title/description/action. Title size is a
+   component token so novaTheme() can reach it. */
+.nova-empty-state {
+  --nova-empty-state-title-size: calc(
+    18px * var(--nova-text-scale, 1)
+  );
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 460px;
+  margin-inline: auto;
+  padding-block: 40px;
+  text-align: center;
+}
+
+.nova-empty-state__illustration {
+  width: 100%;
+  max-width: 363px;
+  margin-bottom: 8px;
+}
+
+.nova-empty-state__illustration img,
+.nova-empty-state__illustration svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Icon medallion: small muted glyph in a subtle circle, used instead of the
+   default artwork when the `icon` prop is set. */
+.nova-empty-state__medallion {
+  --nova-empty-state-medallion-size: 64px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(
+    --nova-empty-state-medallion-size,
+    var(--nova-empty-state-medallion-size)
+  );
+  height: var(
+    --nova-empty-state-medallion-size,
+    var(--nova-empty-state-medallion-size)
+  );
+  margin-bottom: 8px;
+  border-radius: 50%;
+  background: var(--nova-surface-subtle);
+  color: var(--nova-text-muted);
+  font-size: var(--nova-text-size-xl);
+  line-height: 1;
+}
+
+.nova-empty-state__medallion svg {
+  width: 24px;
+  height: 24px;
+}
+
+.nova-empty-state__title {
+  font-size: var(--nova-empty-state-title-size);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--nova-text);
+}
+
+.nova-empty-state__description {
+  font-size: var(--nova-text-size-base);
+  line-height: 1.5;
+  color: var(--nova-text-secondary);
+}
+
+.nova-empty-state__action {
+  display: flex;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-empty-state {
+    transition: none;
+  }
+}

@@ -1,0 +1,136 @@
+.nova-dropdown {
+  --nova-dropdown-font: var(--nova-font-body);
+
+  position: relative;
+  display: block;
+  min-width: 0;
+  width: 100%;
+  font-family: var(--nova-dropdown-font);
+}
+
+.nova-dropdown__trigger {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 36px 0 12px;
+  border: 1px solid var(--nova-input-border);
+  border-radius: 10px;
+  background-color: var(--nova-input-bg);
+  box-shadow: var(--nova-input-shadow);
+  color: var(--nova-input-text);
+  font-family: inherit;
+  font-size: var(--nova-text-size-base);
+  font-feature-settings: "calt" off, "liga" off;
+  letter-spacing: -0.006em;
+  line-height: 20px;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.nova-dropdown__trigger:hover:not(:disabled, [data-state="open"], :focus-visible) {
+  border-color: var(--nova-input-border);
+  background-color: var(--nova-input-bg-hover);
+  box-shadow: none;
+  color: var(--nova-input-text-hover);
+}
+
+.nova-dropdown__trigger:focus-visible,
+.nova-dropdown__trigger[data-state="open"] {
+  outline: none;
+  border-color: var(--nova-input-border-focus);
+  box-shadow:
+    0 0 0 2px var(--nova-bg),
+    0 0 0 4px var(--nova-input-ring);
+}
+
+.nova-dropdown__trigger--invalid,
+.nova-dropdown__trigger[aria-invalid="true"] {
+  border-color: var(--nova-input-error);
+}
+
+.nova-dropdown__trigger--invalid:focus-visible,
+.nova-dropdown__trigger--invalid[data-state="open"],
+.nova-dropdown__trigger[aria-invalid="true"]:focus-visible {
+  border-color: var(--nova-input-error);
+  box-shadow:
+    0 0 0 2px var(--nova-bg),
+    0 0 0 4px var(--nova-input-ring-error);
+}
+
+.nova-dropdown__trigger:disabled {
+  border-color: transparent;
+  background-color: var(--nova-input-disabled-bg);
+  box-shadow: none;
+  color: var(--nova-input-disabled);
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+.nova-dropdown__trigger--placeholder {
+  color: var(--nova-input-placeholder);
+}
+
+.nova-dropdown__trigger-icon {
+  position: absolute;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  color: var(--nova-input-icon);
+  pointer-events: none;
+  transition: transform 150ms ease;
+}
+
+.nova-dropdown__trigger-icon[data-state="open"] {
+  transform: rotate(180deg);
+}
+
+.nova-dropdown__menu {
+  z-index: var(--nova-z-select);
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+  border: 1px solid var(--nova-border);
+  border-radius: var(--nova-radius-base);
+  background: var(--nova-bg);
+  box-shadow: var(--nova-shadow-md);
+  overflow: hidden;
+  font-family: inherit;
+  font-size: var(--nova-text-size-base);
+  line-height: 1.4;
+  min-width: var(--radix-select-trigger-width);
+  max-height: 240px;
+}
+
+
+.nova-dropdown__option {
+  padding: 10px 12px;
+  font-size: var(--nova-text-size-base);
+  font-weight: 400;
+  color: var(--nova-text);
+  cursor: pointer;
+  transition: background-color 120ms ease;
+  outline: none;
+}
+
+.nova-dropdown__option[data-highlighted] {
+  background: var(--nova-hover);
+}
+
+.nova-dropdown__option[data-state="checked"] {
+  background: var(--nova-primary-light);
+  font-weight: 500;
+}
+
+.nova-dropdown__option[data-disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

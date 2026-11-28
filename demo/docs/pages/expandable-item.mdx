@@ -1,0 +1,67 @@
+export const meta = {
+  title: "ExpandableItem",
+  description: "Expandable list item",
+  category: "Components",
+  keywords: ["expandable", "accordion", "collapsible", "list item", "disclosure"],
+  since: "2.4.0",
+  status: "stable",
+  related: ["section-header"],
+  import: "@nova-create-hub/components",
+};
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { ExpandableItemPreview } from "../previews/code/ExpandableItemPreview";
+import expandableItemSource from "../previews/examples/expandable-item.example.tsx?raw";
+
+# ExpandableItem
+
+Bordered card for lists where each row folds open. Every slot is generic: the left side takes a title string or a full component (or nothing), the right side takes status text, a button, a badge row, or anything else, and the panel holds anything. Subtext, badges, and stats all live in the consumer's panel markup, as below.
+
+Opening is generous and closing is deliberate: clicking anywhere on a collapsed header row expands it, but only the chevron button folds it back up. Clicking a link, button, or field inside the row never toggles.
+
+## Example
+
+<ExampleTabs
+  title="Expandable case list"
+  preview={<ExpandableItemPreview />}
+  code={expandableItemSource}
+/>
+
+## Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `title` | `ReactNode` | — | Left side of the header row (optional) |
+| `trailing` | `ReactNode` | — | Right side of the header row: status, button, badges, anything |
+| `children` | `ReactNode` | — | Panel content revealed when expanded |
+| `expanded` | `boolean` | — | Controlled expanded state |
+| `defaultExpanded` | `boolean` | `false` | Initial expanded state (uncontrolled) |
+| `onExpandedChange` | `(expanded: boolean) => void` | — | Called when the expanded state changes |
+| `togglePosition` | `"left" \| "right"` | `"left"` | Side of the open/close chevron; `"right"` puts it after the trailing slot |
+| `classNames` | `ExpandableItemClassNames` | — | Part-level class overrides |
+| `className` | `string` | — | Merged onto the root |
+
+## Types
+
+### `ExpandableItemProps`
+
+Optional title, trailing slot, and panel children with controlled/uncontrolled expansion. Forwards `ref` and spreads `...props` onto the root.
+
+### `ExpandableItemClassNames`
+
+| Key | Applied to |
+|-----|------------|
+| `root` | Outer card (`.nova-expandable-item`) |
+| `header` | Header row (`.nova-expandable-item__header`) |
+| `toggle` | Chevron button (`.nova-expandable-item__toggle`) |
+| `title` | Left slot (`.nova-expandable-item__title`) |
+| `trailing` | Right slot (`.nova-expandable-item__trailing`) |
+| `content` | Folding region (`.nova-expandable-item__content`) |
+| `panel` | Tinted, rounded panel around the children (`.nova-expandable-item__panel`) |
+
+## Notes
+
+- The children always sit on a tinted, rounded panel inside the card, so the open content is set apart from the header without any custom styling.
+- The toggle carries `aria-expanded` and `aria-controls`; the panel is a `region` labelled by the toggle. Keyboard users operate the toggle button.
+- The fold animates via grid rows and is disabled when `prefers-reduced-motion: reduce` is set.
+- Base `nova-*` classes are always applied; `classNames` and `className` append consumer classes for Tailwind utilities.

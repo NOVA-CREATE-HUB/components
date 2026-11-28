@@ -1,0 +1,586 @@
+export const meta = {
+  title: "AppHeader",
+  description: "Top bar with search and profile",
+  category: "Components",
+  keywords: ["app header", "header bar", "top bar", "navbar", "search bar", "profile menu", "notifications", "font size", "text size", "accessibility"],
+  since: "1.9.0",
+  status: "stable",
+  related: ["app-layout", "app-switcher", "sidebar"],
+  import: "@nova-create-hub/components",
+};
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { AppHeaderPreview } from "../previews/code/AppHeaderPreview";
+import { AppHeaderPlainPreview } from "../previews/code/AppHeaderPlainPreview";
+import { AppHeaderPrimaryPreview } from "../previews/code/AppHeaderPrimaryPreview";
+import { AppHeaderBrandingDeclarativePreview } from "../previews/code/AppHeaderBrandingDeclarativePreview";
+import appHeaderSource from "../previews/examples/app-header.example.tsx?raw";
+import appHeaderPlainSource from "../previews/examples/app-header-plain.example.tsx?raw";
+import appHeaderPrimarySource from "../previews/examples/app-header-primary.example.tsx?raw";
+import appHeaderBrandingDeclarativeSource from "../previews/examples/app-header-branding-declarative.example.tsx?raw";
+import { AppHeaderFontSizePreview } from "../previews/code/AppHeaderFontSizePreview";
+import appHeaderFontSizeSource from "../previews/examples/app-header-font-size.example.tsx?raw";
+import { AppHeaderNotificationsViewAllPreview } from "../previews/code/AppHeaderNotificationsViewAllPreview";
+import appHeaderNotificationsViewAllSource from "../previews/examples/app-header-notifications-view-all.example.tsx?raw";
+import { NotificationDockPreview } from "../previews/code/NotificationDockPreview";
+import notificationDockSource from "../previews/examples/notification-dock.example.tsx?raw";
+import { AppHeaderFloatingAccessibilityPreview } from "../previews/code/AppHeaderFloatingAccessibilityPreview";
+import appHeaderFloatingAccessibilitySource from "../previews/examples/app-header-floating-accessibility.example.tsx?raw";
+import { AppHeaderPageContextPreview } from "../previews/code/AppHeaderPageContextPreview";
+import appHeaderPageContextSource from "../previews/examples/app-header-page-context.example.tsx?raw";
+
+# AppHeader
+
+Header bar with compound sub-components for search, app switching, notifications, and user profile. Drop `AppHeader` into your `AppLayout` and nest `AppHeaderSearch`, `AppSwitcher`, and `AppHeaderNotifications` inside `AppHeaderActions` for the right side. The profile trigger is [`ProfilePopover`](/profile-popover) itself — pass it `user`/`variant` for the compact header-style trigger. `AppHeaderProfile` still exists as a deprecated wrapper around the same component (see [Profile trigger](#profile-trigger)), but new code should use `ProfilePopover` directly.
+
+## Example
+
+<ExampleTabs
+  title="App header with all components"
+  preview={<AppHeaderPreview />}
+  code={appHeaderSource}
+/>
+
+Click the profile avatar to open the profile popover with variant toggle (cycles `full` → `avatar`). The search input shows groups when you type. Notifications open on the bell click.
+
+## Mobile titles and form actions
+
+On a phone, the system title has its own row and wraps at the chosen text size. The menu and every header action remain together below it. A scrolled page context stays in the layout, so a longer page name or enlarged text can increase the header's height.
+
+The floating accessibility button checks the existing six snap points for nearby buttons, fields and links. When its preferred point covers a control, it uses a clear point without replacing the person's saved position. It returns when that point becomes clear. Opening its panel replaces the accessibility icon with two equal circles: a hide chevron beside Close. Hide tucks the control into the edge; Close, an outside click or Escape dismisses the panel. Automatic movement pauses while the panel is open. Dragging, edge tucking and reduced motion retain their behavior, and restoring the edge tab returns keyboard focus to the button.
+
+No application-specific title abbreviation or footer CSS is required. Existing `placement` and `defaultAnchor` options still apply. If controls occupy every snap point, the button uses the point with the least overlap; the user can still move or tuck it.
+
+```tsx
+<AppHeader variant="plain">
+  <AppHeaderTitle>NOVA CREATE HUB workspace administration</AppHeaderTitle>
+  <AppHeaderActions>
+    <AppHeaderSearch collapsible placeholder="Search" data={searchResults} />
+    <AppHeaderAccessibility />
+    {applicationActions}
+  </AppHeaderActions>
+</AppHeader>
+```
+
+## Variants
+
+`AppHeader` accepts a `variant` prop that controls its surface style.
+
+- **`"default"`** (default) — subtle rounded panel surface, matching the rest of the `AppLayout` content area.
+- **`"plain"`**: square edges, the page surface, ordinary text, and a single hairline along the bottom. The top bar of the [layout shell](/docs/app-layout#variants), where the brand colour lives on the `Sidebar` rail instead. Carries no branding: the mark belongs at the top of the rail, and showing it in both places puts the same logo on screen twice. Rests at 100px (`--nova-app-header-min-height`) and shrinks to 68.5px (`--nova-app-header-compact-min-height`), 72px while showing breadcrumbs, with a height transition once the page scrolls past the top; other variants never shrink.
+- **`"primary"`**: square edges, `--nova-primary-surface` background, and `--nova-on-primary` text. A continuous brand top bar, for systems that want the colour along the top rather than down the side.
+
+<ExampleTabs
+  title='variant="plain": page surface, hairline underneath, search on the left'
+  preview={<AppHeaderPlainPreview />}
+  code={appHeaderPlainSource}
+/>
+
+<ExampleTabs
+  title='variant="primary": solid brand-coloured header with branding'
+  preview={<AppHeaderPrimaryPreview />}
+  code={appHeaderPrimarySource}
+/>
+
+## Components
+
+### `AppHeader`
+
+Root flex container that renders children. `AppHeaderSearch` goes on the left; everything else is typically grouped inside `AppHeaderActions` for the right side.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `variant` | `"default" \| "plain" \| "primary"` | `"default"` | Visual style: see [Variants](#variants) |
+| `className` | `string` | — | Merged onto the root element |
+| `children` | `ReactNode` | — | Header content — search, actions, etc. |
+
+### `AppHeaderActions`
+
+Groups items on the right side of the header with a gap. Typically contains `AppSwitcher`, `AppHeaderNotifications`, and `ProfilePopover`.
+
+| Prop | Type | Description |
+|------|------|-------------|
+| `className` | `string` | Merged onto the actions wrapper |
+| `children` | `ReactNode` | Right-side items (switcher, notifications, profile) |
+
+### `AppHeaderBranding`
+
+Logo + title/subtitle slot for the left side of the header, used in place of `AppHeaderSearch` on a `"primary"` top bar (see the `"primary"` variant example above). On the `"plain"` layout shell the brand lives at the top of the `Sidebar` rail instead, so the header carries a search field rather than branding.
+
+| Prop | Type | Description |
+|------|------|-------------|
+| `logo` | `ReactNode` | Inline logo node (e.g. an `<img>` or icon) |
+| `title` | `ReactNode` | Main title text, rendered bold |
+| `subtitle` | `ReactNode` | Secondary text, rendered larger but not bold |
+| `children` | `ReactNode` | Custom content — overrides `title`/`subtitle` rendering |
+| `className` | `string` | Merged onto the root element |
+
+```tsx
+<AppHeaderBranding
+  logo={<img src="/logo.png" alt="" width={28} height={28} />}
+  title="NOVA CREATE HUB PORTAL"
+  subtitle="NOVA CREATE HUB Component Library"
+/>
+```
+
+`title` is rendered in the heading font (`--nova-branding-title-font`, `--nova-branding-title-size`) — everything else in the branding block, including `subtitle`, stays on the body font.
+
+For anything beyond a single title/subtitle pair — a badge next to the title, a stacked two-line layout, a custom element entirely — skip `title`/`subtitle` and pass declarative `children` instead. `AppHeaderBranding` only builds the title/subtitle markup when `children` is omitted, so `children` fully replaces it (the `logo` slot still renders independently):
+
+<ExampleTabs
+  title="Declarative branding — children override title/subtitle"
+  preview={<AppHeaderBrandingDeclarativePreview />}
+  code={appHeaderBrandingDeclarativeSource}
+/>
+
+Reuse `.nova-app-header__branding-text` / `.nova-app-header__branding-title` on your own markup (as above) to inherit the same font/size/color tokens, or write fully custom styles.
+
+### `AppHeaderTitle`
+
+The system title for the 2.4 header (the rail is image-only, so the app's name lives here). Carries its own size, weight, and spacing. Drop it in, no styling needed.
+
+Pass `page` and `breadcrumbs` to fade the page context into the header on scroll: once a `variant="plain"` header has scrolled deep enough to cover the page title, `AQAIS · Page Title` plus the trail crossfade over the plain system name. Scroll back up and it fades back out. Without them this is just the title, and other header variants never show the context.
+
+```tsx
+<AppHeaderTitle
+  page="Case list"
+  breadcrumbs={
+    <Breadcrumb>
+      <BreadcrumbList>
+        <BreadcrumbItem>
+          <BreadcrumbLink href="#">Home</BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbItem>
+          <BreadcrumbPage>Cases</BreadcrumbPage>
+        </BreadcrumbItem>
+      </BreadcrumbList>
+    </Breadcrumb>
+  }
+>
+  AQAIS
+</AppHeaderTitle>
+```
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `children` | `ReactNode` | — | System name (e.g. `"AQAIS"`) |
+| `page` | `ReactNode` | — | Page name faded in beside the system name on deep scroll |
+| `breadcrumbs` | `ReactNode` | — | Trail shown under the title on deep scroll |
+| `classNames` | `AppHeaderTitleClassNames` | — | `title`, `page`, `dot`, `breadcrumbs` overrides |
+| `className` | `string` | — | Merged onto the title |
+
+<ExampleTabs
+  title="Page title fades in on deep scroll"
+  preview={<AppHeaderPageContextPreview />}
+  code={appHeaderPageContextSource}
+/>
+
+### `AppHeaderSearch`
+
+Data-driven search input that renders results in a `Command` popover list. Pass `data` as groups of items; the component maps them to `CommandGroup` → `CommandItem` elements.
+
+Type to search — the component fires `onSearch` with a debounced value (300ms). Drive your data fetch from this callback and pass the result back as `data`. Filtering is entirely yours (`shouldFilter` is off): the list shows exactly what you pass, so a memoized `data` array plus a stable `onSearch` keeps parent re-renders to one per settled term instead of one per keystroke. Keystrokes only update the component's own local input state.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `data` | `AppHeaderSearchDataGroup[]` | — | Groups of items rendered as `CommandGroup` elements |
+| `onSearch` | `(value: string) => void` | — | Debounced search callback — wire to tanstack query here |
+| `showEmpty` | `boolean` | `false` | Show "no results" when search has value but no items |
+| `emptyLabel` | `string` | `"No results"` | Text shown in empty state |
+| `placeholder` | `string` | `"Search..."` | Input placeholder |
+| `label` | `string` | `"Search"` | Accessible label for the input |
+| `children` | `ReactNode` | — | Rendered inside `CommandList` after groups |
+| `className` | `string` | — | Merged onto the root element |
+| `collapsible` | `boolean` | `false` | Collapse to an icon button that swaps itself for the field on click and autofocuses it. Siblings (e.g. a title) are untouched. Moving focus out of the field collapses it back; Escape collapses and clears. No close button is rendered. |
+| `collapsed` | `boolean` | — | Controlled collapsed state (only with `collapsible`) |
+| `defaultCollapsed` | `boolean` | `true` | Uncontrolled initial collapsed state |
+| `onCollapsedChange` | `(collapsed: boolean) => void` | — | Called when the collapsed state changes |
+| `expandLabel` | `string` | `"Open search"` | Accessible label for the expand button |
+| `collapseLabel` | `string` | `"Close search"` | Deprecated and no longer rendered; kept for compatibility |
+| `suggestions` | `AppHeaderSearchDataGroup[]` | - | Shown under the field before anything is typed, and until the first debounced query lands |
+| `fullscreen` | `boolean` | `false` | An icon button that opens search over the whole screen: a 56px field with a back chevron inside it, results scrolling underneath. `AppHeader` turns it on for phones |
+| `closeLabel` | `string` | `"Close search"` | Accessible name of the full-screen back chevron |
+
+While a query is still debouncing, the results on screen answer an older one: they stay up but dim (`data-stale`, `aria-busy`), the full-screen search sweeps a progress line under the field, and "no results" waits until the answer is for what is actually typed.
+
+The input has a pill shape (`--nova-radius-xl`) and caps at `max-width: 400px`.
+
+Use `children` for custom rendering inside the results list — useful when you need full control over the `CommandGroup` elements:
+
+```tsx
+<AppHeaderSearch onSearch={handleSearch}>
+  <CommandGroup heading="Recent">
+    <CommandItem onSelect={() => navigate("/reports/latest")}>
+      Latest report
+    </CommandItem>
+  </CommandGroup>
+</AppHeaderSearch>
+```
+
+### `AppHeaderNotifications`
+
+Bell button that opens a Radix popover. Pass notification items as `children`. Use `loading` to show a skeleton placeholder while fetching.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `loading` | `boolean` | `false` | Show 3-row skeleton pulse animation |
+| `loadingLabel` | `string` | `"Loading notifications..."` | Accessible label for loading state |
+| `children` | `ReactNode` | — | Rendered inside the popover body |
+| `className` | `string` | — | Merged onto the trigger button |
+| `title` | `string` | `"Notifications"` | Heading at the top of the panel |
+| `width` | `number \| string` | `360px` | Panel width; a number is pixels |
+| `align` | `"start" \| "center" \| "end"` | `"end"` | Panel alignment against the bell |
+| `hasMore` | `boolean` | `false` | More notifications exist than the ones passed: a `DotsLoader` is rendered at the end of the list |
+| `onLoadMore` | `() => void` | - | Called when that loader scrolls into view: fetch the next page and pass the new items as children |
+| `loadingMore` | `boolean` | `false` | A page is being fetched; `onLoadMore` is not called again until it clears |
+| `loadingMoreLabel` | `string` | `"Loading more notifications"` | Accessible label of the loader |
+| `onOpenChange` | `(open: boolean) => void` | - | Called with `true` when the panel opens and `false` when it closes |
+| `emptyLabel` | `string` | - | Empty-list sentence for the active filter. A search with no match keeps its own sentence. Shown on any empty tab, so pass it only while the tab it describes is active. Needs filters (tabs) or recognised items; ignored in a panel without tabs. |
+| `onViewAll` | `() => void` | - | Adds a view-all link pinned to the bottom of the panel, in view however far the list scrolls. Called when pressed; the panel closes |
+| `viewAllHref` | `string` | - | The same link as an anchor to this URL |
+| `viewAllLabel` | `string` | `"View all notifications"` | Text of the view-all link |
+
+The view-all link is optional: pass `onViewAll` or `viewAllHref` only when the app has a full notifications page.
+
+<ExampleTabs
+  title="View-all link pinned under the list"
+  preview={<AppHeaderNotificationsViewAllPreview />}
+  code={appHeaderNotificationsViewAllSource}
+/>
+
+The New and History tabs use the default tab variant (`flat-primary`). Infinite scroll uses [`useInfiniteScroll`](/docs/infinite-scroll) against the panel's own scroll area, so the panel loads more as you scroll it, in either tab.
+
+Render each notification as an [`AppHeaderNotificationItem`](#appheadernotificationitem) — don't hand-write `.nova-notif-popover__*` divs:
+
+```tsx
+<AppHeaderNotifications loading={notifLoading}>
+  {notifications.map((n) => (
+    <AppHeaderNotificationItem
+      key={n.id}
+      text={n.text}
+      time={n.time}
+      unread={n.unread}
+      onClick={() => markAsRead(n.id)}
+    />
+  ))}
+</AppHeaderNotifications>
+```
+
+### `NotificationDock`
+
+A row docked at the bottom edge of the shell that grows upward into a panel. Collapsed, it is one row: the bell, the unread count, the label and a double chevron. The chevron expands it upward to fill the page, and the content scrolls inside the dock. Escape closes it and puts focus back on the chevron.
+
+The dock never navigates. Pressing the bell calls `onActivate`, and the app decides where that goes, so the component holds no routes or history.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `children` | `ReactNode` | none | Content above the row; scrolls when taller than the open dock |
+| `count` | `number` | `0` | Unread notifications. The badge shows only above zero, capped at `99+` |
+| `label` | `ReactNode` | none | Text in the row, after the bell and the count |
+| `onActivate` | `() => void` | none | Called when the bell is pressed. Without it the bell is a mark, not a control |
+| `expanded` | `boolean` | none | Open state when controlled |
+| `defaultExpanded` | `boolean` | `false` | Initial open state when uncontrolled |
+| `onExpandedChange` | `(expanded: boolean) => void` | none | Called with the next open state, from the chevron or Escape |
+| `activateLabel` | `string` | `"Open notifications"` | Accessible name of the bell |
+| `expandLabel` | `string` | `"Expand notifications"` | Accessible name of the chevron while collapsed |
+| `collapseLabel` | `string` | `"Collapse notifications"` | Accessible name of the chevron while expanded |
+| `noAnimate` | `boolean` | `false` | Opens and closes without the height and fade motion |
+| `className` | `string` | none | Merged onto the dock |
+
+Pass it to `AppLayout` as a child, beside `AppBody`:
+
+```tsx
+<AppLayout>
+  <AppHeader>...</AppHeader>
+  <AppSidebar>...</AppSidebar>
+  <AppBody>...</AppBody>
+  <NotificationDock count={3} label="Notifications">...</NotificationDock>
+</AppLayout>
+```
+
+The layout puts it at the bottom of the content column: as wide as the column, so the sidebar never covers it, and in the page's flow, so the end of the page scrolls clear of it. It takes its inset and its open height from `--nova-app-layout-padding`. Outside a layout it is fixed to the bottom of the window, with a `2rem` inset (`1rem` on a phone); leave that much room under the page's last control.
+
+The content is yours to render; use [`AppHeaderNotificationItem`](#appheadernotificationitem) rows and [`AppHeaderNotificationGroup`](#appheadernotificationgroup) headings. The example below shows it inside a frame standing in for the page, so it stays in the docs canvas.
+
+<ExampleTabs
+  title="Notifications docked at the bottom of the page"
+  preview={<NotificationDockPreview />}
+  code={notificationDockSource}
+/>
+
+### `AppHeaderFontSize` (also `AppHeaderAccessibility`)
+
+The header's accessibility control. Its button opens a panel with:
+
+- **Text size**: a minus and plus stepper over Small, Normal, Large and Largest. It reads and writes the text size held by [`ThemeProvider`](/docs/theme#text-size-accessibility).
+- **Text spacing**: a minus and plus stepper over Standard, Wide and Wider.
+- **Appearance**: Light, Dark and System icon tabs at the top right. The choice uses ThemeProvider and is saved on the device.
+- **Density**: Compact, Standard or Comfortable segmented tabs (stored as `compact`, `standard` and `comfortable`).
+- **More options**: starts folded in a track matching Density. It expands smoothly to reveal higher contrast, bold text, underline links, a strong focus outline and reduced motion. Reduced motion removes the transition.
+- **Reset**: the icon before the appearance tabs restores accessibility preferences and text size. It preserves the chosen appearance, and only appears once a setting differs from its default.
+
+Everything except text size is saved on the device by `useAccessibilityPreferences` and written onto `<html>` as `data-nova-text-spacing`, `data-nova-density`, `data-nova-contrast`, `data-nova-bold-text`, `data-nova-underline-links`, `data-nova-focus` and `data-nova-motion`. The library's stylesheet responds to each of them: wider letter, word and line spacing; tighter or roomier table rows, cards, list items and sidebar links; darker secondary text and borders; semibold body text; underlined text links; a thick focus outline with a halo; and transitions and animations cut to nothing. Place it in `AppHeaderActions`, conventionally just before `AppHeaderNotifications`. On a phone it leaves the header and floats as a small, quiet button; nothing extra is needed for that. Pass `placement="floating"` to float it at every screen size, inside or outside `AppHeader` and `AppLayout`, or `placement="header"` to keep it in the bar on a phone too. A floating button rests at one of six snap points: the four corners and the middle of the left and right edges. Dragged and released, it glides to the nearest one, and its panel opens away from that edge. While the floating panel is open, the original icon becomes Close and a matching hide-chevron circle appears to its left. The pair expands horizontally inward from the same screen edge and stays at the original button height. Both controls and the panel stay within the viewport. Hide tucks it into that edge as a slim tab, and the tab brings it back; a flick or drop toward the edge also tucks the closed button. Close, an outside click or Escape dismisses the panel. The transition respects reduced motion, and the header placement keeps its single accessibility icon. Its place is remembered on the device. Without a `ThemeProvider` above it, it renders nothing rather than throwing.
+
+- **Saved choices apply everywhere.** `ThemeProvider` applies the saved choices to `<html>` when it mounts, so a page that never shows the panel (a sign-in screen, a public portal) still honours them. Nothing else needs to be mounted.
+- **A pinned theme.** Pass `hideAppearance` to leave out the Light, Dark and System tabs in an app whose theme is fixed.
+- **Tailwind apps.** Text size scales the library's own type. To scale an app's Tailwind type steps (`text-xs` to `text-9xl`) by the same setting, import `@nova-create-hub/components/tailwind-text-scale.css` once, after Tailwind.
+- **Avatars.** Initials are sized against their fixed disc and keep normal letter spacing, so they fit at the largest text size and the widest text spacing.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `label` | `string` | `"Accessibility"` | Accessible label for the trigger button |
+| `title` | `string` | `"Accessibility"` | Heading at the top of the panel |
+| `classNames` | `AppHeaderFontSizeClassNames` | none | Part-level class overrides |
+| `className` | `string` | none | Merged onto the trigger button |
+| `placement` | `"auto" \| "floating" \| "header"` | `"auto"` | `auto` floats on a phone only, `floating` at every size, `header` never |
+| `defaultAnchor` | `FloatingAnchor` | `"bottom-right"` | Snap point a floating button starts at: `top-left`, `top-right`, `left`, `right`, `bottom-left` or `bottom-right` |
+| `hideAppearance` | `boolean` | `false` | Leaves out the Light, Dark and System tabs |
+
+<ExampleTabs
+  title="Accessibility panel in the header"
+  preview={<AppHeaderFontSizePreview />}
+  code={appHeaderFontSizeSource}
+/>
+
+<ExampleTabs
+  title="Floating at every screen size"
+  preview={<AppHeaderFloatingAccessibilityPreview />}
+  code={appHeaderFloatingAccessibilitySource}
+/>
+
+Picking a step rescales every component that reads the `--nova-text-size-*` tokens, portaled menus and dialogs included.
+
+### `AppHeaderNotificationItem`
+
+A single notification row — an unread dot (or a subtle read background), message text, and a time string. Becomes keyboard-focusable (`role="button"`, Enter/Space activate it) only when `onClick` is passed; without it, it's a static, non-interactive row.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `text` | `ReactNode` | — | **Required.** Notification message content |
+| `time` | `ReactNode` | — | Relative/formatted time string (e.g. `"2m ago"`) |
+| `icon` | `ReactNode` | bell | Icon before the message. A row with none draws the notification bell, never an empty gap |
+| `unread` | `boolean` | `false` | Shows the leading unread dot; read items get a subtle background instead |
+| `onClick` | `() => void` | — | Called when the row is clicked or activated via Enter/Space |
+| `classNames` | `AppHeaderNotificationItemClassNames` | — | Part-level class overrides |
+| `className` | `string` | — | Merged onto the root element |
+
+Also accepts remaining `HTMLAttributes<HTMLDivElement>` (except `onClick`, which uses the simpler `() => void` signature above).
+
+### `AppHeaderNotificationGroup`
+
+A labelled run of notifications inside `AppHeaderNotifications`, for example Today and Earlier. The built-in Unread filter looks inside groups.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `label` | `ReactNode` | none | **Required.** Group heading, for example `"Today"` or `"Earlier"` |
+| `icon` | `ReactNode` | bell | Icon before the heading. A group with none draws the notification bell |
+| `children` | `ReactNode` | none | The group's `AppHeaderNotificationItem` rows |
+| `className` | `string` | none | Merged onto the group |
+
+### Profile trigger
+
+The profile trigger in the example above is [`ProfilePopover`](/profile-popover) with `user`/`variant` props — see that page for the full prop table (`user`, `variant`, `items`, `loading`/`loadingLabel`, `onSignOut`, `children`), the built-in theme toggle, and the loading state. `AppHeader` doesn't have its own profile component — `ProfilePopover` is the same one `SidebarFooter` uses.
+
+#### `AppHeaderProfile` (deprecated)
+
+> **Deprecated — use [`ProfilePopover`](/profile-popover) directly.** `AppHeaderProfile` is a thin wrapper that builds `ProfilePopover`'s `items` from `onProfileClick`/`onSettingsClick`/`onHelpClick` and forwards `user`/`variant`/`children`/`onSignOut`. It's kept for backward compatibility — existing usages keep working unchanged — but it receives no new features, and `headerAction` no longer does anything (the popover's theme toggle is automatic now, not a prop). See the [migration guide](/docs/migration-v2) for the drop-in replacement.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `user` | `AppUser` | — | User object with name, role, initials, optional email/avatar |
+| `variant` | `"full" \| "avatar"` | `"full"` | Trigger layout — both open the same popover |
+| `headerAction` | `ReactNode` | — | **No longer rendered.** Accepted for backward compatibility only |
+| `loading` | `boolean` | `false` | Shimmer the trigger avatar/name/role — forwarded into the opened `ProfilePopover` too |
+| `loadingLabel` | `string` | `"Loading profile"` | Accessible label announced while loading |
+| `onProfileClick` | `() => void` | — | Called when "My Profile" is clicked |
+| `onSettingsClick` | `() => void` | — | Called when "Account Settings" is clicked |
+| `onHelpClick` | `() => void` | — | Called when "Help & Support" is clicked |
+| `onSignOut` | `() => void` | — | Called when "Sign Out" is clicked |
+| `children` | `ReactElement<RoleSelectProps>` | — | Extra composable content — only a [`RoleSelect`](/role-select) element is accepted |
+| `className` | `string` | — | Merged onto the trigger |
+
+## Types
+
+### `AppHeaderProps`
+
+| Key | Type | Description |
+|-----|------|-------------|
+| `variant` | `"default" \| "plain" \| "primary"` | Visual style: see [Variants](#variants) |
+| `className` | `string` | Merged onto the root element |
+| `children` | `ReactNode` | Header content — typically `AppHeaderSearch` + `AppHeaderActions` |
+
+### `AppHeaderActionsProps`
+
+| Key | Type | Description |
+|-----|------|-------------|
+| `className` | `string` | Merged onto the wrapper |
+| `children` | `ReactNode` | Right-side items |
+
+### `AppHeaderBrandingProps`
+
+| Key | Type | Description |
+|-----|------|-------------|
+| `logo` | `ReactNode` | Inline logo node |
+| `title` | `ReactNode` | Main title text |
+| `subtitle` | `ReactNode` | Secondary text |
+| `children` | `ReactNode` | Custom content, overrides `title`/`subtitle` |
+| `className` | `string` | Merged onto the root element |
+
+### `AppHeaderTitleProps`
+
+| Key | Type | Description |
+|-----|------|-------------|
+| `children` | `ReactNode` | System name (e.g. `"AQAIS"`) |
+| `page` | `ReactNode` | Page name faded in beside the system name on deep scroll |
+| `breadcrumbs` | `ReactNode` | Trail shown under the title on deep scroll |
+| `classNames` | `AppHeaderTitleClassNames` | Part-level class overrides |
+| `className` | `string` | Merged onto the title |
+
+### `AppHeaderTitleClassNames`
+
+| Key | Applied to |
+|-----|------------|
+| `title` | System title (`.nova-app-header__title`) |
+| `page` | Page name wrapper (`.nova-app-header__title-page`) |
+| `dot` | Separator dot (`.nova-app-header__title-dot`) |
+| `breadcrumbs` | Trail wrapper (`.nova-app-header__breadcrumbs`) |
+
+### `AppHeaderSearchProps`
+
+Search props — see [`AppHeaderSearch`](#appheadersearch) props table.
+
+### `AppHeaderSearchDataGroup`
+
+| Key | Type | Description |
+|-----|------|-------------|
+| `heading` | `string` | Optional group heading label |
+| `items` | `AppHeaderSearchItem[]` | Items in the group |
+| `loading` | `boolean` | Show loading bar for this group |
+| `loadingLabel` | `string` | Accessible label while loading |
+
+### `AppHeaderSearchItem`
+
+| Key | Type | Description |
+|-----|------|-------------|
+| `value` | `string` | Unique item value (used as key and for cmdk filtering) |
+| `label` | `ReactNode` | Rendered content — string or custom JSX |
+| `onSelect` | `() => void` | Fires when the item is selected (click or enter) |
+
+### `AppHeaderNotificationsProps`
+
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
+| `loading` | `boolean` | `false` | Show skeleton state |
+| `className` | `string` | — | Class on the trigger button |
+| `children` | `ReactNode` | — | Popover content |
+
+### `AppHeaderNotificationItemProps`
+
+See the props table above.
+
+### `AppHeaderFontSizeProps`
+
+See the props table above.
+
+### `AppHeaderFontSizeClassNames`
+
+| Key | Applied to |
+|-----|------------|
+| `root` | Trigger button (`.nova-app-header__text-size-btn`) |
+| `content` | Popover surface (`.nova-text-size-popover`) |
+| `title` | Heading (`.nova-text-size-popover__title`) |
+| `option` | Each step (`.nova-text-size-popover__option`) |
+
+### `AppHeaderNotificationItemClassNames`
+
+| Key | Applied to |
+|-----|------------|
+| `root` | Row (`.nova-notif-popover__item`) |
+| `icon` | Leading icon (`.nova-notif-popover__item-icon`) |
+| `dot` | Unread dot (`.nova-notif-popover__dot`) |
+| `body` | Text/time wrapper (`.nova-notif-popover__item-body`) |
+| `text` | Message text (`.nova-notif-popover__body-text`) |
+| `time` | Time string (`.nova-notif-popover__body-time`) |
+
+### `AppHeaderProfileProps` (deprecated)
+
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
+| `user` | `AppUser` | — | User data |
+| `variant` | `"full" \| "avatar"` | `"full"` | Trigger layout — both open the same `ProfilePopover` |
+| `headerAction` | `ReactNode` | — | No longer rendered — accepted for backward compatibility only |
+| `loading` | `boolean` | `false` | Shimmer the trigger avatar/name/role — forwarded into the opened `ProfilePopover` too |
+| `loadingLabel` | `string` | `"Loading profile"` | Accessible label announced while loading |
+| `onProfileClick` / `onSettingsClick` / `onHelpClick` / `onSignOut` | `() => void` | — | Fixed menu item callbacks |
+| `className` | `string` | — | Class on the trigger element |
+| `children` | `ReactElement<RoleSelectProps>` | — | Only a `RoleSelect` element is accepted |
+
+## Notes
+
+- `AppHeader` uses compound children: nest sub-components directly, use `AppHeaderActions` to group right-side items.
+- `AppHeaderSearch` expects consumer-driven data: wire `onSearch` to your query library (tanstack query, SWR, etc.) and pass results back as `data`. The component does no fetching.
+- Groups render in order. Use `loading: true` on a group to show a pulse bar while results load for that section.
+- `AppHeaderSearch` list only shows when the input has text (`data` is defined) — empty input hides the list entirely.
+- Group items are memoized on `[data]` — list rendering does not re-run on every keystroke, only when fetched data changes.
+- Notification items: use [`AppHeaderNotificationItem`](#appheadernotificationitem) — don't hand-write `.nova-notif-popover__*` divs.
+- The header profile trigger is [`ProfilePopover`](/profile-popover) itself, with `user`/`variant` for the compact avatar + name/role + chevron trigger. See that page for its full prop table, `AppUser`, and the built-in theme toggle. `AppHeaderProfile` is a deprecated thin wrapper around the same component, kept for backward compatibility — see [Profile trigger](#profile-trigger).
+- All header components accept `className` and pass it through to their root element for Tailwind/consumer overrides.
+- The trigger and popover header avatars default to the normal per-name gradient. Set `--nova-profile-avatar-bg` (unset by default) on any ancestor to override the background for both — see [`ProfilePopover`](/profile-popover).
+- **Backdrop:** while the profile menu, notifications, text size, launchpad or app switcher panel, or the search results, is open, the page behind it is dimmed and blurred by the shared backdrop (the search results dim only, with no blur) and the header is lifted above the dim so the trigger and the search field stay lit. Clicking the dim closes the panel. It is pure CSS keyed on the open panel, so there is nothing to wire; `Command` takes a `backdrop` prop for the search results popover.
+- Profile popover opens at `side="top"`, `align="end"`, `sideOffset={8}` — see [`ProfilePopover`](/profile-popover) for the shared implementation.
+- `variant="plain"` and `variant="primary"` both set `--nova-app-header-bg`/`--nova-app-header-color` on the root: override either on `.nova-app-header--plain` / `.nova-app-header--primary` (or an ancestor) to re-theme without extra CSS. On `"primary"`, the notification button, profile hover, and the `Launchpad`/`AppSwitcher` triggers all inherit the on-primary foreground automatically.
+- `variant="plain"` changed meaning in 2.3: it used to be the brand-coloured bar, which is now `variant="primary"`. `novaui migrate --preserve` moves existing `"plain"` headers to `"primary"`; `novaui migrate` leaves them as `"plain"` so they adopt the new look. See the [migration guide](/docs/migration-v2).
+- **Popovers on a phone:** at 640px and narrower the text-size, notifications and Launchpad popovers are all the page width minus a 16px gutter, so they line up and sit centred whichever icon opens them.
+- **Mobile collapse (automatic):** when `AppHeader` is rendered inside an `AppLayout` (i.e. a `SidebarProvider` is present) and the viewport drops below the sidebar's mobile breakpoint (768px by default), it collapses to a hamburger button on the left, which toggles the sidebar drawer via `SidebarTrigger`'s same `toggle()`, and keeps every action on the right at a compact size (36px targets, 18px icons): search as one icon that opens the full-screen search, then text size, notifications, the launchpad or app switcher, and the profile trigger. Each opens its own panel, kept inside the screen. Branding is dropped. The title stays between the menu button and the actions, whether it is `AppHeaderTitle` or an app's own wrapper, and any `Breadcrumb` inside it comes with it: the title truncates, and the trail stays on one line showing its last two crumbs. `overflowLabel` is deprecated: there is no "More actions" menu any more. Nothing to opt into: it's derived entirely from the existing children and sidebar context. `AppHeader` used standalone (no `SidebarProvider`) is unaffected and always renders its full children.
+
+## Design tokens
+
+### AppHeader
+
+| Token | Fallback | Used for |
+|-------|----------|----------|
+| `--nova-app-layout-body-gap` | `1rem` | Header padding (horizontal and vertical) |
+| `--nova-header-py` | `--nova-app-layout-body-gap` (`1rem`) | Header vertical padding |
+| `--nova-header-px` | `--nova-app-layout-body-gap` (`1rem`) | Header horizontal padding |
+| `--nova-app-header-font` | `--nova-font-body` | Header font family |
+| `--nova-panel-radius` | `--nova-radius-2xl` | Header border radius (`"default"` variant) |
+| `--nova-panel-bg` | `--nova-surface-subtle` | Header background (`"default"` variant) |
+| `--nova-app-header-bg` | `--nova-bg` (`"plain"`) / `--nova-primary-surface` (`"primary"`) | Header background |
+| `--nova-app-header-color` | `--nova-text` (`"plain"`) / `--nova-on-primary` (`"primary"`) | Header text/icon color |
+| `--nova-app-header-border` | `--nova-border` | Colour of the hairline under the `"plain"` header |
+| `--nova-app-header-hover-bg` | `color-mix(--nova-on-primary 15%, transparent)` | Icon-button hover wash on the `"primary"` header |
+| `--nova-branding-color` | `inherit` | `AppHeaderBranding` text/icon color |
+| `--nova-branding-font` | `--nova-font-body` | `AppHeaderBranding` font family for the block (subtitle included) — the title overrides this with `--nova-branding-title-font` |
+| `--nova-branding-gap` | `10px` | Gap between logo and text in `AppHeaderBranding` |
+| `--nova-branding-text-gap` | `8px` | Gap between title and subtitle text |
+| `--nova-branding-logo-size` | `28px` | Branding logo width/height |
+| `--nova-branding-title-font` | `--nova-font-header` | Branding title font family (heading font, distinct from the body font used elsewhere in the block) |
+| `--nova-branding-title-size` | `20px` | Branding title font size |
+| `--nova-branding-title-weight` | `700` | Branding title font weight |
+| `--nova-branding-title-color` | `--nova-branding-color` | Branding title color |
+| `--nova-branding-sep-opacity` | `0.55` | Opacity of the separator between title and subtitle |
+| `--nova-branding-subtitle-size` | `16px` | Branding subtitle font size |
+| `--nova-branding-subtitle-weight` | `400` | Branding subtitle font weight |
+| `--nova-branding-subtitle-color` | `--nova-branding-color` | Branding subtitle color |
+
+### Avatar
+
+Avatar doesn't have its own doc page — it's rendered inside [`ProfilePopover`](/profile-popover).
+
+| Token | Fallback | Used for |
+|-------|----------|----------|
+| `--nova-avatar-font` | `--nova-font-body` | Avatar font family |
+
+### NotificationDock
+
+| Token | Fallback | Used for |
+|-------|----------|----------|
+| `--nova-notification-dock-padding` | `--nova-app-layout-padding` (`2rem`, `1rem` on a phone) | Inset from the viewport sides and bottom |
+| `--nova-notification-dock-padding-inline` | `12px` | Left and right padding of the row |
+| `--nova-notification-dock-row-height` | `56px` | Height of the row, and of the dock while collapsed |
+| `--nova-notification-dock-height` | `100dvh` minus twice the padding | Height of the open dock |
+| `--nova-notification-dock-font` | `--nova-font-body` | Dock font family |
+
+
+
+On mobile, AppHeader preserves the complete AppHeaderActions group, including application wrappers. Search automatically opens its full-screen view inside a mobile SidebarProvider.

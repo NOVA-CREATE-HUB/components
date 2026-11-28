@@ -1,0 +1,425 @@
+/* The three states are green: done is a pale fill with a green ring, current is
+   solid dark green, and what is still to come is a quiet grey outline. */
+:root {
+  --nova-stepper-done-bg: #dcfce7;
+  --nova-stepper-done-border: #22c55e;
+  --nova-stepper-done-icon: #14532d;
+  --nova-stepper-active-bg: #052e16;
+  --nova-stepper-active-icon: #fff;
+  --nova-stepper-upcoming-border: #e4e4e7;
+  --nova-stepper-upcoming-icon: #d4d4d8;
+  --nova-stepper-line-done: #166534;
+  --nova-stepper-line: #e4e4e7;
+  --nova-stepper-title: #52525b;
+  --nova-stepper-note-done: #71717a;
+  --nova-stepper-note-active: #18181b;
+  --nova-stepper-note-upcoming: #52525b;
+}
+
+:root[data-nova-theme="dark"],
+.dark,
+.nova-theme.dark {
+  --nova-stepper-done-bg: var(--nova-success-surface, #133420);
+  --nova-stepper-done-border: var(--nova-success);
+  --nova-stepper-done-icon: var(--nova-success);
+  --nova-stepper-active-bg: #2d7a49;
+  --nova-stepper-upcoming-border: var(--nova-border);
+  --nova-stepper-upcoming-icon: var(--nova-text-secondary);
+  --nova-stepper-line-done: var(--nova-success);
+  --nova-stepper-line: var(--nova-border);
+  --nova-stepper-title: var(--nova-text-secondary);
+  --nova-stepper-note-done: var(--nova-text-secondary);
+  --nova-stepper-note-active: var(--nova-text);
+  --nova-stepper-note-upcoming: var(--nova-text-secondary);
+}
+
+.nova-stepper {
+  --nova-stepper-accent: var(--nova-primary);
+  --nova-stepper-current: var(--nova-secondary);
+  --nova-stepper-marker-size: 32px;
+  --nova-stepper-marker-border: 2px;
+  --nova-stepper-track: var(--nova-border);
+  --nova-stepper-transition: 250ms;
+  --nova-stepper-connector-min: 24px;
+  --nova-stepper-gap: 8px;
+  --nova-stepper-font: var(--nova-font-body);
+
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--nova-stepper-font);
+  color: var(--nova-text);
+}
+
+.nova-stepper--sm {
+  --nova-stepper-marker-size: 32px;
+}
+
+.nova-stepper--md {
+  --nova-stepper-marker-size: 40px;
+}
+
+.nova-stepper--lg {
+  --nova-stepper-marker-size: 46px;
+}
+
+.nova-stepper--lg .nova-stepper__label {
+  font-size: var(--nova-text-size-md);
+  font-weight: 500;
+}
+
+.nova-stepper__item {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--nova-stepper-gap);
+  min-width: 0;
+  color: var(--nova-text-secondary);
+  font-size: var(--nova-text-size-base);
+}
+
+.nova-stepper__marker {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--nova-stepper-marker-size);
+  height: var(--nova-stepper-marker-size);
+  border-radius: 50%;
+  box-sizing: border-box;
+  background: var(--nova-bg);
+  border: 1.5px solid var(--nova-stepper-upcoming-border);
+  color: var(--nova-stepper-upcoming-icon);
+  font-size: var(--nova-text-size-base);
+  font-weight: 600;
+  transition:
+    background var(--nova-stepper-transition) ease,
+    border-color var(--nova-stepper-transition) ease,
+    color var(--nova-stepper-transition) ease;
+}
+
+.nova-stepper__number {
+  transition:
+    opacity 200ms ease,
+    transform 200ms ease;
+}
+
+.nova-stepper__number--hidden {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.6);
+}
+
+.nova-stepper__item--active .nova-stepper__marker {
+  border-color: var(--nova-stepper-active-bg);
+  background: var(--nova-stepper-active-bg);
+  color: var(--nova-stepper-active-icon);
+}
+
+.nova-stepper__item--complete .nova-stepper__marker {
+  border-color: var(--nova-stepper-done-border);
+  background: var(--nova-stepper-done-bg);
+  color: var(--nova-stepper-done-icon);
+  animation: nova-stepper-check-pop 300ms ease;
+}
+
+.nova-stepper__check {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+}
+
+.nova-stepper__check path {
+  stroke-dasharray: 16;
+  stroke-dashoffset: 16;
+  animation: nova-stepper-check-draw 350ms ease 150ms forwards;
+}
+
+.nova-stepper__label {
+  flex-shrink: 0;
+  line-height: 1.3;
+  white-space: normal;
+  text-align: center;
+  font-size: var(--nova-text-size-xs);
+  color: var(--nova-stepper-title);
+  transition: color var(--nova-stepper-transition) ease;
+}
+
+.nova-stepper__item--active .nova-stepper__label,
+.nova-stepper__item--complete .nova-stepper__label {
+  color: var(--nova-text);
+  font-weight: 600;
+}
+
+/* A title with a note under it, in either variant. */
+.nova-stepper__text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.nova-stepper__description {
+  font-size: var(--nova-text-size-sm);
+  line-height: 1.4;
+  text-align: center;
+  color: var(--nova-stepper-note-upcoming);
+}
+
+.nova-stepper__item--complete .nova-stepper__description {
+  color: var(--nova-stepper-note-done);
+}
+
+.nova-stepper__item--active .nova-stepper__description {
+  color: var(--nova-stepper-note-active);
+}
+
+.nova-stepper__item--disabled {
+  opacity: 0.6;
+}
+
+.nova-stepper__button {
+  display: flex;
+  position: relative;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--nova-stepper-gap);
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.nova-stepper__button:hover .nova-stepper__label {
+  color: var(--nova-stepper-accent);
+}
+
+.nova-stepper__button:focus-visible {
+  outline: 2px solid var(--nova-stepper-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.nova-stepper__connector {
+  position: absolute;
+  top: calc(var(--nova-stepper-marker-size) / 2);
+  left: 50%;
+  z-index: 0;
+  width: 100%;
+  height: 1px;
+  transform: translateY(-50%);
+}
+
+.nova-stepper__connector-track,
+.nova-stepper__connector-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+}
+
+/* Not yet reached: a faint dashed line. Reached: a solid green one draws over it. */
+.nova-stepper__connector-track {
+  border-radius: 0;
+  border-top: 1px dashed var(--nova-stepper-line);
+}
+
+.nova-stepper__connector-fill {
+  background: var(--nova-stepper-line-done);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 450ms cubic-bezier(0.4, 0, 0.2, 1);
+  width: 100%;
+}
+
+.nova-stepper__connector-fill--visible {
+  transform: scaleX(1);
+}
+
+@keyframes nova-stepper-check-pop {
+  from {
+    transform: scale(0.85);
+  }
+
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes nova-stepper-check-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-stepper__marker,
+  .nova-stepper__number,
+  .nova-stepper__label,
+  .nova-stepper__connector-fill {
+    transition: none;
+  }
+
+  .nova-stepper__number--hidden {
+    opacity: 0;
+    transform: none;
+  }
+
+  .nova-stepper__connector-fill--visible {
+    transform: scaleX(1);
+  }
+
+  .nova-stepper__item--complete .nova-stepper__marker {
+    animation: none;
+  }
+
+  .nova-stepper__check path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ── Workflow variant ──
+   For processes a record moves through. Icon markers on a dashed line, a
+   title and a brief subtext under each; the states are coloured like the
+   default variant's. There is no hover fill. Stacks vertically on phones. */
+.nova-stepper--workflow {
+  --nova-stepper-gap: 12px;
+}
+
+.nova-stepper--workflow:not(.nova-stepper--sm, .nova-stepper--md, .nova-stepper--lg) {
+  --nova-stepper-marker-size: 40px;
+}
+
+.nova-stepper--workflow .nova-stepper__item {
+  gap: var(--nova-stepper-gap);
+  padding-bottom: 8px;
+  font-size: var(--nova-text-size-base);
+  color: var(--nova-text);
+}
+
+.nova-stepper--workflow .nova-stepper__button {
+  align-items: center;
+  width: 100%;
+}
+
+.nova-stepper--workflow .nova-stepper__marker {
+  transition:
+    background-color 240ms ease,
+    border-color 240ms ease,
+    color 240ms ease,
+    box-shadow 240ms ease;
+}
+
+.nova-stepper--workflow .nova-stepper__icon {
+  display: inline-flex;
+}
+
+.nova-stepper--workflow .nova-stepper__icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.nova-stepper--workflow .nova-stepper__label {
+  flex-shrink: 1;
+  text-align: center;
+  font-size: var(--nova-text-size-base);
+  font-weight: 500;
+  color: var(--nova-text);
+}
+
+.nova-stepper--workflow .nova-stepper__description {
+  animation: nova-stepper-description-in 240ms ease backwards;
+}
+
+/* Clickable steps say so with the cursor and the focus ring: no hover fill, no
+   colour change. */
+.nova-stepper--workflow .nova-stepper__button:hover .nova-stepper__label {
+  color: var(--nova-text);
+}
+
+@keyframes nova-stepper-description-in {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+}
+
+/* Phones: stack the steps, the line runs down beside the markers. */
+@media (width < 640px) {
+  .nova-stepper--workflow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .nova-stepper--workflow .nova-stepper__item {
+    flex: none;
+    flex-direction: row;
+    align-items: flex-start;
+    padding-bottom: 20px;
+  }
+
+  .nova-stepper--workflow .nova-stepper__button {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 16px;
+    text-align: left;
+  }
+
+  .nova-stepper--workflow .nova-stepper__item > .nova-stepper__text {
+    margin-left: 16px;
+  }
+
+  .nova-stepper--workflow .nova-stepper__text {
+    align-items: flex-start;
+  }
+
+  .nova-stepper--workflow .nova-stepper__label,
+  .nova-stepper--workflow .nova-stepper__description {
+    text-align: left;
+  }
+
+  .nova-stepper--workflow .nova-stepper__connector {
+    top: var(--nova-stepper-marker-size);
+    left: calc(var(--nova-stepper-marker-size) / 2);
+    width: 2px;
+    height: calc(100% - var(--nova-stepper-marker-size));
+    transform: translateX(-50%);
+  }
+
+  .nova-stepper--workflow .nova-stepper__connector-track {
+    border-top: none;
+    border-left: 1px dashed var(--nova-stepper-line);
+  }
+
+  .nova-stepper--workflow .nova-stepper__connector-fill {
+    transform: scaleY(0);
+    transform-origin: top center;
+    width: 100%;
+    height: 100%;
+  }
+
+  .nova-stepper--workflow .nova-stepper__connector-fill--visible {
+    transform: scaleY(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-stepper--workflow .nova-stepper__description {
+    animation: none;
+  }
+
+  .nova-stepper--workflow .nova-stepper__item--active .nova-stepper__marker {
+    transition-delay: 0s;
+  }
+}

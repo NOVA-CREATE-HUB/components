@@ -1,0 +1,149 @@
+export const meta = {
+  title: "DateSelector",
+  description: "Calendar date picker",
+  category: "Components",
+  keywords: ["date", "date picker", "calendar", "single date"],
+  since: "1.9.0",
+  status: "stable",
+  related: ["date-range-selector", "dropdown", "form-field"],
+  import: "@nova-create-hub/components",
+};
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { DateSelectorPreview } from "../previews/code/DateSelectorPreview";
+import dateSelectorSource from "../previews/examples/date-selector.example.tsx?raw";
+
+# DateSelector
+
+Date picker for choosing a single date from a calendar grid. Built on `@radix-ui/react-popover` with NOVA CREATE HUB styling, 3-level picker (day / month / year) with clickable header navigation, weekday headers, and native `Date.toLocaleDateString` formatting.
+
+## Example
+
+<ExampleTabs title="Variants" preview={<DateSelectorPreview />} code={dateSelectorSource} />
+
+## Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `value` | `Date \| null` | — | Controlled selected date |
+| `defaultValue` | `Date \| null` | — | Default date (uncontrolled) |
+| `onChange` | `(date: Date \| null) => void` | — | Selection handler |
+| `min` | `Date` | — | Minimum selectable date (inclusive) |
+| `max` | `Date` | — | Maximum selectable date (inclusive) |
+| `formatOptions` | `Intl.DateTimeFormatOptions` | `{ day: "numeric", month: "short", year: "numeric" }` | Options for `Date.toLocaleDateString()` formatting |
+| `confirm` | `boolean` | `true` | Pressing a day only marks it; Cancel and Apply decide. Off commits on the first press and closes, with no footer |
+| `cancelLabel` / `applyLabel` | `string` | `"Cancel"` / `"Apply"` | Footer button text |
+| `minYear` / `maxYear` | `number` | 1980 / this year + 10 | Bounds of the header's year dropdown |
+| `locale` | `string` | `"en-GB"` | Field text (`30 Nov 2026`) and calendar names. `"en-US"` gives the pre-2.8 `Nov 30, 2026` |
+| `placeholder` | `string` | `"Select date"` | Trigger text when no date is selected |
+| `invalid` | `boolean` | `false` | Show error border styling |
+| `disabled` | `boolean` | `false` | Disable interaction |
+| `aria-label` | `string` | — | Field label for the trigger, joined with the picked date: "Submitted from: 12 Oct 2026". See [Labelling](#labelling) |
+| `aria-labelledby` | `string` | — | Ids of the labelling element(s); the trigger's text is appended. Wins over `aria-label` |
+| `aria-describedby` | `string` | — | Ids of the describing element(s), on the trigger |
+| `id` | `string` | — | Id of the trigger button |
+| `name` | `string` | — | Form field name (for react-hook-form), set as `data-name` on the trigger |
+| `onBlur` | `() => void` | — | Called when the trigger loses focus |
+| `classNames` | `DateSelectorClassNames` | — | Part-level class overrides |
+| `className` | `string` | — | Merged onto the root element |
+
+Also accepts remaining `HTMLAttributes<HTMLDivElement>`.
+
+## Labelling
+
+Once a value is picked the trigger shows only the value, so give the field its label as `aria-label` or `aria-labelledby` and the trigger keeps it. `aria-label` is joined with the value, `aria-labelledby` reads the labelling element and then the trigger's text.
+
+```tsx
+<DateSelector aria-label="Submitted from" value={from} onChange={setFrom} />
+
+<span id="to-label">Submitted to</span>
+<DateSelector aria-labelledby="to-label" value={to} onChange={setTo} />
+```
+
+The first trigger is named "Submitted from: 12 Oct 2026", the second "Submitted to 24 Oct 2026". Before anything is picked, `aria-label` alone names the trigger. `id`, `name` and `aria-describedby` go to the trigger too.
+
+## Usage with react-hook-form
+
+```tsx
+import { useForm } from "react-hook-form";
+import { Form, FormField, Field, FieldControl, FieldLabel, FieldError, DateSelector } from "@nova-create-hub/components";
+
+function DateForm() {
+  const form = useForm<{ startDate: Date | null }>({ defaultValues: { startDate: null } });
+
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit((d) => console.log(d.startDate))}>
+        <FormField
+          control={form.control}
+          name="startDate"
+          rules={{ required: "Start date is required" }}
+          render={({ field, fieldState }) => (
+            <Field invalid={!!fieldState.error}>
+              <FieldLabel>Start date</FieldLabel>
+              <FieldControl>
+                <DateSelector value={field.value} onChange={field.onChange} />
+              </FieldControl>
+              <FieldError>{fieldState.error?.message}</FieldError>
+            </Field>
+          )}
+        />
+      </form>
+    </Form>
+  );
+}
+```
+
+## Types
+
+### `DateSelectorProps`
+
+See the props table above.
+
+### `DateSelectorClassNames`
+
+| Key | Applied to |
+|-----|------------|
+| `root` | Root wrapper (`.nova-date-selector`) |
+| `trigger` | Trigger button (`.nova-date-selector__trigger`) |
+| `calendar` | Calendar panel (`.nova-date-selector__calendar`) |
+| `calendarHeader` | Month/year header row (`.nova-date-selector__calendar-header`) |
+| `calendarTitle` | Month/year text (`.nova-date-selector__calendar-title`) |
+| `calendarNav` | Navigation buttons (`.nova-date-selector__calendar-nav`) |
+| `calendarWeekdays` | Weekday row (`.nova-date-selector__calendar-weekdays`) |
+| `calendarWeekday` | Individual weekday label (`.nova-date-selector__calendar-weekday`) |
+| `calendarGrid` | Day grid (`.nova-date-selector__calendar-grid`) |
+| `calendarDay` | Day cell (`.nova-date-selector__calendar-day`) |
+| `calendarMonthGrid` | Month grid (`.nova-date-selector__calendar-month-grid`) |
+| `calendarMonth` | Month cell (`.nova-date-selector__calendar-month`) |
+| `calendarYearGrid` | Year grid (`.nova-date-selector__calendar-year-grid`) |
+| `calendarYear` | Year cell (`.nova-date-selector__calendar-year`) |
+
+## Design tokens
+
+| Token | Used for |
+|-------|----------|
+| `--nova-radius-base` | Trigger and calendar border radius |
+| `--nova-date-selector-font` | Font family for the trigger |
+| `--nova-date-selector-calendar-font` | Font family for the calendar popover and day cells |
+| `--nova-date-selector-trigger-height` | Trigger button height (`40px`) |
+| `--nova-date-selector-calendar-min-width` | Calendar popover minimum width (`256px`) |
+| `--nova-date-selector-calendar-padding` | Calendar popover inner padding (`12px`) |
+| `--nova-date-selector-nav-size` | Prev/next month nav button size (`32px`) |
+| `--nova-date-selector-weekday-height` | Weekday label row height (`32px`) |
+| `--nova-text-size-base` | Trigger and month-title font size (`14px`) |
+| `--nova-text-size-xs` | Weekday label font size (`12px`) |
+| `--nova-text-size-sm` | Day cell font size (`13px`) |
+
+## Notes
+
+- Formatting uses `Date.toLocaleDateString()` — locale-aware and does not require a date library.
+- Title button cycles through a 3-level picker: click the header in day view to open the month grid, click again for the year grid. Click a month or year to return to the previous level. In year view the header shows a decade range (e.g. `2017 – 2028`) and arrows navigate by 12 years.
+- Navigation arrows adapt to the current view: month step in day view, year step in month view, decade step in year view.
+- Days from adjacent months are shown muted and selectable.
+- The popover calendar uses `--nova-shadow-md` and matches the trigger width.
+- The popover always re-opens in day view, reset to the selected date's period (or today).
+
+## Don't
+
+- Override borders with `!border-0`/`!shadow-none` style class overrides — let it keep its default border, like Dropdown.

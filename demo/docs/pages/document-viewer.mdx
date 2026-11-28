@@ -1,0 +1,176 @@
+export const meta = {
+  title: "DocumentViewer",
+  description: "Read-only PDF, image, workbook and A4 React document preview",
+  category: "Components",
+  keywords: [
+    "document",
+    "viewer",
+    "preview",
+    "pdf",
+    "image",
+    "a4",
+    "readonly",
+    "gallery",
+    "multi",
+    "sheet",
+    "workbook",
+    "spreadsheet",
+    "excel",
+  ],
+  since: "2.4.3",
+  status: "stable",
+  related: ["modal", "sheet", "upload-field", "empty-state", "worksheet"],
+  import: "@nova-create-hub/components",
+};
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { DocumentViewerA4Preview } from "../previews/code/DocumentViewerA4Preview";
+import documentViewerA4Source from "../previews/examples/document-viewer-a4.example.tsx?raw";
+import { DocumentViewerPdfPreview } from "../previews/code/DocumentViewerPdfPreview";
+import documentViewerPdfSource from "../previews/examples/document-viewer-pdf.example.tsx?raw";
+import { DocumentViewerImagePreview } from "../previews/code/DocumentViewerImagePreview";
+import documentViewerImageSource from "../previews/examples/document-viewer-image.example.tsx?raw";
+import { DocumentViewerUnsupportedPreview } from "../previews/code/DocumentViewerUnsupportedPreview";
+import documentViewerUnsupportedSource from "../previews/examples/document-viewer-unsupported.example.tsx?raw";
+import { DocumentViewerGalleryPreview } from "../previews/code/DocumentViewerGalleryPreview";
+import documentViewerGallerySource from "../previews/examples/document-viewer-gallery.example.tsx?raw";
+import { DocumentViewerSheetPreview } from "../previews/code/DocumentViewerSheetPreview";
+import documentViewerSheetSource from "../previews/examples/document-viewer-sheet.example.tsx?raw";
+
+# DocumentViewer
+
+Read-only preview for documents. Pass a `src` URL or `file` (`File` / `Blob`) for PDF and images, a `workbook` for a read-only worksheet, a `documents` list for multi-document prev/next navigation, or React `children` (with no file source) stacked as A4 sheets via `DocumentViewerPage`. Compose inside `Modal` or `Sheet` when you need an overlay. This component is the preview body only.
+
+## A4 invoice
+
+When there is no `src` or `file`, wrap each sheet in `DocumentViewerPage` (210mm x 297mm). Stack as many pages as you need; there is no automatic page-break measuring in v1. The example below is a two-page tax invoice with line-item and payment-schedule tables. Download is on by default and saves a multi-page `.pdf` of the sheets.
+
+<ExampleTabs
+  title="Two-page A4 invoice"
+  preview={<DocumentViewerA4Preview />}
+  code={documentViewerA4Source}
+/>
+
+## PDF
+
+PDF previews load PDF.js when a PDF is opened. Pages fit the available width, resize with the frame and include selectable text. Pages darken in dark mode; their surroundings follow the viewer's theme. RecordPreview hides this component's toolbar and uses its own download menu beside Close.
+
+<ExampleTabs
+  title="PDF from URL"
+  preview={<DocumentViewerPdfPreview />}
+  code={documentViewerPdfSource}
+/>
+
+## Image
+
+Supported image kinds: png, jpg/jpeg, webp, gif, svg.
+
+<ExampleTabs
+  title="Image from URL"
+  preview={<DocumentViewerImagePreview />}
+  code={documentViewerImageSource}
+/>
+
+## Unsupported type
+
+Other file types show a clear fallback. Download is on by default when a URL/`file` is available; pass `download={false}` to hide it.
+
+<ExampleTabs
+  title="Unsupported fallback"
+  preview={<DocumentViewerUnsupportedPreview />}
+  code={documentViewerUnsupportedSource}
+/>
+
+## Multi-document gallery
+
+Pass a non-empty `documents` array to browse several files with toolbar prev/next and a `"N of M"` status. Use `index` / `defaultIndex` / `onIndexChange` for controlled or uncontrolled index. Arrow keys work when the preview region is focused (ignored inside inputs).
+
+<ExampleTabs
+  title="PDF, image, and unsupported"
+  preview={<DocumentViewerGalleryPreview />}
+  code={documentViewerGallerySource}
+/>
+
+## Workbook (sheet)
+
+Pass a `workbook` (or a `documents` entry with one) to open it as a read-only [Worksheet](/docs/worksheet) in the canvas: outline grouping, data bars, formula bar, selection with a status bar, and sheet tabs. A workbook always opens as `type: "sheet"`; a sheet is never inferred from a file name. The toolbar shows `name`, or else `workbook.fileName`; while the toolbar is up, the worksheet drops its own title bar.
+
+The viewer does not make a file from a workbook. Download appears only when you also pass the real file as `src` or `file`, such as the backend's `.xlsx` export; with only a workbook there is no download. A sheet has no zoom controls. Arrow keys inside the grid move between cells, so in a gallery they switch documents only when focus is outside the grid.
+
+<ExampleTabs
+  title="PDF and workbook in one gallery"
+  preview={<DocumentViewerSheetPreview />}
+  code={documentViewerSheetSource}
+/>
+
+## Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `src` | `string` | — | Remote or blob URL. Mutually exclusive with A4 `children` mode when present. |
+| `file` | `File \| Blob` | — | Local file/blob; creates and revokes an object URL internally. |
+| `documents` | `DocumentViewerItem[]` | — | Multi-document list. When non-empty, wins over `src` / `file` / A4 `children`. |
+| `index` | `number` | — | Controlled index into `documents`. |
+| `defaultIndex` | `number` | `0` | Uncontrolled initial index into `documents`. |
+| `onIndexChange` | `(index: number) => void` | — | Called when the active document index changes. |
+| `type` | `"pdf" \| "image" \| "sheet" \| "unsupported" \| "auto"` | `"auto"` | Override MIME / extension inference (single-doc mode). A workbook always opens as `"sheet"`. |
+| `workbook` | `Workbook` | — | Show a workbook as a read-only Worksheet (single-doc mode). Wins over A4 `children`. `src` / `file` beside it are only what Download saves. |
+| `worksheetLabels` | `Partial<WorksheetLabels>` | English | Copy for the worksheet of a sheet document. |
+| `name` | `string` | None | Toolbar title; also the viewer's accessible name and image alt (single-doc mode). |
+| `children` | `ReactNode` | — | A4 page stack when `src`/`file`/`documents` are omitted. Prefer `DocumentViewerPage` per sheet. Ignored when a file source or gallery is set. |
+| `showToolbar` | `boolean` | `false` | Shows the name and download toolbar. Hidden by default, so the viewer renders only the document. A gallery of several documents shows it for previous and next unless this is `false`. |
+| `controls` | `boolean` | `true` | Floating zoom out, zoom in, reset and full screen controls over a PDF or image. Pass `false` to render only the document. Full screen is offered only where the browser supports it. |
+| `download` | `boolean` | `true` | Show a download control for URL/`file` sources, or a PDF export for A4 React sheets. A workbook shows it only with a `src` or `file`. Pass `false` to disable. |
+| `loading` | `boolean` | `false` | Show a loading placeholder instead of the frame. |
+| `onDocumentLoad` | `() => void` | none | The first PDF page finished rendering, or the image loaded. |
+| `onDocumentError` | `() => void` | none | Loading or rendering the PDF or image failed. |
+| `classNames` | `DocumentViewerClassNames` | — | Part-level class overrides. |
+| `className` | `string` | — | Merged onto the root. |
+| `aria-label` | `string` | derived | Accessible name for the preview region. |
+
+## Types
+
+### DocumentViewerProps
+
+Self-contained props for file preview, multi-document gallery, or A4 children mode. Forwards `ref` and remaining `div` attributes onto the root.
+
+### DocumentViewerItem
+
+One entry in `documents`: optional `src`, `file`, `name`, `type`, and `workbook`. An entry with a `workbook` opens as a sheet; its `src` or `file` is what Download saves.
+
+### DocumentViewerPage / DocumentViewerPageProps
+
+One A4 sheet. Place one or more as children of `DocumentViewer` in A4 mode. Supports `classNames.root` / `className`.
+
+### DocumentViewerKind
+
+`"pdf" | "image" | "sheet" | "unsupported"`
+
+### DocumentViewerClassNames
+
+| Key | Applied to |
+|-----|------------|
+| `root` | Outer region |
+| `toolbar` | Top chrome |
+| `title` | Document name |
+| `controls` | Floating zoom and full screen group |
+| `nav` | Prev/next + status group |
+| `navButton` | Prev / next buttons |
+| `navStatus` | `"N of M"` status text |
+| `canvas` | Scrollable preview area (a sheet scrolls its own grid inside it) |
+| `frame` | PDF / image wrapper |
+| `pages` | A4 page stack |
+| `page` | Legacy page part key (prefer `DocumentViewerPage`) |
+| `fallback` | Empty / unsupported / loading state |
+
+## Notes
+
+- PDF.js and its local worker load when a PDF is opened. Remote PDF URLs must allow CORS. Unavailable, invalid and password-protected PDFs show a failure state.
+- Later PDF pages render as they approach the viewport. The viewer cancels work when the source changes or unmounts. `--nova-document-filter` controls PDF page compositing: `none` in light mode, `invert(0.9) hue-rotate(180deg)` in dark mode. Downloaded files keep their original colours.
+- Multi-page A4 documents are authored by stacking `DocumentViewerPage` sheets — the library does not auto-paginate React content. Gallery mode navigates whole documents, not A4 pages within a stack.
+- Zoom runs from 50% to 400% in fixed steps. A PDF page re-renders at the new width, so text stays sharp; an image scales inside the same area. A zoomed document scrolls in the preview area. While the viewer has focus, `+` zooms in, `-` zooms out and `0` resets to 100%. Zoom resets when the document changes.
+- Full screen shows the viewer alone on the screen, on the same tinted surface, with each PDF page held to a readable width. Escape leaves it. The controls stay in view.
+- When `documents` is non-empty, gallery mode wins over `src` / `file` / `children`.
+- When both `children` and `src`/`file` are provided (without `documents`), file preview wins and `children` are ignored.
+- Object URLs from `file` (or the active gallery item’s `file`) are revoked on unmount and when the active file changes.
+- Responsive: at `width <= 768px` each A4 page uses full width and relaxed padding; toolbar controls keep a 40px touch target.

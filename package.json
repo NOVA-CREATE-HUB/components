@@ -1,0 +1,233 @@
+{
+  "name": "@nova-create-hub/components",
+  "version": "3.0.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nova-create-hub/components.git"
+  },
+  "packageManager": "pnpm@11.10.0",
+  "description": "Shared React component library for Nova Create Hub projects",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/modules/index.js",
+  "types": "./dist/index.d.ts",
+  "sideEffects": [
+    "**/*.css",
+    "./dist/index.css",
+    "./dist/modules/react-router.js",
+    "./dist/modules/index.js"
+  ],
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/modules/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./style.css": {
+      "import": "./dist/index.css",
+      "require": "./dist/index.css",
+      "default": "./dist/index.css"
+    },
+    "./dist/index.css": {
+      "import": "./dist/index.css",
+      "require": "./dist/index.css",
+      "default": "./dist/index.css"
+    },
+    "./components.css": {
+      "import": "./dist/components.css",
+      "require": "./dist/components.css",
+      "default": "./dist/components.css"
+    },
+    "./fonts.css": {
+      "import": "./dist/fonts.css",
+      "require": "./dist/fonts.css",
+      "default": "./dist/fonts.css"
+    },
+    "./components-only.css": "./dist/components-only.css",
+    "./tailwind-text-scale.css": "./dist/tailwind-text-scale.css",
+    "./router-adapter": {
+      "types": "./dist/router-adapter.d.ts",
+      "import": "./dist/modules/router-adapter.js"
+    },
+    "./next": {
+      "import": {
+        "types": "./dist/next-index.d.ts",
+        "default": "./dist/next.js"
+      },
+      "require": {
+        "types": "./dist/next-index.d.ts",
+        "default": "./dist/next.cjs"
+      }
+    },
+    "./react-router": {
+      "types": "./dist/react-router.d.ts",
+      "import": "./dist/modules/react-router.js"
+    },
+    "./*": {
+      "types": "./dist/components/*/index.d.ts",
+      "import": "./dist/modules/components/*/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "licenses",
+    "THIRD_PARTY_NOTICES",
+    "scripts/postinstall.mjs"
+  ],
+  "bin": {
+    "components-mcp": "dist/mcp/index.js",
+    "novaui": "dist/mcp/cli.js"
+  },
+  "scripts": {
+    "prepare": "pnpm run generate:tokens && node scripts/install-hooks.mjs",
+    "postinstall": "node scripts/postinstall.mjs",
+    "generate:tokens": "node scripts/generate-theme-tokens.mjs",
+    "build": "pnpm run generate:tokens && BUILD_TARGET=default npx vite build && BUILD_TARGET=next npx vite build && node -e \"var fs=require('fs');if(fs.existsSync('dist/next-index.css'))fs.renameSync('dist/next-index.css','dist/next.css')\" && node -e \"var fs=require('fs');['dist/next.js','dist/next.cjs'].forEach(f=>fs.writeFileSync(f,fs.readFileSync(f,'utf8').replace('./next-index.css','./next.css')))\" && BUILD_TARGET=modules npx vite build && node -e \"var fs=require('fs');fs.readdirSync('dist/modules').filter(f=>/\\.(css|woff2)$/.test(f)).forEach(f=>fs.unlinkSync('dist/modules/'+f))\" && node scripts/split-css.mjs && tsc -p tsconfig.build.json && cp src/next.d.ts dist/next.d.ts && (cd mcp && npx tsc -p tsconfig.json) && node mcp/scripts/prepare-dist.mjs",
+    "check:treeshake": "node scripts/check-treeshake.mjs",
+    "check:a11y": "node scripts/check-accessibility.mjs",
+    "build:mcp": "(cd mcp && npx tsc -p tsconfig.json) && node mcp/scripts/prepare-dist.mjs",
+    "dev": "vite -c vite.demo.config.ts",
+    "demo": "vite build -c vite.demo.config.ts",
+    "test": "vitest run && node --test tools/repo-rules/form-state.test.mjs",
+    "test:watch": "vitest",
+    "test:types": "vitest --typecheck.only --typecheck.tsconfig tsconfig.type-tests.json run",
+    "lint": "pnpm run lint:oxlint && pnpm run lint:eslint",
+    "rules:check": "node tools/repo-rules/index.mjs",
+    "rules:staged": "node tools/repo-rules/index.mjs --staged",
+    "lint:css": "stylelint 'src/**/*.css' --max-warnings 0",
+    "lint:css:fix": "stylelint 'src/**/*.css' --fix",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "node scripts/prepublish-checks.mjs",
+    "lint:eslint": "eslint .",
+    "lint:oxlint": "oxlint .",
+    "test:ui-rules": "node --test tools/repo-rules/notice-placement.test.mjs tools/repo-rules/screen-structure.test.mjs tools/repo-rules/field-fit.test.mjs tools/repo-rules/pagination-rules.test.mjs tools/repo-rules/copy-register.test.mjs tools/repo-rules/form-card.test.mjs tools/repo-rules/form-schema.test.mjs tools/repo-rules/form-state.test.mjs tools/repo-rules/thin-shim.test.mjs tools/repo-rules/dashboard-rules.test.mjs tools/repo-rules/heading-label.test.mjs tools/repo-rules/shell-rules.test.mjs tools/repo-rules/icon-rules.test.mjs tools/repo-rules/list-item.test.mjs",
+    "test:runtime": "vitest run"
+  },
+  "peerDependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "next": ">=14.0.0",
+    "papaparse": ">=5.5.0 <6",
+    "react": ">=18.0.0",
+    "react-dom": ">=18.0.0",
+    "react-hook-form": "^7.55.0",
+    "react-router-dom": ">=7.0.0",
+    "read-excel-file": ">=9 <10",
+    "write-excel-file": ">=4 <5",
+    "zod": "^4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react-router-dom": {
+      "optional": true
+    },
+    "next": {
+      "optional": true
+    },
+    "papaparse": {
+      "optional": true
+    },
+    "read-excel-file": {
+      "optional": true
+    },
+    "write-excel-file": {
+      "optional": true
+    },
+    "@modelcontextprotocol/sdk": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@fontsource-variable/geist": "^5.3.0",
+    "@fontsource-variable/geist-mono": "^5.3.0",
+    "@hookform/resolvers": "^7.0.9",
+    "@mdx-js/react": "^3.1.1",
+    "@mdx-js/rollup": "^3.1.1",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@napi-rs/canvas": "^1.2.0",
+    "@oxlint/plugins": "1.94.0",
+    "@testing-library/jest-dom": "^7.0.1",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.13",
+    "@types/express": "^5.0.6",
+    "@types/mdx": "2.0.14",
+    "@types/papaparse": "^5.5.2",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.4",
+    "@vitejs/plugin-react": "^6.3.0",
+    "@vitest/coverage-v8": "^4.1.12",
+    "axe-core": "4.14.1",
+    "eslint": "^10.15.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "jsdom": "^31.0.1",
+    "next": "^16.4.2",
+    "oxlint": "1.94.0",
+    "papaparse": "^5.7.1",
+    "playwright": "1.65.1",
+    "postcss": "^8.5.33",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "react-hook-form": "^7.92.0",
+    "react-router-dom": "^7.18.7",
+    "read-excel-file": "^9.3.20",
+    "rehype-pretty-code": "^0.14.6",
+    "remark-gfm": "^4.0.1",
+    "shiki": "^4.6.0",
+    "stylelint": "^17.15.0",
+    "stylelint-config-standard": "^40.0.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vite": "^8.3.8",
+    "vite-plugin-dts": "^5.1.2",
+    "vite-plugin-lib-inject-css": "^2.2.2",
+    "vitest": "^4.1.12",
+    "write-excel-file": "^4.1.1",
+    "zod": "^4.6.7"
+  },
+  "keywords": [
+    "react",
+    "components",
+    "nova",
+    "nova",
+    "app-switcher",
+    "app-launcher",
+    "google-apps",
+    "product-switcher"
+  ],
+  "license": "UNLICENSED",
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "tag": "beta"
+  },
+  "dependencies": {
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
+    "@phosphor-icons/react": "^2.1.10",
+    "@radix-ui/react-checkbox": "1.4.1",
+    "@radix-ui/react-dialog": "1.3.1",
+    "@radix-ui/react-popover": "1.3.1",
+    "@radix-ui/react-primitive": "2.2.0",
+    "@radix-ui/react-radio-group": "1.5.1",
+    "@radix-ui/react-select": "2.4.1",
+    "@radix-ui/react-switch": "1.4.1",
+    "@radix-ui/react-tabs": "1.2.1",
+    "@tanstack/react-virtual": "^3.14.28",
+    "@tiptap/extensions": "^3.35.0",
+    "@tiptap/pm": "^3.35.0",
+    "@tiptap/react": "^3.35.0",
+    "@tiptap/starter-kit": "^3.35.0",
+    "cmdk": "^1.1.1",
+    "country-flag-icons": "^1.6.20",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
+    "libphonenumber-js": "^1.13.17",
+    "lottie-web": "^5.13.0",
+    "pdfjs-dist": "6.5.438",
+    "sonner": "^2.0.8"
+  }
+}

@@ -1,0 +1,30 @@
+packages:
+  - 'mcp'
+
+allowBuilds:
+  core-js: false
+  esbuild: true
+  sharp: true
+
+# Security overrides: every entry below lifts a transitive dependency to its
+# patched line (see Dependabot alerts). All are semver-compatible with the
+# ranges their parents declare, so this only narrows version selection.
+overrides:
+  # ajv 8.18 (deep under vite-plugin-dts) pins a fast-uri with SSRF/host-confusion CVEs.
+  fast-uri: '^3.1.9'
+  # @babel/helper-compilation-targets chain (vite plugin, eslint, next).
+  browserslist: '^4.28.7'
+  # @modelcontextprotocol/sdk chain (ships in dist/mcp): hono parseBody/toSSG/query-parser fixes.
+  hono: '^4.13.5'
+  # express/body-parser chain under the same SDK: qs array-limit bypass + isBuffer DoS fixes.
+  qs: '^6.16.0'
+  # body-parser under the same express: DoS via trailing bytes (CVE-2026-111181, fixed in 2.4.0).
+  body-parser: '^2.4.0'
+  # cosmiconfig chain under stylelint: js-yaml merge-key CPU fix.
+  js-yaml: '^4.3.2'
+  # minimatch / glob chains (eslint, vitest, next tooling): ReDoS / prototype pollution fixes.
+  brace-expansion: '^5.0.11'
+  # express-rate-limit under the MCP SDK: ip-address fixes (Dependabot, medium).
+  ip-address: '^10.7.1'
+  source-map-js: '^1.2.2'
+  sharp: '^0.35.5'

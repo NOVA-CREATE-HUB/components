@@ -1,0 +1,100 @@
+export const meta = {
+  title: "LoginScreen",
+  description: "The NOVA CREATE HUB sign-in page: artwork under the NOVA CREATE HUB mark and a navy sign-in panel",
+  category: "Components",
+  keywords: ["login", "sign in", "auth screen", "landing"],
+  since: "2.4.4",
+  status: "stable",
+  related: ["button", "hero-banner"],
+  import: "@nova-create-hub/components",
+};
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { LoginScreenPreview } from "../previews/code/LoginScreenPreview";
+import loginScreenSource from "../previews/examples/login-screen.example.tsx?raw";
+
+# LoginScreen
+
+The NOVA CREATE HUB sign-in page: the artwork on the left under the **fixed NOVA CREATE HUB mark** (the seal and the wordmark, not a prop), the headline at its bottom left, and a navy panel on the right with the Adinkra pattern, the heading, the gold button, the help line and the policy links. It ships its own defaults (the NOVA CREATE HUB building photo, the pattern and the NLEMS wording), so a working page is:
+
+```tsx
+<LoginScreen
+  onLogin={signIn}
+  helpLink={{ label: "Contact the Service Desk", href: "/help" }}
+  links={[
+    { label: "Security Notice", href: "/security" },
+    { label: "Accessibility", href: "/accessibility" },
+    { label: "Privacy Policy", href: "/privacy" },
+  ]}
+/>
+```
+
+The glass variant (artwork with a frosted panel) was removed in 2.4.8, along with `logoSrc`, `logoAlt` and `brand`, which only it used. `variant` is ignored.
+
+Open the full-screen version at [/login](/login). Signing in there is remembered in local storage until you use Sign Out in the demo app.
+
+## Example
+
+<ExampleTabs
+  title="NOVA CREATE HUB sign-in"
+  preview={<LoginScreenPreview />}
+  code={loginScreenSource}
+  canvasClassName="demo-docs__preview-canvas--login-screen"
+/>
+
+Swap the photo with `backgroundImage`, the pattern with `patternImage` (`null` hides it), and every string with its prop. Under 900px the artwork stacks on top and the panel follows. The screen defines no colour tokens of its own: the panel and artwork surface are `--nova-primary-surface`, the text is `--nova-on-primary`, and the button is `--nova-secondary` (the brand gold), so a theme change reaches it; white on that gold is 2.83:1, below AA for body text, so pass a darker label colour through `classNames.loginButton` if you need AA there.
+
+## Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `variant` | `"split"` | `"split"` | Deprecated: there is one layout. Ignored. |
+| `title` | `ReactNode` | `"NOVA CREATE HUB"` | Headline at the bottom left. |
+| `subtitle` | `ReactNode` | A one-line sign-in prompt | Line under the headline. |
+| `backgroundImage` | `string` | The NOVA CREATE HUB building photo | Artwork URL. |
+| `backgroundImageAlt` | `string` | `""` | Alt text for the artwork. |
+| `panelTitle` | `ReactNode` | `"Sign in to your account"` | Heading inside the panel. |
+| `panelDescription` | `ReactNode` | Governance records, board workflows and compliance sentence | Paragraph under the heading. |
+| `loginLabel` | `ReactNode` | `"Login"` | Button label. |
+| `footnote` | `ReactNode` | IAM access note | Small print under the button. |
+| `onLogin` | `() => void \| Promise<unknown>` | none | Called when the button is pressed. The label then swaps for the three-dot loader, which stays until the screen unmounts. Return a promise and reject it to bring the button back. |
+| `loading` | `boolean` | unset | Controls the loader yourself. Leave it unset and a press starts it. |
+| `loaderColor` | `string` | `"#fff"` | Colour of the three loader dots. |
+| `loadingLabel` | `string` | `"Signing in"` | Screen-reader text announced while signing in. |
+| `loginDisabled` | `boolean` | `false` | Disables the button. |
+| `error` | `string \| null` | - | Why the last sign-in failed. Shown as an error toast each time it is set; the button comes back. Needs the app's `Toaster`. |
+| `patternImage` | `string \| null` | the NOVA CREATE HUB Adinkra pattern | Split only. The pattern over the navy panel; `null` hides it. |
+| `helpLabel` | `ReactNode` | `"Need help?"` | Split only. Text before the help link. |
+| `helpLink` | `LoginScreenLink` | none | Split only. `{ label, href?, onClick? }`, for example the Service Desk. Hidden when unset. |
+| `links` | `LoginScreenLink[]` | none | Split only. Footer links such as Security Notice, Accessibility, Privacy Policy. An `href` renders an anchor; only `onClick` renders a button. |
+| `classNames` | `LoginScreenClassNames` | none | Slot overrides. |
+| `className` | `string` | none | Merged onto the root. |
+
+## Types
+
+### LoginScreenClassNames
+
+| Key | Applied to |
+|-----|------------|
+| `root` | Outer section with the gutter |
+| `frame` | Rounded artwork frame |
+| `image` | Artwork image |
+| `scrim` | Legibility gradient over the artwork |
+| `headline` | Headline stack |
+| `title` | Headline |
+| `subtitle` | Line under the headline |
+| `panel` | The navy sign-in panel |
+| `panelTitle` | Panel heading |
+| `panelDescription` | Panel paragraph |
+| `loginButton` | Login button |
+| `loader` | Three-dot loader inside the button |
+| `footnote` | Small print |
+| `help` | Split help line |
+| `links` | Split footer links |
+| `pattern` | Split panel pattern |
+
+## Notes
+
+- It fills the viewport, so mount it as the whole page, outside any app shell.
+- Motion is disabled under `prefers-reduced-motion`.
+- Pass your own artwork and logo; keep large images in the app's public folder.

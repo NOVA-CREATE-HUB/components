@@ -1,0 +1,34 @@
+export const meta = { title: "DashboardPage", description: "A dashboard page from data", category: "platform-tools", since: "2.5.1", keywords: ["dashboard", "home", "page template", "metrics", "quick actions"], related: ["dashboard-grid", "chart-card", "metric-card", "quick-actions"], import: "@nova-create-hub/components" };
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { DashboardPagePreview } from "../previews/code/DashboardPagePreview";
+import source from "../previews/examples/dashboard-page.example.tsx?raw";
+
+# DashboardPage
+
+A platform tool that draws a whole dashboard from data, in a fixed order: header, an optional greeting, one notice under the title, the metric strip, quick actions, and rows of cards. A dashboard never shows a notice at the bottom. Pass only the sections the page needs; anything left out is not drawn.
+
+## Example
+
+<ExampleTabs title="Dashboard page" preview={<DashboardPagePreview />} code={source} />
+
+## Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `title` | `string` | - | Page title |
+| `description` | `string` | - | Line under the title |
+| `actions` | `ReactNode` | - | Header actions; at most two visible, the rest behind one overflow control |
+| `hero` | `ReactNode` | - | Greeting banner under the header, such as `HeroBanner` |
+| `notice` | `ReactNode` | - | The one notice, under the title and before the metrics |
+| `metrics` | `MetricCardsItem[]` | - | Three or four counts, drawn by `MetricCards` |
+| `metricsLoading` | `boolean` | `false` | Holds the strip at placeholder cards |
+| `quickActions` | `QuickActionItem[]` | - | Permitted shortcuts, drawn by `QuickActions` |
+| `quickActionsTitle` | `string` | `"Quick actions"` | Quick actions heading |
+| `onQuickAction` | `(id: string) => void` | - | Called with the pressed tile |
+| `rows` | `DashboardPageRow[]` | - | Card rows: `{ key, layout?, cards }`, laid out by `DashboardGrid` |
+
+## Notes
+
+- A card that renders nothing, such as a permission-gated panel, leaves its row to its neighbours; a row whose cards all render nothing takes no space.
+- Each section loads and fails on its own. Pass cards that render their own loading, empty and error states.

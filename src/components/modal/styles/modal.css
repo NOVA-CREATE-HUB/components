@@ -1,0 +1,283 @@
+/* Always centred in the viewport: there is nothing to anchor to. */
+.nova-modal {
+  --nova-modal-font: var(--nova-font-body);
+  --nova-modal-radius: var(--nova-radius-2xl);
+  --nova-modal-padding: 32px;
+  --nova-modal-gap: 24px;
+  --nova-modal-width: 500px;
+  --nova-modal-border-width: 1px;
+  --nova-modal-footer-gap: 16px;
+
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: var(--nova-z-modal);
+  display: flex;
+  width: min(var(--nova-modal-width), calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  flex-direction: column;
+  gap: var(--nova-modal-gap);
+  overflow-y: auto;
+  padding: var(--nova-modal-padding);
+  background: var(--nova-bg);
+  border: var(--nova-modal-border-width) solid var(--nova-border-subtle);
+  border-radius: var(--nova-modal-radius);
+  box-shadow: var(--nova-shadow-lg);
+  font-family: var(--nova-modal-font);
+  font-size: var(--nova-text-size-base);
+  line-height: 1.4;
+  color: var(--nova-text);
+  text-align: left;
+  transform: translate(-50%, -50%);
+}
+
+.nova-modal[data-state="open"] {
+  animation: nova-modal-in 200ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.nova-modal[data-state="closed"] {
+  animation: nova-modal-out 140ms ease forwards;
+}
+
+@keyframes nova-modal-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 8px)) scale(0.98);
+  }
+}
+
+@keyframes nova-modal-out {
+  to {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 4px)) scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-modal[data-state] {
+    animation: none;
+  }
+}
+
+.nova-modal:focus-visible {
+  outline: 2px solid var(--nova-focus);
+  outline-offset: 2px;
+}
+
+.nova-modal__overlay--confirm {
+  z-index: var(--nova-z-alert);
+}
+
+/* Narrower than the form it guards, so it reads as a question over it rather than a second form. */
+.nova-modal--confirm {
+  --nova-modal-width: 400px;
+
+  width: min(var(--nova-modal-width), calc(100vw - 64px));
+
+  z-index: var(--nova-z-alert-content);
+}
+
+.nova-modal--wide {
+  --nova-modal-width: 1024px;
+}
+
+/* At every size the body scrolls and the header and actions stay in view: content longer than the window never
+   carries Save and Cancel off screen. A modal built without a body part keeps scrolling as a whole. */
+.nova-modal:has(> .nova-modal__body) {
+  overflow: hidden;
+}
+
+.nova-modal > .nova-modal__body {
+  flex: 1 1 auto;
+  width: auto;
+  min-height: 0;
+  /* Room for the focus rings of fields at the body's edges, which the scroll box would otherwise cut. */
+  margin: -4px;
+  padding: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.nova-modal:has(> .nova-modal__body) > .nova-modal__header,
+.nova-modal:has(> .nova-modal__body) > .nova-modal__footer {
+  flex-shrink: 0;
+}
+
+.nova-modal--max {
+  --nova-modal-max-gutter: 24px;
+
+  width: calc(100vw - 2 * var(--nova-modal-max-gutter));
+  height: calc(100dvh - 2 * var(--nova-modal-max-gutter));
+  max-height: calc(100dvh - 2 * var(--nova-modal-max-gutter));
+  overflow: hidden;
+}
+
+.nova-modal--max > .nova-modal__body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.nova-modal--max > .nova-modal__header,
+.nova-modal--max > .nova-modal__footer {
+  flex-shrink: 0;
+}
+
+/* A lock hides the whole page for a session interrupt such as idle sign-out:
+   the backdrop and the modal sit above toasts and menus, and the page behind
+   is hidden rather than only blurred. */
+.nova-modal__overlay--blur {
+  z-index: var(--nova-z-lock);
+}
+
+.nova-modal--lock {
+  z-index: var(--nova-z-lock-content);
+}
+
+/* Floating layers opened from inside a lock must sit above it, or the lock would
+   hide the menu, popup or confirmation they just opened. Overlays and modals are
+   raised too, since Popup, ConfirmPopup, Dialog, Sheet and Command draw on those
+   tokens. A --nova-z-* override still wins, because each layer reads that name
+   before the --nova-z-* token. The raise is document-wide while a lock is open,
+   so a menu already open when the lock mounts stays under the blur.
+   Needs :has() (Chrome 105, Safari 15.4, Firefox 121); the attribute rule below
+   covers older browsers. A separate rule, because one unsupported selector
+   would invalidate a selector list. */
+:root:has(.nova-modal--lock) {
+  --nova-z-select: 1650;
+  --nova-z-popover: 1650;
+  --nova-z-dropdown: 1650;
+  --nova-z-overlay: 1700;
+  --nova-z-modal: 1701;
+  --nova-z-alert: 1702;
+  --nova-z-alert-content: 1703;
+}
+
+/* The same raise, keyed on the attribute Modal sets on <html> while a lock is open. */
+:root[data-nova-lock] {
+  --nova-z-select: 1650;
+  --nova-z-popover: 1650;
+  --nova-z-dropdown: 1650;
+  --nova-z-overlay: 1700;
+  --nova-z-modal: 1701;
+  --nova-z-alert: 1702;
+  --nova-z-alert-content: 1703;
+}
+
+/* No backdrop-filter, or a reader who asked for less transparency: the page is
+   hidden by the opaque background instead of a blur. */
+@supports not (backdrop-filter: blur(1px)) {
+  .nova-modal__overlay--blur {
+    background: var(--nova-bg);
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .nova-modal__overlay--blur {
+    background: var(--nova-bg);
+    backdrop-filter: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .nova-modal__overlay--blur {
+    background: Canvas;
+  }
+}
+
+.nova-modal__header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px;
+}
+
+.nova-modal__header-actions {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: start;
+  margin-right: var(--nova-close-size);
+}
+
+/* A long title wraps before the close button instead of running under it. */
+.nova-modal:has(> .nova-modal__close) > .nova-modal__header:not(:has(> .nova-modal__header-actions)) > .nova-modal__title {
+  padding-right: calc(var(--nova-close-size) + 2px);
+}
+
+.nova-modal__header > :not(.nova-modal__title, .nova-modal__header-actions) {
+  grid-column: 1 / -1;
+}
+
+.nova-modal__title {
+  margin: 0;
+  font-size: var(--nova-text-size-lg);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--nova-text);
+}
+
+.nova-modal__description {
+  margin: 0;
+  font-size: var(--nova-text-size-md);
+  line-height: 1.4285;
+  color: var(--nova-text-secondary);
+}
+
+.nova-modal__body {
+  width: 100%;
+}
+
+/* A rule above the actions, as on the confirmation dialogs. */
+.nova-modal__footer {
+  display: flex;
+  width: 100%;
+  padding-top: 24px;
+  border-top: 1px solid var(--nova-border-subtle);
+  gap: var(--nova-modal-footer-gap);
+}
+
+/* One row, however many actions: ButtonList shares the full width equally. */
+.nova-modal__actions {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* The shared close look (--nova-close-* in the theme). The 32px round target is
+   centred where the 28px square used to be, so the icon does not move. */
+.nova-modal__close {
+  position: absolute;
+  /* Centred on the title's first line and set in from the corner by the padding, so an app or a phone layout that
+     changes the padding moves the close with the title instead of leaving it lower. */
+  top: calc(
+    var(--nova-modal-padding) +
+    (var(--nova-text-size-lg) * 1.4 - var(--nova-close-size)) / 2
+  );
+  right: calc(var(--nova-modal-padding) - 6px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--nova-close-size);
+  height: var(--nova-close-size);
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--nova-text-secondary);
+  cursor: pointer;
+  transition: var(--nova-close-transition);
+}
+
+.nova-modal__close:hover {
+  background: var(--nova-close-hover-bg);
+  color: var(--nova-text);
+}
+
+.nova-modal__close:active {
+  background: var(--nova-close-active-bg);
+  transform: scale(0.94);
+}
+
+.nova-modal__close:focus-visible {
+  outline: 2px solid var(--nova-primary);
+  outline-offset: 2px;
+}

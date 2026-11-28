@@ -1,0 +1,41 @@
+Font and image notices for @nova-create-hub/components
+
+Noto Sans
+Bundled PDF export fonts: src/utils/fonts/NotoSans-Regular.ttf and NotoSans-Bold.ttf.
+Copyright 2015-2021 Google LLC. All Rights Reserved.
+Licence: SIL Open Font License 1.1, included in licenses/noto-sans/OFL.txt.
+Pinned source and checksums: licenses/noto-sans/SOURCES.txt.
+The font data is loaded only when generating a PDF export.
+
+Lato
+Bundled files: src/styles/fonts/lato-*.woff2
+Embedded copyright: Copyright (c) 2010-2011 by tyPoland Lukasz Dziedzic
+with Reserved Font Name "Lato".
+Licence: SIL Open Font License 1.1, included in licenses/lato/OFL.txt.
+Original notice: https://github.com/google/fonts/blob/main/ofl/lato/OFL.txt
+
+Roboto Serif
+Bundled files: src/styles/fonts/roboto-serif-*.woff2
+Copyright 2020 The Roboto Serif Project Authors.
+Licence: SIL Open Font License 1.1, included in licenses/robotoserif/OFL.txt.
+Original project: https://github.com/googlefonts/RobotoSerif
+
+Matimo
+Bundled files: src/styles/fonts/matimo-*.woff2
+Embedded copyright: Copyright 2024 Yukita Creative. All Rights Reserved.
+The bundled fonts contain no redistribution licence text. Their presence in
+this package does not establish permission to redistribute or self-host them.
+Written licence evidence must be obtained from the font owner or purchaser.
+The owner's published terms are available at:
+https://yukitacreative.com/end-user-license-agreement-eula/
+
+Images, artwork and marks
+Bundled images include NOVA CREATE HUB logos, building photos, hero images, sidebar
+artwork and Adinkra symbols. This repository contains no verified ownership
+or redistribution terms for those assets. The package's MIT metadata does
+not grant trademark rights or establish permission to reuse those assets.
+Obtain the applicable written permissions before serving them outside the
+properties for which they were supplied.
+
+The font licences above apply to the named font files, not to the library's
+code or to other bundled assets. Unverified asset permissions remain open.

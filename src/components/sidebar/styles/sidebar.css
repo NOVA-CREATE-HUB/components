@@ -1,0 +1,958 @@
+
+
+/*  Scale-aware text sizes for this component. Declared on :root so a
+   novaTheme() override at the component selector still wins, and so
+   portaled parts inherit them.  */
+:root {
+	--nova-sidebar-header-title-text-size: calc(18px * var(--nova-text-scale, 1));
+	--nova-sidebar-link-badge-text-size: calc(11px * var(--nova-text-scale, 1));
+}
+/* --nova-sidebar-bg is the single override point for every background
+   declaration in this file that paints the sidebar surface itself. */
+.nova-sidebar {
+	--nova-sidebar-font: var(--nova-font-body);
+	--nova-sidebar-bg: var(--nova-bg);
+	--nova-sidebar-wordmark-size: calc(
+		24px * var(--nova-text-scale, 1)
+	);
+	--nova-sidebar-logo-size: 28px;
+	/* The mobile drawer stacks one level below the popover level (1000) on
+	   the shared stack scale in styles/theme/base.css. Portaled overlays
+	   opened FROM the drawer — the profile menu — render at the popover
+	   level, so they must outrank the drawer or they paint behind it. The
+	   drawer's own overlay sits one below the drawer, still above the page. */
+	--nova-sidebar-z: 900;
+	display: flex;
+	flex-direction: column;
+	width: 280px;
+	max-width: min(100vw, 280px);
+	font-family: var(--nova-sidebar-font);
+	color: var(--nova-sidebar-text, var(--nova-text));
+	box-sizing: border-box;
+	height: 100%;
+}
+
+/* ── Plain variant: right border, no radius ── */
+.nova-sidebar.nova-sidebar--plain {
+	--nova-sidebar-bg: var(--nova-surface-card);
+	background: var(--nova-sidebar-bg);
+	border-right: 1px solid var(--nova-border);
+	border-radius: 0;
+}
+
+/* ── Primary variant: full-bleed brand rail ──
+   Repaints the same --nova-sidebar-* override points the other variants read. */
+.nova-sidebar.nova-sidebar--primary {
+	--nova-sidebar-bg: var(--nova-primary-surface);
+	--nova-sidebar-text: var(--nova-on-primary-surface);
+	--nova-sidebar-label-text: color-mix(
+		in srgb,
+		var(--nova-on-primary-surface) 55%,
+		transparent
+	);
+	--nova-sidebar-link-text: color-mix(
+		in srgb,
+		var(--nova-on-primary-surface) 82%,
+		transparent
+	);
+	--nova-sidebar-link-hover-bg: color-mix(
+		in srgb,
+		var(--nova-on-primary-surface) 10%,
+		transparent
+	);
+	--nova-sidebar-link-hover-text: var(--nova-on-primary-surface);
+	--nova-sidebar-link-active-bg: var(--nova-on-primary-surface);
+	--nova-sidebar-link-active-text: var(
+		--nova-primary-surface,
+		var(--nova-primary-surface)
+	);
+	--nova-sidebar-badge-bg: color-mix(
+		in srgb,
+		var(--nova-on-primary-surface) 18%,
+		transparent
+	);
+	--nova-sidebar-badge-color: var(--nova-on-primary-surface);
+	background: var(--nova-sidebar-bg);
+	border-right: none;
+	border-radius: 0;
+}
+
+.nova-sidebar--primary .nova-sidebar__group-label {
+	text-transform: uppercase;
+}
+
+/* Chevron points up while open, down while closed. Other variants fold sideways. */
+.nova-sidebar--primary .nova-sidebar__group-toggle .nova-sidebar__group-label-icon {
+	transform: rotate(180deg);
+}
+
+.nova-sidebar--primary
+.nova-sidebar__group-toggle[aria-expanded="false"]
+.nova-sidebar__group-label-icon {
+	transform: rotate(0deg);
+}
+
+.nova-sidebar--primary .nova-sidebar__link--active .nova-sidebar__link-badge {
+	--nova-sidebar-badge-bg: var(--nova-primary-surface);
+	--nova-sidebar-badge-color: var(--nova-on-primary-surface);
+}
+
+.nova-sidebar--primary .nova-sidebar__collapse:hover {
+	background: var(--nova-sidebar-link-hover-bg);
+	color: var(--nova-sidebar-link-hover-text);
+}
+
+.nova-sidebar--primary .nova-sidebar__scroll-hint {
+	color: var(--nova-sidebar-link-text);
+}
+
+.nova-sidebar--primary .nova-sidebar__scroll-hint:hover {
+	color: var(--nova-sidebar-link-hover-text);
+}
+
+/* --nova-focus is --nova-primary, the rail's own background, so it is invisible here. */
+.nova-sidebar--primary .nova-sidebar__link:focus-visible,
+.nova-sidebar--primary .nova-sidebar__group-toggle:focus-visible,
+.nova-sidebar--primary .nova-sidebar__collapse:focus-visible,
+.nova-sidebar--primary .nova-sidebar__scroll-hint:focus-visible {
+	outline-color: var(--nova-on-primary-surface);
+}
+
+.nova-sidebar--primary .nova-skeleton {
+	background: var(--nova-sidebar-link-hover-bg);
+}
+
+/* ── Brand variant: 2.4 rail ──
+   Deep-navy surface with a single artwork image (right, full height),
+   image-only header, uppercase group labels, 36px items, white active item. */
+.nova-sidebar.nova-sidebar--brand {
+	--nova-sidebar-brand-bg: #051b2c;
+	--nova-sidebar-brand-label-text: #a4afbb;
+	--nova-sidebar-brand-link-text: #e7edf1;
+	--nova-sidebar-brand-link-active-bg: #fff;
+	--nova-sidebar-brand-link-active-text: #242e3c;
+	--nova-sidebar-brand-link-hover-bg: color-mix(in srgb, #fff 10%, transparent);
+	--nova-sidebar-bg: var(--nova-sidebar-brand-bg);
+	--nova-sidebar-text: var(--nova-sidebar-brand-link-text);
+	--nova-sidebar-label-text: var(--nova-sidebar-brand-label-text);
+	--nova-sidebar-link-text: var(--nova-sidebar-brand-link-text);
+	--nova-sidebar-link-hover-bg: var(--nova-sidebar-brand-link-hover-bg);
+	--nova-sidebar-link-hover-text: var(--nova-sidebar-brand-link-text);
+	--nova-sidebar-link-active-bg: var(--nova-sidebar-brand-link-active-bg);
+	--nova-sidebar-link-active-text: var(--nova-sidebar-brand-link-active-text);
+	--nova-sidebar-badge-bg: var(--nova-sidebar-brand-link-hover-bg);
+	--nova-sidebar-badge-color: var(--nova-sidebar-brand-link-text);
+	width: 259px;
+	max-width: min(100vw, 259px);
+	background: var(--nova-sidebar-bg);
+	border-right: none;
+	border-radius: 0;
+}
+
+/* Decorative artwork: absolute, full height, natural width, behind
+   everything, non-interactive and non-selectable. */
+.nova-sidebar--brand .nova-sidebar__brand-image {
+	position: absolute;
+	top: 0;
+	right: 0;
+	z-index: 0;
+	height: 100%;
+	width: auto;
+	pointer-events: none;
+	user-select: none;
+}
+
+.nova-sidebar--brand > * {
+	position: relative;
+	z-index: 1;
+}
+
+/* 227px items on the 259px rail: 16px gutters, 36px rows, 8px icon gap. */
+.nova-sidebar--brand .nova-sidebar__nav {
+	gap: 16px;
+}
+
+.nova-sidebar--brand .nova-sidebar__group {
+	gap: 8px;
+}
+
+.nova-sidebar--brand .nova-sidebar__group-label,
+.nova-sidebar--brand .nova-sidebar__group-toggle {
+	padding: 0;
+	letter-spacing: 0;
+	line-height: 2;
+	text-transform: uppercase;
+}
+
+/* Room for a focus ring drawn inside the toggle, taken back by the margin so the label stays flush with the links. The
+   scroll box clips at its own edge, so it widens by the same amount and takes it back too: nothing moves, and the
+   ring is drawn clear of the first letter instead of over it. */
+.nova-sidebar--brand .nova-sidebar__content {
+	padding-inline: 8px;
+	margin-inline: -8px;
+}
+
+.nova-sidebar--brand .nova-sidebar__group-toggle {
+	padding-inline: 8px;
+	margin-inline: -8px;
+	width: calc(100% + 16px);
+}
+
+.nova-sidebar--brand .nova-sidebar__group-label-icon {
+	width: 16px;
+	height: 16px;
+}
+
+.nova-sidebar--brand .nova-sidebar__link {
+	gap: 8px;
+	min-height: 36px;
+	padding: 8px 16px;
+}
+
+/* Image-only header: the brand mark carries the identity, no title text.
+   Figma size: 130px wide, 66px tall. */
+.nova-sidebar--brand .nova-sidebar__header-logo img,
+.nova-sidebar--brand .nova-sidebar__header-logo svg {
+	width: 130px;
+	max-width: 100%;
+	height: 66px;
+	object-fit: contain;
+}
+
+/* Chevron points up while open, matching the primary rail. */
+.nova-sidebar--brand .nova-sidebar__group-toggle .nova-sidebar__group-label-icon {
+	transform: rotate(180deg);
+}
+
+.nova-sidebar--brand
+.nova-sidebar__group-toggle[aria-expanded="false"]
+.nova-sidebar__group-label-icon {
+	transform: rotate(0deg);
+}
+
+.nova-sidebar--brand .nova-sidebar__link--active .nova-sidebar__link-badge {
+	--nova-sidebar-badge-bg: var(--nova-sidebar-brand-bg);
+	--nova-sidebar-badge-color: var(--nova-sidebar-brand-link-text);
+}
+
+.nova-sidebar--brand .nova-sidebar__collapse:hover {
+	background: var(--nova-sidebar-link-hover-bg);
+	color: var(--nova-sidebar-link-hover-text);
+}
+
+.nova-sidebar--brand .nova-sidebar__scroll-hint {
+	color: var(--nova-sidebar-link-text);
+}
+
+.nova-sidebar--brand .nova-sidebar__scroll-hint:hover {
+	color: var(--nova-sidebar-link-hover-text);
+}
+
+/* --nova-focus is --nova-primary, the rail's own background, so it is invisible here. */
+.nova-sidebar--brand .nova-sidebar__link:focus-visible,
+.nova-sidebar--brand .nova-sidebar__group-toggle:focus-visible,
+.nova-sidebar--brand .nova-sidebar__collapse:focus-visible,
+.nova-sidebar--brand .nova-sidebar__scroll-hint:focus-visible {
+	outline-color: var(--nova-sidebar-link-text);
+}
+
+.nova-sidebar--brand .nova-skeleton {
+	background: var(--nova-sidebar-link-hover-bg);
+}
+
+/* The shared shimmer is too bright on the rail, so the sweep is dimmed. */
+.nova-sidebar .nova-skeleton::after {
+	opacity: 0.35;
+}
+
+.nova-sidebar__header {
+	display: flex;
+	flex-wrap: nowrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-bottom: 20px;
+}
+
+.nova-sidebar__header-brand {
+	display: flex;
+	min-width: 0;
+	flex: 1;
+	align-items: center;
+	gap: 10px;
+}
+
+.nova-sidebar__header-logo {
+	display: inline-flex;
+	flex-shrink: 0;
+	align-items: center;
+}
+
+.nova-sidebar__header-logo img,
+.nova-sidebar__header-logo svg {
+	display: block;
+	width: var(--nova-sidebar-logo-size);
+	height: var(--nova-sidebar-logo-size);
+	object-fit: contain;
+}
+
+.nova-sidebar__header-text {
+	display: flex;
+	min-width: 0;
+	flex-direction: column;
+}
+
+.nova-sidebar__header-subtitle {
+	overflow: hidden;
+	font-size: var(--nova-text-size-xs);
+	line-height: 1.3;
+	opacity: 0.7;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.nova-sidebar__header-title {
+	overflow: hidden;
+	font-family: var(--nova-font-header);
+	font-size: var(--nova-sidebar-header-title-text-size);
+	font-weight: 700;
+	line-height: 1.2;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.nova-sidebar__collapse {
+	display: inline-flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	padding: 0;
+	border: none;
+	border-radius: calc(var(--nova-radius-base) - 2px);
+	background: transparent;
+	color: var(
+		--nova-sidebar-link-text,
+		var(--nova-sidebar-link-text, var(--nova-text-secondary))
+	);
+	cursor: pointer;
+	transition:
+		background-color 150ms ease,
+		color 150ms ease;
+}
+
+.nova-sidebar__collapse:hover {
+	background: var(--nova-hover);
+	color: var(--nova-text);
+}
+
+.nova-sidebar__collapse:active {
+	transform: scale(0.94);
+}
+
+.nova-sidebar__collapse:focus-visible {
+	outline: 2px solid var(--nova-focus);
+	outline-offset: 2px;
+}
+
+/* On a phone the control closes the drawer, so it takes the shared close look. */
+.nova-sidebar__collapse--close {
+	border-radius: 50%;
+	transition: var(--nova-close-transition);
+}
+
+.nova-sidebar:not(.nova-sidebar--primary, .nova-sidebar--brand) .nova-sidebar__collapse--close:hover {
+	background: var(--nova-close-hover-bg);
+}
+
+.nova-sidebar:not(.nova-sidebar--primary, .nova-sidebar--brand) .nova-sidebar__collapse--close:active {
+	background: var(--nova-close-active-bg);
+}
+
+/* Registered so the mask edges can transition smoothly. */
+@property --nova-sidebar-mask-top {
+	syntax: "<length>";
+	inherits: false;
+	initial-value: 0;
+}
+
+@property --nova-sidebar-mask-bottom {
+	syntax: "<length>";
+	inherits: false;
+	initial-value: 0;
+}
+
+/* Real scroll mask: a linear-gradient mask fades the content to transparent at
+   the top (once scrolled) and bottom (while more content is below). Being a
+   mask, it is background-independent — works on the solid and plain sidebars. */
+.nova-sidebar__content {
+	--nova-sidebar-mask-size: 48px;
+	--nova-sidebar-mask-top: 0px;
+	--nova-sidebar-mask-bottom: 0px;
+
+	flex: 1;
+	min-height: 0;
+	position: relative;
+	overflow-y: auto;
+	scrollbar-width: none;
+
+	mask-image: linear-gradient(
+		to bottom,
+		transparent 0,
+		#000 var(--nova-sidebar-mask-top),
+		#000
+			calc(
+				100% -
+				var(--nova-sidebar-mask-bottom)
+			),
+		transparent 100%
+	);
+	transition:
+		--nova-sidebar-mask-top 200ms ease,
+		--nova-sidebar-mask-bottom 200ms ease;
+}
+
+.nova-sidebar__content::-webkit-scrollbar {
+	display: none;
+}
+
+.nova-sidebar__content--scrolled {
+	--nova-sidebar-mask-top: var(
+		--nova-sidebar-mask-size,
+		var(--nova-sidebar-mask-size)
+	);
+}
+
+.nova-sidebar__content--more-below {
+	--nova-sidebar-mask-bottom: var(
+		--nova-sidebar-mask-size,
+		var(--nova-sidebar-mask-size)
+	);
+}
+
+.nova-sidebar__scroll-hint {
+	position: sticky;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	bottom: 0;
+	height: 28px;
+	margin-top: -5px;
+	border: none;
+	background: transparent;
+	color: var(--nova-text);
+	cursor: pointer;
+	z-index: 2;
+}
+
+.nova-sidebar__scroll-hint:hover {
+	color: var(--nova-text-secondary);
+}
+
+.nova-sidebar__footer {
+	margin-top: 24px;
+	padding-top: 16px;
+}
+
+/* Default SidebarFooter content, replaced by any child. */
+.nova-sidebar__wordmark {
+	font-family: var(--nova-font-header);
+	font-size: var(--nova-sidebar-wordmark-size);
+	font-weight: 700;
+	letter-spacing: 0.02em;
+	line-height: 1.2;
+	color: inherit;
+}
+
+.nova-sidebar--collapsed .nova-sidebar__wordmark {
+	display: none;
+}
+
+.nova-sidebar__nav {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+}
+
+.nova-sidebar__group {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.nova-sidebar__group-label,
+.nova-sidebar__group-toggle {
+	margin: 0;
+	padding: 0 12px 4px;
+	font-size: var(--nova-text-size-xs);
+	font-weight: 500;
+	letter-spacing: 0.06em;
+	color: var(
+		--nova-sidebar-label-text,
+		var(--nova-sidebar-label-text, var(--nova-text))
+	);
+}
+
+.nova-sidebar__group-toggle {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	width: 100%;
+	border: none;
+	background: transparent;
+	font-family: inherit;
+	letter-spacing: inherit;
+	text-align: left;
+	text-transform: inherit;
+	cursor: pointer;
+}
+.nova-sidebar__group-label-icon {
+	flex-shrink: 0;
+	transition: transform 200ms ease;
+}
+
+/* Chevron switches direction when the group is folded */
+.nova-sidebar__group-toggle[aria-expanded="false"]
+.nova-sidebar__group-label-icon {
+	transform: rotate(-90deg);
+}
+
+/* Drawn inside the control: the rail scrolls and the group folds, and both crop a ring drawn outside. */
+.nova-sidebar__group-toggle:focus-visible {
+	outline: 2px solid var(--nova-focus);
+	outline-offset: -2px;
+}
+
+/* Fold animation via grid-template-rows (0fr -> 1fr) so the height
+   transition is smooth. The inner wrapper clips overflow while collapsing. */
+.nova-sidebar__group-content {
+	display: grid;
+	grid-template-rows: 1fr;
+	opacity: 1;
+	visibility: visible;
+	transition:
+		grid-template-rows 220ms ease,
+		opacity 200ms ease,
+		visibility 0s linear 0s;
+}
+
+.nova-sidebar__group-content-inner {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-height: 0;
+	overflow: hidden;
+}
+
+.nova-sidebar__group-content[data-state="collapsed"] {
+	grid-template-rows: 0fr;
+	opacity: 0;
+	visibility: hidden;
+	transition:
+		grid-template-rows 220ms ease,
+		opacity 200ms ease,
+		visibility 0s linear 220ms;
+}
+
+.nova-sidebar__item {
+	display: block;
+}
+
+.nova-sidebar__link {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	width: 100%;
+	min-width: 0;
+	box-sizing: border-box;
+	padding: 10px 12px;
+	border: none;
+	border-radius: 12px;
+	background: transparent;
+	color: var(
+		--nova-sidebar-link-text,
+		var(--nova-sidebar-link-text, var(--nova-text-secondary))
+	);
+	font-family: var(--nova-sidebar-font);
+	font-size: var(--nova-text-size-base);
+	font-weight: 400;
+	line-height: 1.4;
+	text-align: left;
+	text-decoration: none;
+	cursor: pointer;
+	transition:
+		background-color 150ms ease,
+		color 150ms ease;
+}
+
+.nova-sidebar__link-icon {
+	display: inline-flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	width: 20px;
+	height: 20px;
+	color: inherit;
+}
+
+.nova-sidebar__link-label {
+	min-width: 0;
+	flex: 1;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.nova-sidebar__link-badge {
+	flex-shrink: 0;
+	max-width: 40%;
+	margin-left: auto;
+	padding: 2px 8px;
+	overflow: hidden;
+	border-radius: 999px;
+	background: var(
+		--nova-sidebar-badge-bg,
+		var(--nova-sidebar-badge-bg, var(--nova-primary))
+	);
+	color: var(
+		--nova-sidebar-badge-color,
+		var(--nova-sidebar-badge-color, var(--nova-on-primary))
+	);
+	font-size: var(--nova-sidebar-link-badge-text-size);
+	font-weight: 600;
+	line-height: 1.4;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.nova-sidebar__link--active .nova-sidebar__link-badge {
+	--nova-sidebar-badge-bg: var(--nova-hover);
+	--nova-sidebar-badge-color: var(
+		--nova-text-secondary,
+		var(--nova-text-secondary)
+	);
+}
+
+/* The active link keeps its own look on hover: `:hover` outranks the single
+   active class, so without the :not() it painted the faint hover tint over it. */
+.nova-sidebar__link:hover:not(.nova-sidebar__link--active) {
+	background: var(
+		--nova-sidebar-link-hover-bg,
+		var(--nova-sidebar-link-hover-bg, var(--nova-surface-dark))
+	);
+	color: var(
+		--nova-sidebar-link-hover-text,
+		var(--nova-sidebar-link-hover-text, var(--nova-text))
+	);
+}
+
+/* Drawn inside the link: the rail scrolls and the group folds, and both crop a ring drawn outside. */
+.nova-sidebar__link:focus-visible {
+	outline: 2px solid var(--nova-focus);
+	outline-offset: -2px;
+}
+
+.nova-sidebar__link--active {
+	background: var(
+		--nova-sidebar-link-active-bg,
+		var(--nova-sidebar-link-active-bg, var(--nova-surface-dark))
+	);
+	color: var(
+		--nova-sidebar-link-active-text,
+		var(--nova-sidebar-link-active-text, var(--nova-secondary-text))
+	);
+	font-weight: 600;
+}
+
+/* In the primary and brand rails the ring takes the rail's light text colour, and so does the active link's fill:
+   the active link's ring takes its own text colour, which is chosen to read on that fill. That colour is close to the
+   rail's, so the ring sits 2px in from the edge of the fill, or it would read as the link shrinking. */
+.nova-sidebar:is(.nova-sidebar--primary, .nova-sidebar--brand) .nova-sidebar__link--active:focus-visible {
+	outline-color: var(--nova-sidebar-link-active-text);
+	outline-offset: -4px;
+}
+
+/* Strong focus draws a 3px ring 3px outside the control with a 6px halo, which the rail's scroll box crops. Inside
+   the sidebar it is drawn inside the control instead, in the colour that reads on that control. */
+html[data-nova-focus="strong"] body .nova-sidebar :is(.nova-sidebar__link, .nova-sidebar__group-toggle, .nova-sidebar__collapse, .nova-sidebar__scroll-hint):focus-visible {
+	outline-offset: -3px !important;
+	box-shadow: inset 0 0 0 6px color-mix(in srgb, var(--nova-primary) 28%, transparent) !important;
+}
+
+html[data-nova-focus="strong"] body .nova-sidebar:is(.nova-sidebar--primary, .nova-sidebar--brand) :is(.nova-sidebar__link, .nova-sidebar__group-toggle, .nova-sidebar__collapse, .nova-sidebar__scroll-hint):focus-visible {
+	outline-color: var(--nova-sidebar-link-text) !important;
+	box-shadow: inset 0 0 0 6px color-mix(in srgb, var(--nova-sidebar-link-text) 28%, transparent) !important;
+}
+
+html[data-nova-focus="strong"] body .nova-sidebar:is(.nova-sidebar--primary, .nova-sidebar--brand) .nova-sidebar__link--active:focus-visible {
+	outline-offset: -5px !important;
+	outline-color: var(--nova-sidebar-link-active-text) !important;
+	box-shadow: inset 0 0 0 6px color-mix(in srgb, var(--nova-sidebar-link-active-text) 28%, transparent) !important;
+}
+
+/* ── Link loading shimmer ── */
+
+.nova-sidebar__link--loading {
+	cursor: default;
+	pointer-events: none;
+}
+
+.nova-sidebar__sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+/* ── Link description tooltip (portaled, so not scoped under the rail) ── */
+
+.nova-tooltip__content.nova-sidebar__link-tooltip {
+	text-align: start;
+}
+
+.nova-sidebar__link-tooltip-label {
+	display: block;
+	margin-bottom: 2px;
+	font-weight: 600;
+}
+
+.nova-sidebar__link-tooltip-description {
+	display: block;
+}
+
+.nova-sidebar__skeleton-icon {
+	width: 20px;
+	height: 20px;
+	border-radius: 4px;
+	flex-shrink: 0;
+}
+
+.nova-sidebar__skeleton-label {
+	flex: 1;
+	width: 60%;
+	height: 12px;
+	border-radius: 4px;
+}
+
+.nova-sidebar__trigger {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	min-height: 40px;
+	flex-shrink: 0;
+	margin-bottom: 16px;
+	padding: 0;
+	border: 1px solid var(--nova-border);
+	border-radius: var(--nova-radius-base);
+	background: var(--nova-bg);
+	color: var(--nova-text);
+	font-family: inherit;
+	cursor: pointer;
+	transition:
+		background-color 150ms ease,
+		border-color 150ms ease;
+}
+
+.nova-sidebar__trigger:hover {
+	background: var(--nova-hover);
+}
+
+.nova-sidebar__trigger:focus-visible {
+	outline: 2px solid var(--nova-focus);
+	outline-offset: 2px;
+}
+
+/* Paint, blur and stacking come from the shared backdrop (.nova-backdrop);
+   this adds only the button's own reset and its fade, because the drawer stays
+   mounted and toggles opacity instead of mounting and unmounting. */
+.nova-sidebar__overlay {
+	z-index: calc(var(--nova-sidebar-z) - 1);
+	display: block;
+	border: none;
+	cursor: pointer;
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 200ms ease;
+}
+
+.nova-sidebar__overlay--visible {
+	opacity: 1;
+	pointer-events: auto;
+}
+
+.nova-sidebar--mobile {
+	position: fixed;
+	top: 0;
+	left: 0;
+	z-index: var(--nova-sidebar-z);
+	width: min(280px, 100vw);
+	height: 100dvh;
+	padding: 16px;
+	border-right: 1px solid var(--nova-border);
+	background: var(--nova-sidebar-bg);
+	box-shadow: var(--nova-shadow-lg);
+	transform: translateX(-100%);
+	transition: transform 200ms ease;
+}
+
+.nova-sidebar--mobile.nova-sidebar--primary {
+	border-right: none;
+}
+
+.nova-sidebar--mobile.nova-sidebar--mobile-open {
+	transform: translateX(0);
+}
+
+.nova-sidebar--mobile .nova-sidebar__link {
+	min-height: 40px;
+}
+
+.nova-sidebar--collapsed {
+	width: 72px;
+	max-width: 72px;
+	padding: 20px 12px;
+}
+
+.nova-sidebar--brand.nova-sidebar--collapsed {
+	width: 72px;
+	max-width: 72px;
+}
+
+.nova-sidebar--brand.nova-sidebar--collapsed .nova-sidebar__brand-image {
+	display: none;
+}
+
+.nova-sidebar--brand.nova-sidebar--collapsed .nova-sidebar__header {
+	justify-content: center;
+}
+
+.nova-sidebar--collapsed .nova-sidebar__header {
+	justify-content: center;
+}
+
+.nova-sidebar--collapsed .nova-sidebar__header-brand {
+	display: none;
+}
+
+.nova-sidebar--collapsed .nova-sidebar__group-label,
+.nova-sidebar--collapsed .nova-sidebar__link-label,
+.nova-sidebar--collapsed .nova-sidebar__link-badge,
+.nova-sidebar--collapsed .nova-sidebar__skeleton-label,
+.nova-sidebar--collapsed .nova-sidebar__footer {
+	display: none;
+}
+
+.nova-sidebar--collapsed .nova-sidebar__link {
+	justify-content: center;
+	padding-inline: 10px;
+}
+
+@media (width >= 769px) {
+	.nova-sidebar:not(.nova-sidebar--mobile) {
+		position: sticky;
+		top: 24px;
+		align-self: start;
+		padding: 20px 16px;
+		border-radius: var(
+			--nova-panel-radius,
+			var(--nova-panel-radius, var(--nova-radius-2xl))
+		);
+		background: var(--nova-sidebar-bg);
+		transition:
+			width 200ms ease,
+			max-width 200ms ease,
+			padding 200ms ease;
+	}
+
+	/* Plain override must live inside the media query to beat the base
+     desktop background/border-radius above. */
+	.nova-sidebar.nova-sidebar--plain:not(.nova-sidebar--mobile) {
+		background: var(--nova-sidebar-bg);
+		border-right: 1px solid var(--nova-border);
+		border-radius: 0;
+	}
+
+	/* Must beat the base desktop border-radius, as with plain above. */
+	.nova-sidebar.nova-sidebar--primary:not(.nova-sidebar--mobile) {
+		background: var(--nova-sidebar-bg);
+		border-right: none;
+		border-radius: 0;
+	}
+
+	/* Brand rail is full-bleed like primary. */
+	.nova-sidebar.nova-sidebar--brand:not(.nova-sidebar--mobile) {
+		width: 259px;
+		max-width: min(100vw, 259px);
+		background: var(--nova-sidebar-bg);
+		border-right: none;
+		border-radius: 0;
+	}
+
+	/* Collapsed wins over the brand width. */
+	.nova-sidebar.nova-sidebar--brand.nova-sidebar--collapsed:not(.nova-sidebar--mobile) {
+		width: 72px;
+		max-width: 72px;
+	}
+
+	/* No room for artwork on the icon rail. */
+	.nova-sidebar.nova-sidebar--brand.nova-sidebar--collapsed .nova-sidebar__brand-image {
+		display: none;
+	}
+
+	/* Hide the auto-injected brand row on desktop. The plain `Sidebar`
+     mirrors the sibling `AppHeader`'s `AppHeaderBranding` into this row on
+     mobile (where the sidebar becomes a drawer); on desktop the brand is
+     already in `AppHeaderBranding`, so this stays hidden. */
+	.nova-sidebar__header--mobile-only {
+		display: none;
+	}
+}
+
+@media (width <= 768px) {
+	.nova-sidebar:not(.nova-sidebar--mobile) {
+		position: fixed;
+		top: 0;
+		left: 0;
+		z-index: var(--nova-sidebar-z);
+		width: min(280px, 100vw);
+		height: 100dvh;
+		padding: 16px;
+		border-right: 1px solid var(--nova-border);
+		background: var(--nova-sidebar-bg);
+		box-shadow: var(--nova-shadow-lg);
+		transform: translateX(-100%);
+		transition: transform 200ms ease;
+	}
+
+	.nova-sidebar--primary:not(.nova-sidebar--mobile) {
+		border-right: none;
+	}
+
+	.nova-sidebar--brand:not(.nova-sidebar--mobile) {
+		width: min(259px, 100vw);
+		border-right: none;
+	}
+
+	.nova-sidebar:not(.nova-sidebar--mobile).nova-sidebar--mobile-open {
+		transform: translateX(0);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.nova-sidebar,
+	.nova-sidebar__overlay {
+		transition: none;
+	}
+
+	.nova-sidebar__group-content {
+		transition: none;
+	}
+}

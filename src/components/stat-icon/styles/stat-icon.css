@@ -1,0 +1,23 @@
+.nova-stat-icon {
+  flex-shrink: 0;
+}
+
+.nova-stat-icon--neutral {
+  color: var(--nova-text-secondary);
+}
+
+.nova-stat-icon--info {
+  color: var(--nova-info);
+}
+
+.nova-stat-icon--success {
+  color: var(--nova-success);
+}
+
+.nova-stat-icon--warning {
+  color: var(--nova-warning);
+}
+
+.nova-stat-icon--error {
+  color: var(--nova-error);
+}

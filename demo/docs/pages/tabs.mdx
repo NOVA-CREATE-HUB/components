@@ -1,0 +1,223 @@
+export const meta = {
+  title: "Tabs",
+  description: "Tabbed panels",
+  category: "Components",
+  keywords: ["tabs", "tabbed panels", "segmented control", "pill tabs", "line tabs"],
+  since: "1.5.0",
+  status: "stable",
+  related: ["table"],
+  import: "@nova-create-hub/components",
+};
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { TabsPreview } from "../previews/code/TabsPreview";
+import { TabsLinePreview } from "../previews/code/TabsLinePreview";
+import { TabsPillExample } from "../previews/examples/tabs-pill.example";
+import { TabsFlatPreview } from "../previews/code/TabsFlatPreview";
+import { TabsFlatPrimaryPreview } from "../previews/code/TabsFlatPrimaryPreview";
+import { TableTabsFilterPreview } from "../previews/code/TableTabsFilterPreview";
+
+import tabsSource from "../previews/examples/tabs.example.tsx?raw";
+import tabsLineSource from "../previews/examples/tabs-line.example.tsx?raw";
+import tabsPillSource from "../previews/examples/tabs-pill.example.tsx?raw";
+import tabsFlatSource from "../previews/examples/tabs-flat.example.tsx?raw";
+import tabsFlatPrimarySource from "../previews/examples/tabs-flat-primary.example.tsx?raw";
+import tableTabsFilterSource from "../previews/examples/table-tabs-filter.example.tsx?raw";
+
+# Tabs
+
+Compound tabs primitives built on `@radix-ui/react-tabs`. Compose a `Tabs` root with `TabsList`, `TabsTrigger`, and `TabsContent` to switch between related panels with accessible keyboard support.
+
+## Example
+
+<ExampleTabs
+  title="Settings tabs"
+  preview={<TabsPreview />}
+  code={tabsSource}
+/>
+
+## Line variant
+
+Use `variant="line"` on `Tabs` for an underline indicator instead of the default flat-primary bar.
+
+<ExampleTabs
+  title="Line tabs"
+  preview={<TabsLinePreview />}
+  code={tabsLineSource}
+/>
+
+
+## Pill variant
+
+Use `variant="pill"` on `Tabs` for a pill-style indicator instead of the default flat-primary bar.
+
+<ExampleTabs
+  title="Pill tabs"
+  preview={<TabsPillExample />}
+  code={tabsPillSource}
+/>
+
+
+## Flat variant
+
+`variant="flat"` is a soft bar with a sliding white pill and no dividers. Counts beside labels are consumer content (a plain span, as below).
+
+<ExampleTabs
+  title="Flat tabs"
+  preview={<TabsFlatPreview />}
+  code={tabsFlatSource}
+/>
+
+
+## Flat-primary variant
+
+`variant="flat-primary"` is the default: the flat bar with a primary-coloured active pill and on-primary label. Same shape, sliding motion and shadow as flat. Use `flat` when the tabs should sit quieter than the primary pill.
+
+<ExampleTabs
+  title="Flat-primary tabs"
+  preview={<TabsFlatPrimaryPreview />}
+  code={tabsFlatPrimarySource}
+/>
+
+
+## Tabs as a table filter
+
+A common pattern: status tabs ("All" / "Active" / "Pending") act as a segment filter over a
+single shared `Table` — one `TableContent` instance whose `data` is filtered by the active tab,
+not a separate table per tab (see [Table's panel variant](/docs/table) for the separate-table-per-tab
+pattern instead).
+
+<ExampleTabs
+  title="Tabs filtering one shared table"
+  preview={<TableTabsFilterPreview />}
+  code={tableTabsFilterSource}
+/>
+
+## Components
+
+### `Tabs`
+
+Root wrapper. Supports controlled and uncontrolled selection.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `value` | `string` | — | Controlled active tab value |
+| `defaultValue` | `string` | — | Initial active tab (uncontrolled) |
+| `onValueChange` | `(value: string) => void` | — | Called when the active tab changes |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Layout direction |
+| `activationMode` | `"automatic" \| "manual"` | `"automatic"` | Whether focus activates a tab |
+| `variant` | `TabsVariant` | `"flat-primary"` | Visual style (`flat-primary`, `flat`, `line`, `pill`, or `default`, the original enclosed bar) |
+| `classNames` | `TabsClassNames` | — | Part-level class overrides |
+| `className` | `string` | — | Merged onto the root |
+| `children` | `ReactNode` | — | `TabsList` and `TabsContent` items |
+
+### `TabsList`
+
+Container for tab triggers. Renders a `tablist` landmark.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `classNames` | `TabsListClassNames` | — | Part-level class overrides |
+| `className` | `string` | — | Merged onto the list |
+| `children` | `ReactNode` | — | `TabsTrigger` items |
+
+Also accepts Radix `Tabs.List` props such as `loop`.
+
+### `TabsTrigger`
+
+Individual tab button. Must be rendered inside `TabsList`.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `value` | `string` | — | Tab value matching a `TabsContent` (required) |
+| `disabled` | `boolean` | `false` | Disables this tab |
+| `classNames` | `TabsTriggerClassNames` | — | Part-level class overrides |
+| `className` | `string` | — | Merged onto the trigger |
+| `children` | `ReactNode` | — | Tab label |
+
+### `TabsContent`
+
+Panel shown when its matching trigger is active.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `value` | `string` | — | Tab value matching a `TabsTrigger` (required) |
+| `forceMount` | `boolean` | — | Keep content mounted when inactive |
+| `classNames` | `TabsContentClassNames` | — | Part-level class overrides |
+| `className` | `string` | — | Merged onto the panel |
+| `children` | `ReactNode` | — | Panel content |
+
+## Types
+
+### `TabsProps`
+
+Props for `Tabs`. Extends Radix root props with `variant`, `classNames`, and `className`.
+
+### `TabsListProps`
+
+Props for `TabsList`. Extends Radix list props with `classNames` and `className`.
+
+### `TabsTriggerProps`
+
+Props for `TabsTrigger`. Extends Radix trigger props with `classNames` and `className`.
+
+### `TabsContentProps`
+
+Props for `TabsContent`. Extends Radix content props with `classNames` and `className`.
+
+### `TabsVariant`
+
+`"default" | "line" | "pill" | "flat" | "flat-primary"`: visual style for the tab bar and triggers.
+
+### `TabsClassNames`
+
+| Key | Applied to |
+|-----|------------|
+| `root` | Root wrapper (`.nova-tabs`) |
+
+### `TabsListClassNames`
+
+| Key | Applied to |
+|-----|------------|
+| `list` | Tab list (`.nova-tabs__list`) |
+| `indicator` | Sliding line indicator (`.nova-tabs__indicator`; line variant only) |
+
+### `TabsTriggerClassNames`
+
+| Key | Applied to |
+|-----|------------|
+| `trigger` | Tab button (`.nova-tabs__trigger`) |
+
+### `TabsContentClassNames`
+
+| Key | Applied to |
+|-----|------------|
+| `content` | Tab panel (`.nova-tabs__content`) |
+
+## Notes
+
+- Each `TabsTrigger` `value` must match exactly one `TabsContent` `value`.
+- Radix handles keyboard navigation (arrow keys, Home, End) and ARIA roles (`tablist`, `tab`, `tabpanel`).
+- `variant="line"` uses a sliding indicator that moves between active triggers (bottom underline horizontally, right-edge bar vertically); indicator motion is disabled when `prefers-reduced-motion: reduce` is set.
+- `variant="pill"` uses a pill-style indicator that slides between active triggers with a shared pill-shaped container; indicator motion is disabled when `prefers-reduced-motion: reduce` is set.
+- `variant="flat"` renders a soft bar with a sliding white pill and no dividers. Pass `variant="default"` for the original enclosed tab bar.
+- `variant="flat-primary"` (the default) is flat with a primary-coloured active pill. Both flat variants inset the pill 6px from the bar and give it `--nova-shadow-soft`, the lightest shadow in the scale; override it with `--nova-tabs-flat-shadow`.
+- A `Badge` (a count, for example) inside a `flat-primary` tab turns light with primary text while its tab is active, so it stays readable on the primary pill. Give every tab the same badge variant, such as `outline`; the active one is restyled for you.
+- The tab bar and its content are one section gap apart (`--nova-app-layout-body-gap`, the value `PageSection` spaces sections by; 24px outside an `AppLayout`), for every variant. Render the content in `TabsContent` inside `Tabs` rather than as a sibling, so the gap applies.
+- Active panels fade and slide in briefly when switching tabs; animation is disabled when `prefers-reduced-motion: reduce` is set.
+- Base `nova-*` classes are always applied; `classNames` and `className` append consumer classes for Tailwind utilities.
+
+## CSS Custom Properties
+
+These tokens allow overriding pill visual values at any level (consumer project, page, or inline).
+
+| Token | Default | Description |
+|-------|---------|-------------|
+| `--nova-tabs-font` | `var(--nova-font-body)` | Font family override for the tabs root and triggers |
+| `--nova-tabs-pill-radius` | `9999px` | Border-radius of pill triggers, the active indicator, and the pill list container. Set to a smaller value (e.g. `8px`) for a softer pill. |
+| `--nova-tabs-pill-gap` | `6px` | Gap and padding between pill items and around the pill list. |
+
+
+## Narrow layouts
+
+Horizontal tab lists stay within the available width and scroll horizontally. Tab labels retain their width, and the active indicator stays aligned after scrolling.

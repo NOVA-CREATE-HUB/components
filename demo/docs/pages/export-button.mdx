@@ -1,0 +1,134 @@
+export const meta = {
+  title: "ExportButton",
+  description: "Export tabular data to CSV, Excel, or PDF",
+  category: "Components",
+  keywords: ["export", "download", "csv", "excel", "xlsx", "pdf", "print", "report"],
+  since: "2.1.0",
+  status: "stable",
+  related: ["table", "button"],
+  import: "@nova-create-hub/components",
+};
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { ExportButtonPreview } from "../previews/code/ExportButtonPreview";
+import { ExportButtonFormatsPreview } from "../previews/code/ExportButtonFormatsPreview";
+import exportButtonSource from "../previews/examples/export-button.example.tsx?raw";
+import exportButtonFormatsSource from "../previews/examples/export-button-formats.example.tsx?raw";
+
+# ExportButton
+
+A button that exports tabular `data` to CSV, Excel (`.xlsx`), or a printable PDF report, via a
+dropdown menu. Renders `<Button>` as its trigger and accepts all `Button` props alongside its own —
+pass `variant`, `size`, `loading`, etc. same as you would to `Button` directly.
+
+## Examples
+
+<ExampleTabs
+  title="With multiple formats and a filters description"
+  preview={<ExportButtonPreview />}
+  code={exportButtonSource}
+/>
+
+<ExampleTabs
+  title="Single format, custom label"
+  preview={<ExportButtonFormatsPreview />}
+  code={exportButtonFormatsSource}
+/>
+
+## Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `data` | `T[]` | — | Rows to export |
+| `columns` | `ExportColumn<T>[]` | — | Column `header` + `accessor` pairs — see [Types](#types) below |
+| `title` | `string` | — | Report title, shown in the PDF header and used to derive the default filename (slugified) when `filename` is omitted |
+| `filename` | `string` | slugified `title` | Base filename, before the timestamp suffix and format extension |
+| `filtersDescription` | `string` | — | Optional description of active filters (e.g. `"Active only"`) — folded into the generated filename and shown in the PDF metadata |
+| `formats` | `ExportFormat[]` | `["csv", "xlsx", "pdf"]` | Which format options appear in the dropdown menu, and in this order |
+| `label` | `ReactNode` | `"Export"` | Trigger button label, next to the download icon |
+| `side` | `"top" \| "right" \| "bottom" \| "left"` | `"bottom"` | Menu placement side |
+| `align` | `"start" \| "center" \| "end"` | `"end"` | Menu placement alignment |
+| `sideOffset` | `number` | `4` | Menu offset from the trigger |
+| `classNames` | `ExportButtonClassNames` | — | Part-level class overrides: `trigger`, `menu`, `menuItem` |
+
+Also accepts every `Button` prop except `children` and `classNames` (which `ExportButton` defines
+its own version of) — `variant` (default `"outline"`), `size` (default `"md"`), `loading`,
+`loadingLabel`, `disabled`, and any native `<button>` attribute.
+
+## Types
+
+### `ExportColumn`
+
+| Field | Type | Description |
+|-------|------|--------------|
+| `header` | `string` | Column header text — used as the CSV/Excel header cell and the PDF table header |
+| `accessor` | `(row: T) => string \| number \| null \| undefined` | Derives the cell value for a row. `null`/`undefined` renders as an empty cell. |
+
+### `ExportFormat`
+
+`"csv" | "xlsx" | "pdf"`
+
+### `ExportMeta`
+
+Only relevant if you call `exportToPdf` directly (see below) — `ExportButton` builds this for you.
+
+| Field | Type | Description |
+|-------|------|--------------|
+| `title` | `string` | Report title, shown in the PDF header |
+| `recordCount` | `number` | Optional — shown as `Records: <n>` in the PDF metadata |
+| `filters` | `string` | Optional — shown as `Filters: "<...>"` in the PDF metadata |
+| `generatedAt` | `string` | Optional pre-formatted generated-at string. Defaults to `new Date()` formatted with `toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Accra", hourCycle: "h23" })` (e.g. `"13 Jul 2026, 14:05"`) when omitted |
+
+## Using the export functions directly
+
+Don't want `ExportButton`'s `Button`-based styling — building your own trigger, a custom menu, or
+firing an export from somewhere that isn't a button at all (a keyboard shortcut, a bulk-action
+bar)? The three format functions and the filename helper it's built on are exported directly, with
+no UI attached:
+
+```ts
+import {
+  exportToCsv,
+  exportToXlsx,
+  exportToPdf,
+  formatFilenameTimestamp,
+} from "@nova-create-hub/components";
+import type { ExportColumn, ExportMeta } from "@nova-create-hub/components";
+```
+
+| Function | Signature | Behavior |
+|----------|-----------|----------|
+| `exportToCsv` | `<T>(data: T[], columns: ExportColumn<T>[], filename: string) => void` | Triggers a `.csv` file download |
+| `exportToXlsx` | `<T>(data: T[], columns: ExportColumn<T>[], filename: string) => Promise<void>` | Triggers a `.xlsx` file download |
+| `exportToPdf` | `<T>(data: T[], columns: ExportColumn<T>[], filename: string, meta: ExportMeta) => Promise<void>` | Downloads a PDF directly; await it to handle generation failures. Embedded Noto Sans covers Ghanaian names and currency symbols. |
+| `formatFilenameTimestamp` | `(date: Date) => string` | The same `YYYY-MM-DD_HHmm` suffix `ExportButton` appends to every filename — kept filesystem-safe and locale-independent on purpose (unlike the human-facing PDF timestamp above, this one is never meant to be pretty) |
+
+None of the three format functions append the filename suffix or slugify anything for you —
+that's `ExportButton`'s own convenience layer. Calling them directly, you own the full filename:
+
+```tsx
+import { exportToCsv, formatFilenameTimestamp } from "@nova-create-hub/components";
+import type { ExportColumn } from "@nova-create-hub/components";
+
+interface Member {
+  name: string;
+  email: string;
+}
+
+const columns: ExportColumn<Member>[] = [
+  { header: "Name", accessor: (row) => row.name },
+  { header: "Email", accessor: (row) => row.email },
+];
+
+function handleExport(members: Member[]) {
+  exportToCsv(members, columns, `members-${formatFilenameTimestamp(new Date())}.csv`);
+}
+```
+
+## Notes
+
+- **CSV**: comma-separated, UTF-8 with a BOM (so Excel opens accented/non-Latin characters correctly), values containing a comma/quote/newline are quoted per the CSV spec.
+- **Excel**: a single-sheet `.xlsx` workbook (via the `write-excel-file` optional peer: `npm install write-excel-file`) with column widths sized to each header's length (minimum 12 characters). `exportToXlsx` is async, so `await` it.
+- **PDF**: downloads a real PDF with the title, record count, filters and data table. It works when popups are blocked. Embedded Noto Sans regular and bold preserve Ghanaian names and currency symbols; the fonts load on demand. `exportToPdf` is async, so await it to handle a generation failure.
+- Every format shares the same generated filename: `<filename-or-slugified-title>[-<slugified-filtersDescription>]-<YYYY-MM-DD_HHmm>.<ext>`.
+- `data`/`columns` are read at click time — `ExportButton` doesn't cache or transform them, so exports always reflect whatever `data` the component currently has (e.g. the same filtered/sorted rows the consumer is showing in a `Table`).

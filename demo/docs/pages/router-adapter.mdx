@@ -1,0 +1,171 @@
+export const meta = {
+  title: "RouterAdapter",
+  description: "Framework-agnostic router abstraction for Next.js and react-router compatibility",
+  category: "Guide",
+  keywords: ["router adapter", "next.js", "react router", "routing abstraction"],
+  since: "1.22.0",
+  status: "guide",
+  related: ["hooks", "sidebar"],
+};
+
+# RouterAdapter
+
+The library provides a `RouterAdapter` abstraction that decouples components and hooks from the host app's router. This allows the library to work with **react-router-dom** (default) and **Next.js App Router** (via `@nova-create-hub/components/next`) without changing consumer code.
+
+## How it works
+
+Seven files previously imported `react-router-dom` directly:
+
+- `useTableFilter`, `useTablePagination`, `useTableState`
+- `TableSearch`, `TableFilter`, `TablePagination`
+- `SidebarLink`, `AppLayoutInner`
+
+These now call `getRouterAdapter()` at the top of their function, which returns search params and a `Link` component from whichever framework is active.
+
+The adapter is injected at **module load time** by the entry point:
+
+| Entry | Adapter | Router |
+|-------|---------|--------|
+| `@nova-create-hub/components` | react-router-dom | Required |
+| `@nova-create-hub/components/next` | Context-only | Provider required |
+
+## New exports
+
+| Export | Type | Description |
+|--------|------|-------------|
+| `RouterAdapterProvider` | Component | Wraps the app with a custom adapter value |
+| `useNextRouterAdapter` | Hook | Creates a `RouterAdapterValue` from Next.js hooks |
+
+Types: `RouterAdapterValue`, `RouterSearchParams`, `RouterLinkComponent`.
+
+## react-router (default, zero change)
+
+Existing consumers need **no changes**. The default entry keeps using react-router-dom internally:
+
+```tsx
+import {
+  useTableState,
+  TablePagination,
+  SidebarLink,
+} from "@nova-create-hub/components";
+
+// Works exactly as before — no new wrappers needed
+```
+
+## Next.js App Router
+
+Import the `/next` subpath and wrap your app with `RouterAdapterProvider`:
+
+```tsx
+// app/providers.tsx
+"use client";
+import {
+  RouterAdapterProvider,
+  useNextRouterAdapter,
+} from "@nova-create-hub/components/next";
+
+export function Providers({ children }) {
+  const adapter = useNextRouterAdapter();
+  return (
+    <RouterAdapterProvider value={adapter}>
+      {children}
+    </RouterAdapterProvider>
+  );
+}
+```
+
+Wrap your root layout:
+
+```tsx
+// app/layout.tsx
+import "@nova-create-hub/components/style.css";
+import { Providers } from "./providers";
+import { ThemeProvider } from "@nova-create-hub/components/next";
+
+export default function RootLayout({ children }) {
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <body>
+        <Providers>
+          <ThemeProvider defaultTheme="system">
+            {children}
+          </ThemeProvider>
+        </Providers>
+      </body>
+    </html>
+  );
+}
+```
+
+All components and hooks now use Next.js's `useSearchParams` and `next/link` under the hood:
+
+```tsx
+// app/students/page.tsx
+"use client";
+import { useTableState, Table, TablePagination } from "@nova-create-hub/components/next";
+
+export default function StudentsPage() {
+  const table = useTableState({ defaultPageSize: 20 });
+  return (
+    <Table>
+      <TablePagination totalPages={10} totalItems={200} />
+    </Table>
+  );
+}
+```
+
+## Installing in Next.js
+
+```bash
+npm install @nova-create-hub/components next
+```
+
+`next` is an optional peer dependency — it is only needed if you use the `/next` subpath.
+
+## Custom adapters
+
+Use the router-neutral entry with per-component imports. It imports neither React Router nor Next.js. React Router is an optional peer, required only by the root entry's default adapter or the `react-router` entry.
+
+```tsx
+import { RouterAdapterProvider, type RouterAdapterValue } from "@nova-create-hub/components/router-adapter";
+import { SidebarLink } from "@nova-create-hub/components/sidebar";
+import { Table, TablePagination } from "@nova-create-hub/components/table";
+import "@nova-create-hub/components/components-only.css";
+
+<RouterAdapterProvider value={adapter}>
+  <App />
+</RouterAdapterProvider>
+```
+
+You can also write a custom adapter for other routers by implementing the `RouterAdapterValue` interface and passing it to `RouterAdapterProvider`:
+
+```tsx
+import {
+  RouterAdapterProvider,
+  type RouterAdapterValue,
+} from "@nova-create-hub/components/router-adapter";
+
+const myAdapter: RouterAdapterValue = {
+  searchParams: new URLSearchParams(),
+  setSearchParams: (next, options) => {
+    // custom URL update logic
+  },
+  Link: ({ to, className, children }) => (
+    <a href={to} className={className}>
+      {children}
+    </a>
+  ),
+};
+
+<RouterAdapterProvider value={myAdapter}>
+  <App />
+</RouterAdapterProvider>
+```
+
+### Coordination flags
+
+Tables compose their URL writes so that several writes in one tick all land. Two optional fields tell them how an adapter behaves:
+
+- `chainsUpdaters: true`: `setSearchParams` chains updaters over writes already queued, as React's `setState` does. Table writes then reach it as updaters, so a write the adapter itself queued in the same tick is kept. Unset, tables hand over finished params, and a same-tick write the adapter made through its own setter is replaced.
+- Return `false` from `setSearchParams` when the adapter refuses a write, for example a guard dropping a write from a table that has gone, so tables do not build the next write on it.
+- `sharesRouterLocation: false`: for an adapter injected with `setRouterAdapter` under a react-router router whose params come from its own store, not the router's location. Unset or `true`, its table writes share the router's coordination (pending navigations, blockers and resets), which is right for any adapter built on `useSearchParams` or on `useReactRouterAdapter`, whose value already declares it.

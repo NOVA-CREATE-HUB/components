@@ -1,0 +1,91 @@
+/* MetricCards: a grid of `columns` equal columns at most. With fewer cards
+   than that the cards share the row (the component caps the count); with
+   more, every row keeps the column width and the last row is left short.
+   Tablet and phone cap the columns at 2 and 1. */
+.nova-metric-cards {
+  --nova-metric-cards-gap: 16px;
+  --nova-metric-cards-cols: var(--nova-metric-cards-columns, 4);
+  --nova-metric-cards-stagger: 70ms;
+
+  display: grid;
+  grid-template-columns: repeat(var(--nova-metric-cards-cols), minmax(0, 1fr));
+  gap: var(--nova-metric-cards-gap);
+}
+
+/* Default: the grid is a panel Card (tinted, shadowed, padded by the Card);
+   only the gap and the larger corner are set here. */
+.nova-metric-cards--default {
+  --nova-metric-cards-gap: 20px;
+
+  border-radius: var(--nova-radius-2xl);
+}
+
+@media (width <= 1200px) {
+  .nova-metric-cards {
+    --nova-metric-cards-cols: min(var(--nova-metric-cards-columns, 4), 2);
+  }
+}
+
+@media (width <= 768px) {
+  .nova-metric-cards {
+    --nova-metric-cards-cols: 1;
+  }
+
+  .nova-metric-cards--default {
+    --nova-metric-cards-gap: 12px;
+    --nova-card-padding: 12px;
+  }
+}
+
+/* Entrance: each tile fades up one after another. The step is tunable with
+   --nova-metric-cards-stagger; tiles past the eighth share the last delay. */
+@keyframes nova-metric-cards-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.nova-metric-cards > * {
+  --nova-metric-cards-index: 0;
+
+  animation: nova-metric-cards-in 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(
+    var(--nova-metric-cards-stagger) *
+      var(--nova-metric-cards-index)
+  );
+}
+
+.nova-metric-cards > :nth-child(2) {
+  --nova-metric-cards-index: 1;
+}
+
+.nova-metric-cards > :nth-child(3) {
+  --nova-metric-cards-index: 2;
+}
+
+.nova-metric-cards > :nth-child(4) {
+  --nova-metric-cards-index: 3;
+}
+
+.nova-metric-cards > :nth-child(5) {
+  --nova-metric-cards-index: 4;
+}
+
+.nova-metric-cards > :nth-child(6) {
+  --nova-metric-cards-index: 5;
+}
+
+.nova-metric-cards > :nth-child(7) {
+  --nova-metric-cards-index: 6;
+}
+
+.nova-metric-cards > :nth-child(n + 8) {
+  --nova-metric-cards-index: 7;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-metric-cards > * {
+    animation: none;
+  }
+}

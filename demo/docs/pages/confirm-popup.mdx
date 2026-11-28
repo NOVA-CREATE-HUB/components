@@ -1,0 +1,67 @@
+export const meta = {
+  title: "ConfirmPopup",
+  description: "Centred confirmation over the page, driven by props: title, description, trigger, confirm and cancel",
+  category: "Components",
+  keywords: ["confirm", "confirmation", "yes no", "are you sure", "delete confirmation", "destructive", "popup", "dialog", "one-off input"],
+  since: "2.4.4",
+  status: "stable",
+  related: ["popup", "modal", "dialog", "button"],
+  import: "@nova-create-hub/components",
+};
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { ConfirmPopupPreview } from "../previews/code/ConfirmPopupPreview";
+import confirmPopupSource from "../previews/examples/confirm-popup.example.tsx?raw";
+
+# ConfirmPopup
+
+A confirmation centred over the whole page, on a dimmed and blurred backdrop. It is driven entirely by props: there is nothing to compose. Use it for one-off yes/no decisions, confirmations (including destructive ones), and a single input such as a reason. For anything with its own form, use [`Modal`](/docs/modal); for something bigger, send the user to a full-screen page.
+
+It uses [`Modal`](/docs/modal) with the confirm and cancel buttons built in (`confirmLabel`, `onConfirm`, `destructive`, an async `onConfirm` that keeps the button loading), so it looks and behaves the same: centred, on a dimmed backdrop.
+
+```tsx
+<ConfirmPopup
+  trigger={<Button variant="destructive">Delete user</Button>}
+  title="Delete Ama Serwaa?"
+  description="This removes the account and cannot be undone."
+  destructive
+  confirmLabel="Delete user"
+  onConfirm={deleteUser}
+/>
+```
+
+## Example
+
+<ExampleTabs
+  title="Confirmations"
+  preview={<ConfirmPopupPreview />}
+  code={confirmPopupSource}
+/>
+
+## Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `title` | `ReactNode` | - | The question or statement. Required: it also names the dialog for screen readers |
+| `description` | `ReactNode` | - | Supporting sentence under the title |
+| `children` | `ReactNode` | - | Optional body between the description and the buttons, such as a reason field |
+| `trigger` | `ReactNode` | - | The element that opens it, used as given (no wrapper). Omit it and control `open` yourself |
+| `open` / `defaultOpen` / `onOpenChange` | | | Controlled and uncontrolled open state |
+| `destructive` | `boolean` | `false` | Makes the confirm button the destructive style |
+| `confirmLabel` | `ReactNode` | `"Confirm"` | Confirm button text |
+| `cancelLabel` | `ReactNode \| null` | `"Cancel"` | Cancel button text. `null` gives a single-button popup |
+| `onConfirm` | `() => void \| Promise` | - | Runs on confirm, then the popup closes. A returned promise shows a loading button until it settles, and the popup stays open if it rejects |
+| `onCancel` | `() => void` | - | Runs on cancel |
+| `confirmDisabled` | `boolean` | `false` | Disables confirm, e.g. until a required field is filled |
+| `actions` | `ModalAction[]` | - | Replaces the confirm and cancel buttons with your own semantic list (`{ label, variant, onClick, ... }`) |
+| `showCloseButton` | `boolean` | `true` | The close (x) button in the corner |
+| `classNames` | `ConfirmPopupClassNames` | - | `overlay`, `content`, `header`, `title`, `description`, `body`, `footer`, `close` overrides |
+| `className` | `string` | - | Merged onto the panel |
+
+## Notes
+
+- A destructive popup is `destructive`; you never pick the button style yourself. A regular confirmation leaves it off.
+- To block confirm until something is entered, keep the input's value in your own state and pass `confirmDisabled`. Reset it in `onOpenChange` when the popup closes.
+- Focus moves into the popup when it opens, Escape and the backdrop close it, and focus returns to the trigger. The backdrop is the shared dimmed and blurred layer used by every modal surface; motion is off under `prefers-reduced-motion`.
+- Do not put a `ConfirmPopup` inside something that makes its own stacking context if it has to cover the whole page: it renders in a portal on `document.body`, so it covers everything.
+- Base `nova-*` classes are always applied; `classNames` and `className` append consumer classes for Tailwind utilities.

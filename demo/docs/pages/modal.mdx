@@ -1,0 +1,162 @@
+export const meta = {
+  title: "Modal",
+  description: "The dialog: always centred over the page, driven by props",
+  category: "Components",
+  keywords: ["modal", "dialog", "modal", "confirm", "form", "centred", "overlay"],
+  since: "1.7.0",
+  status: "stable",
+  related: ["popup", "confirm-popup", "sheet"],
+  import: "@nova-create-hub/components",
+};
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { ModalPreview } from "../previews/code/ModalPreview";
+import modalSource from "../previews/examples/modal.example.tsx?raw";
+
+# Modal
+
+The shared dialog opens **centred over the page** on the shared dimmed and blurred backdrop, driven by a `title`, optional `description`, body and semantic `actions`. The default is a 500px card. `size="wide"` is a 1024px card for a table or a document check. `size="max"` creates a fixed frame within a 24px viewport gutter, with a scrolling body and stable header/footer.
+
+`Modal` is supported again. It shares the frame and behaviour of [`Popup`](/docs/popup), with a separate implementation and styles. Opening belongs to the caller: use an external button or other action with `open` and `onOpenChange`. Modal has no `trigger` prop or `ModalTrigger` export. New library flows use Modal. Both exports remain available.
+
+Setting `title` is what selects this API. Without a `title`, `Modal` is the root of the supported compound parts (`ModalContent`, `ModalHeader`, ...). Prefer the props API for routine dialogs.
+
+## Example
+
+<ExampleTabs title="Review changes and a max workspace" preview={<ModalPreview />} code={modalSource} />
+
+## Opened from state
+
+Pass `open` and `onOpenChange` to open it from anywhere: a menu item, a table row, the result of a request. The body takes whatever the modal needs, here a small form.
+
+## Unsaved changes
+
+Set `preventClose` while the form holds unsaved input. The close button, Escape and the overlay then ask "Discard changes?" before closing; Keep editing returns to the form and Discard closes it. Mark a Cancel action `guarded: true` so it asks too, and leave the flag off a Save. A custom button inside the modal calls `useModal().requestClose()` for the same behaviour. `preventCloseTitle`, `preventCloseDescription`, `preventCloseConfirmLabel` and `preventCloseCancelLabel` replace the wording.
+
+## Actions
+
+Actions are semantic: `{ label, variant, onClick }`. The modal renders, styles and wires the buttons, so a destructive confirmation is just `variant: "primary-destructive"`. There is no button to build.
+
+The footer is always one row, and the buttons share it equally: one fills the whole width, two take half each, three take a third each. The modal closes after an action unless it sets `closes: false`.
+
+Actions use ButtonList ordering: cancellation comes before the primary action. Async saves should use `closes: false` and close from the caller only after success.
+
+## Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `title` | `ReactNode` | none | The heading. Setting it selects the props API |
+| `description` | `ReactNode` | none | Supporting line under the title |
+| `size` | `"default" \| "wide" \| "max"` | `"default"` | 500px card, 1024px card, or fixed viewport-bounded workspace |
+| `preventClose` | `boolean` | `false` | Ask before the close button, Escape, the overlay or a `guarded` action closes the modal |
+| `preventCloseTitle` | `ReactNode` | `"Discard changes?"` | Question in the confirmation |
+| `preventCloseDescription` | `ReactNode` | `"The changes you made will be lost."` | Sentence under the question |
+| `preventCloseConfirmLabel` | `ReactNode` | `"Discard"` | Button that closes the modal |
+| `preventCloseCancelLabel` | `ReactNode` | `"Keep editing"` | Button that returns to the form |
+| `headerActions` | `ReactNode` | none | Controls beside the title, before the close button |
+| `headerContent` | `ReactNode` | none | Interactive content below the title and description |
+| `children` | `ReactNode` | none | The body. Omit for a message-only modal |
+| `actions` | `ModalAction[]` | none | Semantic buttons, sharing the footer row equally |
+| `open` | `boolean` | unset | Controlled open state |
+| `defaultOpen` | `boolean` | `false` | Initial open state when uncontrolled |
+| `onOpenChange` | `(open: boolean) => void` | none | Called when it opens or closes, by any route (Escape, backdrop, X, an action) |
+| `showCloseButton` | `boolean` | `true` | The circled X in the corner |
+| `closeLabel` | `string` | `"Close"` | Accessible name for Close; also supported by `ModalContent` |
+| `onOpenAutoFocus` | `(event: Event) => void` | none | Override initial focus with `preventDefault()`; the opener is still remembered for focus return |
+| `backdrop` | `"dim" \| "blur"` | `"dim"` | Every modal sits on the same dimmed and blurred backdrop. `"blur"` makes a lock for a session interrupt such as idle sign-out: the page is hidden rather than only blurred, and the modal sits above toasts and menus. Escape and an outside click do not close a lock, unless the caller passes its own `onEscapeKeyDown`, `onPointerDownOutside` or `onInteractOutside` on `ModalContent`, and that handler decides. Focus leaving a modal never closes it. Use it only for a session interrupt, never for an ordinary form |
+| `aria-label` | `string` | none | Names the modal when the `title` is not plain text |
+| `classNames` | `ModalClassNames` | none | Part overrides |
+| `className` | `string` | none | Merged onto the card |
+
+### `ModalAction`
+
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
+| `label` | `ReactNode` | required | Button text |
+| `variant` | `ButtonVariant` | `"primary"` | Any `Button` variant: `"outline"` for a cancel, `"primary-destructive"` for a destructive confirm |
+| `onClick` | `() => void` | none | Runs when pressed |
+| `disabled` | `boolean` | `false` | Disables the button |
+| `loading` | `boolean` | `false` | Shows the loader |
+| `closes` | `boolean` | `true` | Close the modal after `onClick`. `false` keeps it open |
+| `guarded` | `boolean` | `false` | Close through the `preventClose` confirmation, as a Cancel does |
+
+### `useModal()`
+
+Returns `{ requestClose }` inside a modal. `requestClose()` closes it, asking first when `preventClose` is set. It throws outside a modal.
+
+### `ModalClassNames`
+
+| Key | Applied to |
+|-----|------------|
+| `overlay` | The dimmed backdrop |
+| `content` | The card (`.nova-modal`) |
+| `header` | Title and description wrapper |
+| `title` | Title |
+| `description` | Description |
+| `body` | Body wrapper |
+| `footer` | Actions row |
+| `close` | The X |
+
+## Design tokens
+
+| Token | Default | Used for |
+|-------|---------|----------|
+| `--nova-modal-width` | `500px` | Card width (clamped to `100vw - 32px` on narrow screens) |
+| `--nova-modal-max-gutter` | `24px` | Max frame inset from each viewport edge |
+| `--nova-modal-radius` | `24px` | Card corner radius |
+| `--nova-modal-padding` | `32px` | Card inner padding |
+| `--nova-modal-gap` | `24px` | Gap between header, body and footer |
+| `--nova-modal-footer-gap` | `16px` | Gap between action buttons |
+| `--nova-modal-border-width` | `1px` | Card border thickness |
+| `--nova-modal-font` | `var(--nova-font-body)` | Font family |
+| `--nova-overlay-blur` | `4px` | Blur radius of the backdrop behind every modal, popup, sheet, drawer and header popover. Without `backdrop-filter` or under `prefers-reduced-transparency` the blur drops and the dim stays; a lock uses an opaque background instead |
+| `--nova-z-lock` | `1600` | Overlay of a lock, above toasts and menus |
+| `--nova-z-lock-content` | `1601` | Content of a lock, above its overlay |
+
+## Moving from the compound parts
+
+The compound API is supported. `ModalContent` includes its portal and backdrop, so callers do not add another overlay or portal.
+
+| Before | Now |
+|--------|-----|
+| `trigger` or `ModalTrigger` | External opener with `open` and `onOpenChange` |
+| `<ModalTitle>` | `title` |
+| `<ModalDescription>` | `description` |
+| `<ModalBody>` | `children` |
+| `<ModalFooter actions={...}>` | `actions` |
+| `<ModalContent showCloseButton>` | `showCloseButton` (on by default) |
+| `ModalContent size="max"` | `size="max"` on Modal |
+| `ModalContent side`, `align`, `sideOffset`, `collisionPadding` | removed in 2.6: always centred |
+| `ModalAnchor`, `Modal modal` | removed in 2.6 |
+| `ModalPortal` | not needed |
+| `ModalFooter layout` | removed in 2.6: always one row |
+
+For bulk import and document previews, use the shared max frame. Long application forms belong on a full-screen page.
+
+## Notes
+
+- Portaled content inherits the active theme via `data-nova-theme` on `document.documentElement` when using `ThemeProvider`.
+- Escape, the backdrop and the X all close it and return focus to whatever had focus when it opened, including a modal opened from state. For another target, call `event.preventDefault()` in `onCloseAutoFocus` and focus it there.
+- It is always modal: the page behind it cannot be reached while it is open.
+- Give the `title` as plain text so the dialog is named for screen readers; for anything richer, add an `aria-label`.
+- A modal is for a decision or a short form. A long form, a multi-step flow or anything with a table belongs on its own page.
+- A lock (`backdrop="blur"`) raises `--nova-z-select`, `--nova-z-popover` and `--nova-z-dropdown` to 1650, and `--nova-z-overlay`, `--nova-z-modal`, `--nova-z-alert` and `--nova-z-alert-content` to 1700 to 1703, while it is open. A select, popover, dropdown, popup, confirmation or alert opened from its content therefore sits above it. A `--nova-z-*` override still beats that, because each layer reads the `--nova-*` name first.
+- The raise is document-wide while the lock is open. A menu that was already open when the lock mounted stays under the blur, so close open menus before opening a lock.
+- Browser support: the raise applies through a `:has()` rule (Chrome 105, Safari 15.4, Firefox 121 or later) and through a `data-nova-lock` attribute that the lock sets on `<html>` while it is open. The attribute covers browsers without `:has()`, so every browser with CSS custom properties gets the raise.
+
+## Moving to 2.6
+
+Run `npx novaui migrate --path src --write`. It makes these changes and prints a note for each one it cannot decide:
+
+- `sm`, `md` and `lg` become `default`; `xl` and `2xl` become `wide`; `full` becomes `max`. A computed size is reported for you to map.
+- `ModalOverlay` is deleted with its import. `ModalContent` draws the overlay; move any `className` it carried to `classNames.overlay`.
+- `returnFocusTo` is deleted. Focus returns to whatever had it when the modal opened.
+
+By hand:
+
+- Keep `preventClose`, `preventCloseTitle` and `preventCloseDescription`; they guard the same routes as in 2.5.0. The default description is now "The changes you made will be lost." and the buttons are Keep editing and Discard.
+- A Cancel button that clicked the close button to reach the confirmation becomes an action with `guarded: true`, or calls `useModal().requestClose()`.
+- Tests that find the close button by the name "Close modal" use "Close".
+- Remove `trigger` and `ModalTrigger`. Render the opener separately and control Modal with `open` and `onOpenChange`.
+
+The caller owns state, content and action handlers. The library owns the frame, spacing, portal, backdrop, focus trap, focus return and the unsaved-changes confirmation.

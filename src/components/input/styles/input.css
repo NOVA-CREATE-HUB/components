@@ -1,0 +1,147 @@
+/* Text input, from the Text Input [1.0] frame: a 40px box, 10px radius, soft
+   one-pixel shadow, and a two-step focus ring. The tokens live on :root so a
+   consumer theme can reach them, with a dark set below. */
+
+.nova-input,
+.nova-input-group {
+  --nova-input-font: var(--nova-font-body);
+
+  box-sizing: border-box;
+  border: 1px solid var(--nova-input-border);
+  border-radius: 10px;
+  background-color: var(--nova-input-bg);
+  box-shadow: var(--nova-input-shadow);
+  font-family: var(--nova-input-font);
+  font-size: var(--nova-text-size-base);
+  font-feature-settings: "calt" off, "liga" off;
+  letter-spacing: -0.006em;
+  line-height: 20px;
+  color: var(--nova-input-text);
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.nova-input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 10px 10px 10px 12px;
+}
+
+.nova-input::placeholder {
+  color: var(--nova-input-placeholder);
+}
+
+/* Hover: the fill steps down a shade and the text goes quiet. The border and
+   shadow stay as they were. */
+.nova-input:hover:not(:disabled, :focus-visible),
+.nova-input-group:hover:not(:has(.nova-input:disabled, .nova-input:focus-visible)) {
+  background-color: var(--nova-input-bg-hover);
+  box-shadow: none;
+  color: var(--nova-input-text-hover);
+}
+
+/* Focus: a pale border inside a white ring and a coloured one outside it. */
+.nova-input:focus-visible,
+.nova-input-group:has(.nova-input:focus-visible) {
+  outline: none;
+  border-color: var(--nova-input-border-focus);
+  box-shadow:
+    0 0 0 2px var(--nova-bg),
+    0 0 0 4px var(--nova-input-ring);
+}
+
+.nova-input--invalid,
+.nova-input[aria-invalid="true"],
+.nova-input-group:has(.nova-input[aria-invalid="true"]) {
+  border-color: var(--nova-input-error);
+}
+
+.nova-input--invalid:focus-visible,
+.nova-input[aria-invalid="true"]:focus-visible,
+.nova-input-group:has(.nova-input[aria-invalid="true"]:focus-visible) {
+  border-color: var(--nova-input-error);
+  box-shadow:
+    0 0 0 2px var(--nova-bg),
+    0 0 0 4px var(--nova-input-ring-error);
+}
+
+/* Disabled: no border, everything drawn in the faintest grey. */
+.nova-input--disabled,
+.nova-input:disabled,
+.nova-input-group:has(.nova-input:disabled) {
+  border-color: transparent;
+  background-color: var(--nova-input-disabled-bg);
+  box-shadow: none;
+  color: var(--nova-input-disabled);
+  cursor: not-allowed;
+}
+
+.nova-input:disabled::placeholder {
+  color: var(--nova-input-disabled);
+}
+
+/* With icons: the group is the box, the input inside it draws nothing. */
+.nova-input-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 10px 0 12px;
+  cursor: text;
+}
+
+.nova-input-group > .nova-input,
+.nova-input-group > .nova-input:hover:not(:disabled),
+.nova-input-group > .nova-input:focus-visible,
+.nova-input-group > .nova-input:disabled,
+.nova-input-group > .nova-input[aria-invalid="true"] {
+  flex: 1;
+  min-height: 0;
+  padding: 10px 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+}
+
+.nova-input__icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  color: var(--nova-input-icon);
+}
+
+.nova-input__icon--trailing {
+  width: auto;
+  min-width: 20px;
+  white-space: nowrap;
+}
+
+.nova-input__icon > svg {
+  width: 20px;
+  height: 20px;
+}
+
+.nova-input-group:hover:not(:has(.nova-input:disabled)) .nova-input__icon,
+.nova-input-group:has(.nova-input:focus-visible) .nova-input__icon,
+.nova-input-group:has(.nova-input:not(:placeholder-shown)) .nova-input__icon {
+  color: var(--nova-input-icon-active);
+}
+
+.nova-input-group:has(.nova-input:disabled) .nova-input__icon {
+  color: var(--nova-input-disabled);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-input,
+  .nova-input-group {
+    transition: none;
+  }
+}

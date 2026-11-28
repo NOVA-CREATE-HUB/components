@@ -1,0 +1,16 @@
+/* DashboardPage: one column of sections with the page gap between them. */
+.nova-dashboard-page {
+  --nova-dashboard-page-gap: var(--nova-app-layout-body-gap, 24px);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--nova-dashboard-page-gap);
+  min-width: 0;
+}
+
+.nova-dashboard-page__heading {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}

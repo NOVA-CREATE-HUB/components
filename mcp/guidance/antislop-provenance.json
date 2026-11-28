@@ -1,0 +1,60 @@
+{
+  "source": "Installed anti-slop skill snapshot on 2026-10-09",
+  "normalization": "Typographic dashes normalized; rule content retained. Organization and user instructions take precedence.",
+  "files": [
+    {
+      "skill": "antislop",
+      "source": "antislop/SKILL.md",
+      "sourceSha256": "64a1ff70bafbfb7a105083cdff0026a6f09baf7e19d3aa1bc3e880cf7233f90c",
+      "packagedSha256": "8582fa0087cddf81e4d502ecd8d96ca7c71c5a9b1b58c761847234e711c35a51"
+    },
+    {
+      "skill": "antislop",
+      "source": "antislop/VERSION",
+      "sourceSha256": "ce6ddda39d58fbf68b3810aa75fe22894936f20c1e62c901ae455e0bab5138df",
+      "packagedSha256": "ce6ddda39d58fbf68b3810aa75fe22894936f20c1e62c901ae455e0bab5138df"
+    },
+    {
+      "skill": "antislop-code",
+      "source": "antislop-code/SKILL.md",
+      "sourceSha256": "004933009d352710dcbea7817101d5c188474a442e3ece26a6e0c18d3223898f",
+      "packagedSha256": "004933009d352710dcbea7817101d5c188474a442e3ece26a6e0c18d3223898f"
+    },
+    {
+      "skill": "antislop-copywriting",
+      "source": "antislop-copywriting/SKILL.md",
+      "sourceSha256": "2434a6fb0603dea1e62d4c1968382def47af779bd0e43b2130edd49df41ba444",
+      "packagedSha256": "90ec4c8aee3b58717c18e96f8e9e1a8f31781956552d1595e3356f4259a362ed"
+    },
+    {
+      "skill": "antislop-human",
+      "source": "antislop-human/SKILL.md",
+      "sourceSha256": "5bc7c8e56cc79a5154eabf32469fd9f95621ac0b0faa73acd5816d56aafd5868",
+      "packagedSha256": "5bc7c8e56cc79a5154eabf32469fd9f95621ac0b0faa73acd5816d56aafd5868"
+    },
+    {
+      "skill": "antislop-human",
+      "source": "antislop-human/contrast-check.py",
+      "sourceSha256": "619cdf3da8b27f87d8e4049b4acecfe1a559b234ab2aa9cf09447c28745c3075",
+      "packagedSha256": "619cdf3da8b27f87d8e4049b4acecfe1a559b234ab2aa9cf09447c28745c3075"
+    },
+    {
+      "skill": "antislop-human",
+      "source": "antislop-human/contrast-mcp.py",
+      "sourceSha256": "2dff74f119829d81b28dd593c6fd2289d56d9301cb8e47f1b49d7c6ef03a429f",
+      "packagedSha256": "2dff74f119829d81b28dd593c6fd2289d56d9301cb8e47f1b49d7c6ef03a429f"
+    },
+    {
+      "skill": "antislop-layoutmobile",
+      "source": "antislop-layoutmobile/SKILL.md",
+      "sourceSha256": "8613395a5109f637837f5c24f0ce5e58a96df1c2567a9f7666fcaecc47ff39cd",
+      "packagedSha256": "8613395a5109f637837f5c24f0ce5e58a96df1c2567a9f7666fcaecc47ff39cd"
+    },
+    {
+      "skill": "antislop-ui",
+      "source": "antislop-ui/SKILL.md",
+      "sourceSha256": "47d9892771253f544f7eb2e40af35fd5c31407dcd8c048183bbd1de5a00a4bbe",
+      "packagedSha256": "47d9892771253f544f7eb2e40af35fd5c31407dcd8c048183bbd1de5a00a4bbe"
+    }
+  ]
+}

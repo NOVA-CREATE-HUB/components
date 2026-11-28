@@ -1,0 +1,190 @@
+export const meta = {
+  title: "Getting started",
+  description: "Installation and setup",
+  category: "Guide",
+  keywords: ["getting started", "installation", "setup", "install", "quick start"],
+  since: "1.0.0",
+  status: "guide",
+  related: ["theme", "hooks"],
+};
+
+# Getting started
+
+`@nova-create-hub/components` is a shared React library for NOVA CREATE HUB projects.
+
+## Install
+
+The package is private, published to GitHub Packages as `@nova-create-hub/components`. You install it with the GitHub CLI (`gh`). `gh` signs you in and grants the `read:packages` scope, so no token is written to any file. Reading the package needs access to the `nova-create-hub/components` repository.
+
+### Install the GitHub CLI
+
+Skip this step if `gh --version` already prints a version.
+
+| OS | Command |
+| --- | --- |
+| macOS | `brew install gh` |
+| Windows | `winget install --id GitHub.cli` |
+| Linux | Follow the [official Linux instructions](https://github.com/cli/cli/blob/trunk/docs/install_linux.md) |
+
+### Sign in and grant the package scope
+
+Check your sign-in and scopes:
+
+```bash title="terminal"
+gh auth status
+```
+
+Look for `read:packages` or `write:packages` on the **Token scopes** line. If you are not signed in, run `gh auth login`, then choose GitHub.com, HTTPS and browser login. If the scope is missing, request it:
+
+```bash title="terminal"
+gh auth refresh -h github.com -s read:packages
+```
+
+The command prints a one-time code and opens github.com. Enter the code, approve the request, and return to the terminal. If the nova-create-hub organisation requires single sign-on, GitHub also asks you to authorize the token for the organisation.
+
+### Add the registry to the project
+
+Commit this `.npmrc` to the project. It holds no secret:
+
+```ini title=".npmrc"
+@nova-create-hub:registry=https://npm.pkg.github.com
+```
+
+### Install the package
+
+Pass the token from `gh` to each command. It is set for that command only and is never written to disk:
+
+```bash title="terminal"
+env "npm_config_//npm.pkg.github.com/:_authToken=$(gh auth token)" pnpm add @nova-create-hub/components@npm:@nova-create-hub/components@latest
+```
+
+Use `@beta` instead of `@latest` to test the newest build from `dev`. Run `pnpm install` and `pnpm update @nova-create-hub/components` with the same `env` prefix. Imports stay `@nova-create-hub/components`, so existing code does not change.
+
+### For AI assistants
+
+When an AI coding agent sets this up for a user, it must:
+
+1. Run `gh auth status`. If neither `read:packages` nor `write:packages` is listed, run `gh auth refresh -h github.com -s read:packages`, show the user the one-time code it prints, and wait until the user confirms the browser approval.
+2. Run the install command above.
+3. Never print the token, write it to a file, or commit it.
+
+Requires React 18+. npm 7+ auto-installs `react` and `react-dom` as peer dependencies. Radix UI and other runtime packages are included as dependencies of `@nova-create-hub/components`.
+
+### Migrate an existing app
+
+Run the codemod after the install. It rewrites the names and props it knows, and it reports every other change it needs you to make, with the file and line.
+
+```bash title="terminal"
+pnpm exec novaui migrate            # dry run: prints every change, writes nothing
+pnpm exec novaui migrate --write    # applies the changes the dry run printed
+```
+
+The codemod covers every breaking change from 2.0.0 to the current release in your `.tsx` and `.jsx` files: it rewrites the mechanical ones and reports the rest with a file and line. It also applies the NOVA CREATE HUB Kit standards that have one right answer: no bordered cards, no `Tabs` variant, `primary-destructive` buttons, soft metric cards with no icon, and three or more table filters grouped into the popover. It never edits CSS, so a renamed or removed `--nova-*` token is yours to update; see "Removals the codemod does not cover" in the [migration guide](/docs/migration-v2). `--preserve` keeps the previous look and skips the standards.
+
+Then check the result:
+
+1. Read `git diff`. It should contain only the edits the dry run printed.
+2. Run your typecheck, lint and tests.
+3. Work through the items the codemod reported, each with its file and line.
+4. Check the app against the NOVA CREATE HUB Kit standards:
+
+   ```bash title="terminal"
+   pnpm exec novaui check             # anti-slop lint and the NOVA CREATE HUB Kit standards, with file and line
+   ```
+
+   NOVA CREATE HUB Kit is not required. Pages are built with `@nova-create-hub/components` to the same standards NOVA CREATE HUB Kit will later make easier, and `novaui check` runs those standards (one notice at the top of a page, library cards and tabs, tables in cards with named filters, soft metric cards in rows of four, searchable pickers for fetched lists, no filtering of server rows in the browser, plain copy, accessible pickers) against your code. A site that has to break a rule carries `// rules-allow: <rule-id> <reason>` on the line above.
+5. Open the app and compare it with the previous build.
+
+Run the dry run first and read it. Run `--write` only when the dry run shows the changes you expect.
+
+## Styles
+
+Component styles load automatically when you import from `@nova-create-hub/components`. For reliable styling in production, add this once in your app entry (`main.tsx` or `App.tsx`):
+
+```ts title="main.tsx"
+import "@nova-create-hub/components/style.css";
+```
+
+## Theme
+
+Wrap your app in `ThemeProvider` so all components share light, dark, or system themes:
+
+```tsx title="App.tsx"
+import { ThemeProvider } from "@nova-create-hub/components";
+
+<ThemeProvider defaultTheme="system">
+  <App />
+</ThemeProvider>
+```
+
+See the [Theme](/docs/theme) page for `useTheme()`, token reference, and controlled mode.
+
+## Basic usage
+
+```tsx title="App.tsx"
+import { BulkImportModal, ThemeProvider } from "@nova-create-hub/components";
+import "@nova-create-hub/components/style.css";
+
+<ThemeProvider defaultTheme="system">
+  <BulkImportModal
+    open={open}
+    onOpenChange={setOpen}
+    title="Import students"
+    fields={fields}
+    onComplete={(result) => console.log(result.rows)}
+  />
+</ThemeProvider>
+```
+
+## Smaller bundles
+
+`style.css` still holds everything, fonts included. To control the fonts yourself, import the two halves instead:
+
+```ts title="main.tsx"
+import "@nova-create-hub/components/components.css"; // every component style, no fonts
+import "@nova-create-hub/components/fonts.css"; // Lato, Roboto Serif and Matimo; leave out if you self-host
+```
+
+Images and fonts ship as separate files, so a page only downloads the ones it renders.
+
+To bundle one component at a time, import it from its own entry, and register the router adapter once at the app entry:
+
+```ts title="main.tsx"
+import "@nova-create-hub/components/react-router";
+import "@nova-create-hub/components/style.css";
+```
+
+```tsx
+import { Button } from "@nova-create-hub/components/button";
+import { Sidebar, SidebarLink } from "@nova-create-hub/components/sidebar";
+```
+
+Pick one import style per app. Never mix the root entry (`@nova-create-hub/components`) with per-component entries: mixing loads two copies of the React contexts, so a provider from one copy is invisible to components from the other.
+
+## Requirements
+
+- React 18+
+- A bundler that processes CSS (Vite, Webpack, etc.)
+
+## Theming
+
+All components share design tokens from `theme.css`. Use `ThemeProvider` for light, dark, and system modes — see the [Theme](/docs/theme) page.
+
+## Tips
+
+- After upgrading the package, clear Vite's dependency cache if styles look stale: `rm -rf node_modules/.vite`
+- Browse the component pages in this sidebar for previews, code examples, and props reference
+- Try the interactive [demo](/) for combined examples
+
+## Next.js imports
+
+Use `@nova-create-hub/components/next` for the Next.js component entry. It exports the Launchpad family alongside the existing Next UI components without loading React Router. Import `@nova-create-hub/components/style.css` once as before. Components that use routing read a `RouterAdapterProvider` value produced by the exported `useNextRouterAdapter` hook inside the application's client provider; Launchpad alone does not require that router provider.
+
+```tsx
+"use client";
+
+import { Button, Launchpad } from "@nova-create-hub/components/next";
+import "@nova-create-hub/components/style.css";
+```
+
+The package root remains the default React Router entry. Do not import it in a Next-only application with no React Router dependency. Existing published beta.11 consumers can import `Launchpad` from `@nova-create-hub/components/launchpad` and `Button` from `@nova-create-hub/components/button` until the complete Next entry correction is published. These are public leaf exports of the installed registry package, not unpublished source aliases.

@@ -1,0 +1,214 @@
+:root {
+  --nova-signature-ink: var(--nova-text);
+  --nova-signature-pad-radius: 12px;
+  --nova-signature-pad-bg: var(--nova-surface-card);
+  --nova-signature-line: var(--nova-border-strong);
+}
+
+/* Pad */
+
+.nova-signature-pad {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nova-signature-pad__surface {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--nova-border);
+  border-radius: var(--nova-signature-pad-radius);
+  background: var(--nova-signature-pad-bg);
+}
+
+.nova-signature-pad__canvas {
+  display: block;
+  width: 100%;
+  color: var(--nova-signature-ink);
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.nova-signature-pad--disabled .nova-signature-pad__canvas {
+  cursor: not-allowed;
+}
+
+.nova-signature-pad__placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  font-size: 12px;
+  color: var(--nova-text-muted);
+}
+
+.nova-signature-pad__baseline {
+  position: absolute;
+  right: 24px;
+  bottom: 32px;
+  left: 24px;
+  border-bottom: 1px dashed var(--nova-border);
+  pointer-events: none;
+}
+
+.nova-signature-pad__footer {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Rendered signature */
+
+.nova-signature {
+  display: inline-flex;
+  align-items: flex-end;
+  max-width: 100%;
+  color: var(--nova-signature-ink);
+}
+
+.nova-signature__image,
+.nova-signature__svg {
+  display: block;
+  max-width: 100%;
+  width: auto;
+  object-fit: contain;
+}
+
+/* Signing line */
+
+.nova-signature-block {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-family: var(--nova-font-body);
+  color: var(--nova-text);
+}
+
+.nova-signature-block__mark {
+  display: flex;
+  align-items: flex-end;
+  height: 80px;
+}
+
+.nova-signature-block__initials {
+  padding-bottom: 4px;
+  font-family: "Segoe Script", "Bradley Hand", "Brush Script MT", cursive;
+  font-size: 32px;
+  font-style: italic;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: var(--nova-signature-ink);
+}
+
+.nova-signature-block__pending {
+  font-size: 13px;
+  color: var(--nova-text-muted);
+}
+
+.nova-signature-block__line {
+  margin-top: 4px;
+  border-top: 1px solid var(--nova-signature-line);
+}
+
+.nova-signature-block__name {
+  margin: 6px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.nova-signature-block__role,
+.nova-signature-block__date {
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--nova-text-secondary);
+}
+
+.nova-signature-block__date {
+  color: var(--nova-text-muted);
+}
+
+/* Grid */
+
+.nova-signature-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.nova-signature-grid__heading {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--nova-text-muted);
+}
+
+.nova-signature-grid__empty {
+  margin: 0;
+  font-size: 13px;
+  color: var(--nova-text-muted);
+}
+
+.nova-signature-grid__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 40px 64px;
+}
+
+@media (width >= 640px) {
+  .nova-signature-grid__grid--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .nova-signature-grid__grid--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media print {
+  .nova-signature-grid__grid--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .nova-signature-grid__grid--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Popup body */
+
+.nova-signature-popup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nova-signature-popup__label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--nova-text-secondary);
+}
+
+.nova-signature-popup__saved {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nova-signature-popup__saved-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  border: 1px solid var(--nova-border);
+  border-radius: var(--nova-signature-pad-radius);
+  background: var(--nova-signature-pad-bg);
+}
+
+.nova-signature-popup__saved-actions {
+  display: flex;
+  justify-content: flex-end;
+}

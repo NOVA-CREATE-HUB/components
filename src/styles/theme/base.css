@@ -1,0 +1,241 @@
+.nova-theme {
+  color-scheme: light dark;
+  /* 2.4: the unified typeface is APPLIED at the wrapper, not only declared.
+     Components still declare (and can override) per part; this guarantees
+     every text node inside the wrapper inherits Matimo rather than the host
+     app's body font. */
+  font-family: var(--nova-font-body);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Form controls never inherit font-family from the cascade (the UA
+   stylesheet wins), so any nova class on a bare button/input/select/textarea
+   without its own declaration rendered the browser default (the Launchpad
+   tile names bug). Reset to inheritance at ZERO specificity (:where) so any
+   component class that declares a family still wins. Unscoped on purpose:
+   Radix portals mount to document.body, OUTSIDE every .nova-theme wrapper,
+   and their roots already declare the family this reset lets controls
+   inherit. */
+:where(button, input, select, textarea) {
+  font-family: inherit;
+}
+
+body {
+  background: var(--nova-main-bg);
+}
+
+/* Multiplier behind every text size, declared on :root ALONE. The sizes below are
+   also declared on .nova-theme, so putting the default here too would let that
+   wrapper reset the scale to 1 for the whole app. */
+:root {
+  --nova-text-scale: 1;
+
+  /* The typeface tokens live here on :root ALONE, never on the theme wrappers.
+     Declaring them on .nova-theme would let that wrapper's own declaration
+     beat anything INHERITED from an ancestor, which is exactly what a
+     VersionPin wrapper is ([data-nova-version="2.3"] re-stating the frozen
+     2.3 stacks). The same trap as --nova-text-scale above: direct declaration
+     beats inheritance, so the default belongs at :root only and every themed
+     subtree inherits it. novaTheme() and app-level overrides set the token on
+     their own element, which still wins over inheritance.
+
+     2.4: one unified typeface. The Matimo webfont is BUNDLED:
+     src/styles/fonts/matimo.css declares the faces and the lib build inlines
+     the woff2 files as data URIs into the published css (dist/index.css,
+     dist/next.css), so a consuming app needs no font setup at all. The
+     system stack behind it is the pre-hydration and failure fallback. The
+     2.3 stacks are frozen under the [data-nova-version="2.3"] pin in
+     src/styles/versions.css. */
+  --nova-font:
+    "Matimo", -apple-system, blinkmacsystemfont, "Segoe UI", roboto,
+    "Helvetica Neue", arial, sans-serif;
+  --nova-font-header: "Matimo", var(--nova-font);
+  --nova-font-body: "Matimo", var(--nova-font);
+}
+
+:root,
+.nova-theme {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  --nova-text-size-xs: calc(12px * var(--nova-text-scale, 1));
+  --nova-text-size-sm: calc(13px * var(--nova-text-scale, 1));
+  --nova-text-size-base: calc(
+    14px * var(--nova-text-scale, 1)
+  );
+  --nova-text-size-md: calc(16px * var(--nova-text-scale, 1));
+  --nova-text-size-lg: calc(20px * var(--nova-text-scale, 1));
+  --nova-text-size-xl: calc(24px * var(--nova-text-scale, 1));
+  --nova-radius-base: 8px;
+  --nova-radius-xl: 16px;
+  --nova-radius-2xl: 24px;
+  --nova-shadow-sm:
+    0 1px 2px 0 rgb(60 64 67 / 30%), 0 2px 6px 2px rgb(60 64 67 / 15%);
+  --nova-shadow-md: 0 10px 24px rgb(60 64 67 / 12%);
+  --nova-shadow-lg: 0 20px 40px rgb(60 64 67 / 18%);
+
+  /* The lightest shadow: a faint, even lift. Shared by the soft MetricCard,
+     every control inside a soft Table, the header icon buttons and the
+     active Tabs pill. */
+  --nova-shadow-soft: 0 0 4px 2px #0000000a;
+  --nova-z-header: 2;
+  --nova-z-overlay: 1100;
+  --nova-z-modal: 1101;
+  /* Above the modal so a popup, menu or tooltip opened from inside one (a
+     Cancel confirm, a row action menu) is not hidden behind it; below alerts. */
+  --nova-z-popover: 1150;
+  --nova-z-select: 1400;
+  /* Toasts sit above everything, including an open modal or alert. */
+  --nova-z-toast: 1500;
+  /* A lock hides the page, toasts and menus included, so it sits above them. */
+  --nova-z-lock: 1600;
+  --nova-z-lock-content: 1601;
+  /* How far the page blurs behind every backdrop: modal, popup, sheet, drawer and header popovers. */
+  --nova-overlay-blur: 4px;
+  /* Enter and exit timing shared by every floating surface (see below). */
+  --nova-motion-float-in: 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  --nova-motion-float-out: 120ms cubic-bezier(0.4, 0, 1, 1);
+  --nova-z-alert: 1200;
+  --nova-z-alert-content: 1201;
+  --nova-z-dropdown: 1300;
+  --nova-surface-card: var(--nova-bg);
+
+  /* Every close (X) button: a round hit area that fills softly on hover and a
+     shade deeper when pressed. Mixed from the text colour, so it reads in both
+     themes and on any surface the button sits on. */
+  --nova-close-size: 32px;
+  --nova-close-hover-bg: color-mix(in srgb, var(--nova-text) 8%, transparent);
+  --nova-close-active-bg: color-mix(in srgb, var(--nova-text) 14%, transparent);
+  --nova-close-transition: background-color 150ms ease, color 150ms ease, transform 150ms ease;
+}
+
+/* ── Accessibility font-size steps ──
+   Set data-nova-font-size on the documentElement, never on the .nova-theme
+   wrapper: Radix portals mount to document.body, which is a sibling of that
+   wrapper, so a scale set there would leave every menu, dialog and tooltip
+   unscaled. The wrapper selectors below exist only so a server-rendered or
+   pre-paint stamp on the wrapper still resolves.
+   "md" is the default and needs no rule. */
+:root[data-nova-font-size="sm"],
+.nova-theme[data-nova-font-size="sm"] {
+  --nova-text-scale: 0.875;
+}
+
+:root[data-nova-font-size="lg"],
+.nova-theme[data-nova-font-size="lg"] {
+  --nova-text-scale: 1.15;
+}
+
+:root[data-nova-font-size="xl"],
+.nova-theme[data-nova-font-size="xl"] {
+  --nova-text-scale: 1.3;
+}
+
+/* ── Shared shimmer loading utility ──
+   Compose `.nova-skeleton` onto a placeholder block to get a consistent
+   shimmer sweep across components (metric card, profile card/popover,
+   sidebar, etc). Give the block its own width/height/border-radius. */
+.nova-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--nova-hover);
+}
+
+.nova-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--nova-shimmer-highlight),
+    transparent
+  );
+  animation: nova-shimmer 1.6s ease-in-out infinite;
+}
+
+@keyframes nova-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-skeleton::after {
+    animation: none;
+  }
+
+  :root,
+  .nova-theme {
+    --nova-close-transition: none;
+  }
+}
+
+/* Floating panels carry `nova-float`: they fade and scale in from their
+   trigger's side and back out. Timing lives in :root. */
+.nova-float {
+  --nova-float-x: 0px;
+  --nova-float-y: -6px;
+
+  transform-origin: var(
+    --radix-popover-content-transform-origin,
+    var(--radix-select-content-transform-origin, top center)
+  );
+}
+
+.nova-float[data-side="top"] {
+  --nova-float-y: 6px;
+}
+
+.nova-float[data-side="left"] {
+  --nova-float-x: 6px;
+  --nova-float-y: 0px;
+}
+
+.nova-float[data-side="right"] {
+  --nova-float-x: -6px;
+  --nova-float-y: 0px;
+}
+
+.nova-float[data-state="open"],
+.nova-float[data-state="delayed-open"],
+.nova-float[data-state="instant-open"] {
+  animation: nova-float-in var(--nova-motion-float-in) both;
+}
+
+.nova-float[data-state="closed"] {
+  animation: nova-float-out var(--nova-motion-float-out) both;
+}
+
+@keyframes nova-float-in {
+  from {
+    opacity: 0;
+    transform: translate(var(--nova-float-x), var(--nova-float-y)) scale(0.97);
+  }
+}
+
+@keyframes nova-float-out {
+  to {
+    opacity: 0;
+    transform: translate(var(--nova-float-x), var(--nova-float-y)) scale(0.97);
+  }
+}
+
+/* `noAnimate` on any kit component sets data-nova-no-animate: no entrance,
+   exit, stagger or decorative motion on it or inside it. */
+[data-nova-no-animate],
+[data-nova-no-animate] *,
+[data-nova-no-animate]::before,
+[data-nova-no-animate]::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-float {
+    animation: none !important;
+  }
+}

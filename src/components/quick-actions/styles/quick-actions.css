@@ -1,0 +1,163 @@
+.nova-quick-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nova-quick-actions__header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nova-quick-actions__title {
+  font-size: var(--nova-text-size-xs);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--nova-text-secondary);
+}
+
+/* Tiles keep a readable width and wrap, rather than stretching across the page. */
+.nova-quick-actions__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 202px));
+  gap: 16px;
+}
+
+/* On a phone the tiles share the full row: two across, or one where two do not fit. */
+@media (width <= 640px) {
+  .nova-quick-actions__grid {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+  }
+}
+
+/* ── One tile: an icon over a label, on a soft grey card ── */
+
+:root {
+  --nova-quick-card-bg: #f5f5f5;
+  --nova-quick-card-bg-hover: #ececee;
+  --nova-quick-card-border: #d4d4d8;
+  --nova-quick-card-icon: #3f3f46;
+  --nova-quick-card-label: #52525b;
+}
+
+:root[data-nova-theme="dark"],
+.dark,
+.nova-theme.dark {
+  --nova-quick-card-bg: var(--nova-surface-subtle);
+  --nova-quick-card-bg-hover: var(--nova-hover);
+  --nova-quick-card-border: var(--nova-border);
+  --nova-quick-card-icon: var(--nova-text);
+  --nova-quick-card-label: var(--nova-text-secondary);
+}
+
+.nova-quick-card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 143px;
+  padding: 24px 16px;
+  border: 1px solid var(--nova-quick-card-border);
+  border-radius: 12px;
+  background: var(--nova-quick-card-bg);
+  color: var(--nova-quick-card-label);
+  font-family: var(--nova-font-body);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.nova-quick-card:hover:not(:disabled, .nova-quick-card--disabled) {
+  background: var(--nova-quick-card-bg-hover);
+}
+
+.nova-quick-card:focus-visible {
+  outline: 2px solid var(--nova-focus);
+  outline-offset: 2px;
+}
+
+.nova-quick-card--disabled {
+  cursor: not-allowed;
+}
+
+.nova-quick-card--disabled:not(.nova-quick-card--with-reason),
+.nova-quick-card--with-reason .nova-quick-card__icon,
+.nova-quick-card--with-reason .nova-quick-card__label {
+  opacity: 0.5;
+}
+
+.nova-quick-card__trigger {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: inherit;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: inherit;
+}
+
+.nova-quick-card__trigger:focus-visible {
+  outline: 2px solid var(--nova-focus);
+  outline-offset: 4px;
+}
+
+.nova-quick-card__icon {
+  display: inline-flex;
+  color: var(--nova-quick-card-icon);
+}
+
+.nova-quick-card__icon > svg {
+  width: 24px;
+  height: 24px;
+}
+
+.nova-quick-card__label {
+  font-size: var(--nova-text-size-md);
+  line-height: 24px;
+}
+
+.nova-quick-card__description {
+  font-size: var(--nova-text-size-xs);
+  line-height: 16px;
+  color: var(--nova-text-secondary);
+}
+
+.nova-quick-actions__empty {
+  font-size: var(--nova-text-size-base);
+  color: var(--nova-text-muted);
+  padding: 12px 0;
+}
+
+.nova-quick-actions__dialog-checkbox {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-quick-card {
+    transition: none;
+  }
+}
+
+.nova-quick-card__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

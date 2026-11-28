@@ -1,0 +1,102 @@
+/* The one backdrop every layer draws behind itself: Modal, Popup, ConfirmPopup,
+   Dialog, Sheet, Command, the mobile sidebar drawer and the header popovers.
+   Zero specificity on the base rule, so a layer's own class (a raised z-index,
+   a lock) wins whatever the stylesheet order. */
+:where(.nova-backdrop) {
+  position: fixed;
+  inset: 0;
+  z-index: var(--nova-z-overlay);
+  background: var(--nova-overlay);
+  backdrop-filter: blur(var(--nova-overlay-blur));
+}
+
+:where(.nova-backdrop)[data-state="open"] {
+  animation: nova-backdrop-in 180ms ease forwards;
+}
+
+:where(.nova-backdrop)[data-state="closed"] {
+  animation: nova-backdrop-out 140ms ease forwards;
+}
+
+/* The header popovers have no element to carry the class: the page behind an
+   open profile menu, notifications, accessibility, apps or search panel is
+   dimmed and blurred by the body's own ::after. It covers the header too; the
+   search results lift the header above it and cover it with its own ::after
+   (app-header.css), so only the field and its results stay lit. A click on it is an outside click, so it closes the panel. Keyed
+   on the open panel itself (Radix sets data-state), so it needs no React state. */
+body:has(
+    :is(
+      .nova-profile-menu,
+      .nova-notif-popover,
+      .nova-a11y-panel,
+      .nova-launchpad__panel,
+      .nova-app-switcher__panel,
+      .nova-command__popover[data-backdrop]
+    )[data-state="open"]
+  )::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--nova-z-popover) - 1);
+  background: var(--nova-overlay);
+  backdrop-filter: blur(var(--nova-overlay-blur));
+  animation: nova-backdrop-in 180ms ease;
+}
+
+@keyframes nova-backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes nova-backdrop-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* No backdrop-filter, or a reader who asked for less transparency: the dim
+   stays and the blur goes. */
+@supports not (backdrop-filter: blur(1px)) {
+  :where(.nova-backdrop) {
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :where(.nova-backdrop) {
+    backdrop-filter: none;
+  }
+
+  body:has(
+      :is(
+        .nova-profile-menu,
+        .nova-notif-popover,
+        .nova-a11y-panel,
+        .nova-launchpad__panel,
+        .nova-app-switcher__panel,
+        .nova-command__popover[data-backdrop]
+      )[data-state="open"]
+    )::after {
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.nova-backdrop)[data-state] {
+    animation: none;
+  }
+
+  body:has(
+      :is(
+        .nova-profile-menu,
+        .nova-notif-popover,
+        .nova-a11y-panel,
+        .nova-launchpad__panel,
+        .nova-app-switcher__panel,
+        .nova-command__popover[data-backdrop]
+      )[data-state="open"]
+    )::after {
+    animation: none;
+  }
+}

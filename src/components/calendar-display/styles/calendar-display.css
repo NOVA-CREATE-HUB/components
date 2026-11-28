@@ -1,0 +1,294 @@
+/* The calendar unit, from the Date & Range Picker frame. Its own colour tokens,
+   separate from the form-control set, so the picker can be themed on its own. */
+
+:root {
+  --nova-calendar-padding: 20px;
+  --nova-calendar-header-bg: #f4f4f5;
+  --nova-calendar-nav-bg: #fff;
+  --nova-calendar-nav-icon: #525866;
+  --nova-calendar-title: #0a0d14;
+  --nova-calendar-weekday: #868c98;
+  --nova-calendar-day-bg: #fafafa;
+  --nova-calendar-day-text: #0a0d14;
+  --nova-calendar-day-hover: #f1f1f3;
+  --nova-calendar-day-outside-bg: #fff;
+  --nova-calendar-day-outside: #cdd0d5;
+  --nova-calendar-selected-bg: #083755;
+  --nova-calendar-selected-text: #fff;
+  --nova-calendar-range-bg: #e0f2fe;
+  --nova-calendar-range-band: #ebf2ff;
+  --nova-calendar-range-text: #083755;
+  --nova-calendar-dot: #083755;
+}
+
+:root[data-nova-theme="dark"],
+.dark,
+.nova-theme.dark {
+  --nova-calendar-header-bg: var(--nova-surface-subtle);
+  --nova-calendar-nav-bg: var(--nova-bg);
+  --nova-calendar-nav-icon: var(--nova-text-secondary);
+  --nova-calendar-title: var(--nova-text);
+  --nova-calendar-weekday: var(--nova-text-secondary);
+  --nova-calendar-day-bg: var(--nova-surface-subtle);
+  --nova-calendar-day-text: var(--nova-text);
+  --nova-calendar-day-hover: var(--nova-hover);
+  --nova-calendar-day-outside-bg: var(--nova-bg);
+  --nova-calendar-day-outside: #3d5a6b;
+  --nova-calendar-selected-bg: var(--nova-primary);
+  --nova-calendar-selected-text: var(--nova-on-primary);
+  --nova-calendar-range-bg: var(--nova-primary-light);
+  --nova-calendar-range-band: #112b3b;
+  --nova-calendar-range-text: var(--nova-primary-text);
+  --nova-calendar-dot: var(--nova-primary-text);
+}
+
+.nova-calendar-display {
+  --nova-calendar-display-font: var(--nova-font-body);
+
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: var(--nova-calendar-padding);
+  font-family: var(--nova-calendar-display-font);
+  font-feature-settings: "calt" off, "liga" off;
+  letter-spacing: -0.006em;
+  color: var(--nova-calendar-day-text);
+}
+
+/* ── Header: arrows either side of the month and year dropdowns ── */
+
+.nova-calendar-display__header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 8px;
+  background: var(--nova-calendar-header-bg);
+}
+
+.nova-calendar-display__nav,
+.nova-calendar-display__nav-spacer {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+
+.nova-calendar-display__nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  border: none;
+  border-radius: 6px;
+  background: var(--nova-calendar-nav-bg);
+  box-shadow: 0 2px 4px rgb(27 28 29 / 4%);
+  color: var(--nova-calendar-nav-icon);
+  cursor: pointer;
+}
+
+.nova-calendar-display__nav:hover:not(:disabled) {
+  color: var(--nova-calendar-title);
+}
+
+.nova-calendar-display__nav:focus-visible {
+  outline: 2px solid var(--nova-focus);
+  outline-offset: 2px;
+}
+
+.nova-calendar-display__nav:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.nova-calendar-display__title {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.nova-calendar-display__title .nova-dropdown {
+  width: auto;
+  min-width: 0;
+}
+
+/* The dropdowns sit flat on the grey header: no box, only the label and a caret. */
+.nova-calendar-display__title .nova-calendar-display__select.nova-dropdown__trigger,
+.nova-calendar-display__title .nova-calendar-display__select.nova-dropdown__trigger:hover:not(:disabled, [data-state="open"], :focus-visible) {
+  min-height: 24px;
+  padding: 0 22px 0 8px;
+  border-color: transparent;
+  border-radius: 6px;
+  background-color: transparent;
+  box-shadow: none;
+  font-size: var(--nova-text-size-base);
+  font-weight: 500;
+  color: var(--nova-calendar-title);
+}
+
+.nova-calendar-display__title .nova-calendar-display__select.nova-dropdown__trigger:hover:not(:disabled, [data-state="open"], :focus-visible) {
+  background-color: var(--nova-calendar-nav-bg);
+}
+
+.nova-calendar-display__title .nova-calendar-display__select .nova-dropdown__trigger-icon {
+  right: 4px;
+  width: 16px;
+  height: 16px;
+}
+
+/* ── Weekday labels and the day grid share one 7-column rhythm ── */
+
+.nova-calendar-display__weekdays,
+.nova-calendar-display__grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.nova-calendar-display__weekday {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  font-size: var(--nova-text-size-base);
+  font-weight: 500;
+  color: var(--nova-calendar-weekday);
+  user-select: none;
+}
+
+.nova-calendar-display__day {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: var(--nova-calendar-day-bg);
+  font-family: inherit;
+  font-size: var(--nova-text-size-md);
+  font-weight: 400;
+  letter-spacing: inherit;
+  line-height: 20px;
+  color: var(--nova-calendar-day-text);
+  cursor: pointer;
+  transition: background-color 100ms ease;
+}
+
+.nova-calendar-display__day:hover:not(:disabled, .nova-calendar-display__day--selected, .nova-calendar-display__day--in-range) {
+  background: var(--nova-calendar-day-hover);
+}
+
+.nova-calendar-display__day:focus-visible {
+  outline: 2px solid var(--nova-focus);
+  outline-offset: 2px;
+}
+
+/* Days of the neighbouring months: shown faint, never pressable. */
+.nova-calendar-display__day--outside,
+.nova-calendar-display__day:disabled {
+  background: var(--nova-calendar-day-outside-bg);
+  font-weight: 500;
+  color: var(--nova-calendar-day-outside);
+  cursor: default;
+}
+
+.nova-calendar-display__day:disabled:not(.nova-calendar-display__day--outside) {
+  cursor: not-allowed;
+}
+
+/* Today is white with a dot under it, until it is chosen. */
+.nova-calendar-display__day--today {
+  background: var(--nova-calendar-day-outside-bg);
+  font-weight: 500;
+}
+
+.nova-calendar-display__dot {
+  position: absolute;
+  bottom: 6px;
+  left: calc(50% - 1.5px);
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--nova-calendar-dot);
+}
+
+.nova-calendar-display__day--outside .nova-calendar-display__dot,
+.nova-calendar-display__day:disabled .nova-calendar-display__dot {
+  background: var(--nova-calendar-day-outside);
+}
+
+.nova-calendar-display__day--selected,
+.nova-calendar-display__day--selected:disabled {
+  background: var(--nova-calendar-selected-bg);
+  font-weight: 500;
+  color: var(--nova-calendar-selected-text);
+}
+
+.nova-calendar-display__day--selected .nova-calendar-display__dot {
+  background: var(--nova-calendar-selected-text);
+}
+
+/* The days between the two ends: tinted, and joined across the gaps by a band. */
+.nova-calendar-display__day--in-range {
+  background: var(--nova-calendar-range-bg);
+  font-weight: 500;
+  color: var(--nova-calendar-range-text);
+}
+
+.nova-calendar-display__day--joined-left {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+  box-shadow: -8px 0 0 0 var(--nova-calendar-range-band);
+}
+
+.nova-calendar-display__day--joined-right {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  box-shadow: 8px 0 0 0 var(--nova-calendar-range-band);
+}
+
+.nova-calendar-display__day--joined-left.nova-calendar-display__day--joined-right {
+  box-shadow:
+    -8px 0 0 0 var(--nova-calendar-range-band),
+    8px 0 0 0 var(--nova-calendar-range-band);
+}
+
+@media (width <= 480px) {
+  .nova-calendar-display {
+    --nova-calendar-padding: 12px;
+  }
+
+  .nova-calendar-display__weekdays,
+  .nova-calendar-display__grid {
+    gap: 4px;
+  }
+
+  .nova-calendar-display__day--joined-left {
+    box-shadow: -4px 0 0 0 var(--nova-calendar-range-band);
+  }
+
+  .nova-calendar-display__day--joined-right {
+    box-shadow: 4px 0 0 0 var(--nova-calendar-range-band);
+  }
+
+  .nova-calendar-display__day--joined-left.nova-calendar-display__day--joined-right {
+    box-shadow:
+      -4px 0 0 0 var(--nova-calendar-range-band),
+      4px 0 0 0 var(--nova-calendar-range-band);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-calendar-display__day {
+    transition: none;
+  }
+}

@@ -1,0 +1,56 @@
+.nova-table-detail-cell {
+  --nova-table-detail-cell-gap: var(--nova-record-cell-gap, 12px);
+  --nova-table-detail-cell-visual-size: var(--nova-record-cell-visual-size, 40px);
+  --nova-table-detail-cell-icon-size: var(--nova-record-cell-icon-size, 20px);
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nova-table-detail-cell-gap);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.nova-table-detail-cell__visual {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--nova-table-detail-cell-visual-size);
+  height: var(--nova-table-detail-cell-visual-size);
+  overflow: hidden;
+  color: var(--nova-text-secondary);
+  background: var(--nova-hover);
+  border-radius: var(--nova-radius-base);
+}
+
+.nova-table-detail-cell__visual > svg {
+  width: var(--nova-table-detail-cell-icon-size);
+  height: var(--nova-table-detail-cell-icon-size);
+}
+
+.nova-table-detail-cell__visual > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.nova-table-detail-cell__content {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+
+.nova-table-detail-cell__title {
+  color: var(--nova-text);
+  font-size: var(--nova-text-size-sm);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.nova-table-detail-cell__reference,
+.nova-table-detail-cell__meta {
+  color: var(--nova-text-secondary);
+  font-size: var(--nova-text-size-xs);
+  line-height: 1.4;
+}

@@ -1,0 +1,93 @@
+.nova-table__actions-trigger {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	border: none;
+	border-radius: 6px;
+	background: transparent;
+	color: var(--nova-text-secondary);
+	cursor: pointer;
+	transition:
+		background 100ms ease,
+		color 100ms ease;
+}
+
+.nova-table__actions-trigger:hover {
+	background: var(--nova-hover);
+	color: var(--nova-text);
+}
+
+.nova-table__actions-menu {
+	--nova-table-actions-font: var(--nova-font-body);
+
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 140px;
+	padding: 4px;
+}
+
+/* The bulk actions group keeps the menu's own column and spacing. */
+.nova-table__actions-group {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.nova-table__actions-item {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: 100%;
+	padding: 6px 8px;
+	border: none;
+	border-radius: 6px;
+	background: transparent;
+	color: var(--nova-text);
+	font-family: var(--nova-table-actions-font);
+	font-size: var(--nova-text-size-sm);
+	cursor: pointer;
+	transition: background 100ms ease;
+}
+
+.nova-table__actions-item:hover {
+	background: var(--nova-hover);
+}
+
+.nova-table__actions-item--destructive {
+	color: var(--nova-error-text);
+}
+
+.nova-table__actions-item--destructive:hover {
+	background: var(--nova-error-bg);
+}
+
+.nova-table__actions-separator {
+	height: 1px;
+	margin: 2px 8px;
+	background: var(--nova-border);
+}
+
+.nova-table__actions-section-label {
+	padding: 4px 8px 2px;
+	color: var(--nova-text-muted);
+	font-family: var(--nova-table-actions-font);
+	font-size: var(--nova-table-actions-section-label-text-size);
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.nova-table__actions-trigger:focus-visible,
+.nova-table__actions-item:focus-visible {
+  outline: 2px solid var(--nova-focus);
+  outline-offset: -2px;
+}
+
+.nova-table__actions-item:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

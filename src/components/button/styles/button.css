@@ -1,0 +1,185 @@
+
+
+/*  Scale-aware text sizes for this component. Declared on :root so a
+   novaTheme() override at the component selector still wins, and so
+   portaled parts inherit them.  */
+
+:root {
+  --nova-button-lg-text-size: calc(15px * var(--nova-text-scale, 1));
+}
+
+.nova-button {
+  --nova-button-font: var(--nova-font-body);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--nova-border);
+  border-radius: var(--nova-radius-base);
+  background: var(--nova-bg);
+  color: var(--nova-text);
+  font-family: var(--nova-button-font);
+  font-size: var(--nova-text-size-base);
+  font-weight: 500;
+  line-height: 1.4;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    filter 0.15s ease;
+}
+
+.nova-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.nova-button:focus-visible {
+  outline: 2px solid var(--nova-focus);
+  outline-offset: 2px;
+}
+
+.nova-button--sm {
+  min-height: 32px;
+  padding: 4px 12px;
+  font-size: var(--nova-text-size-sm);
+}
+
+.nova-button--md {
+  min-height: 40px;
+  padding: 8px 16px;
+}
+
+.nova-button--lg {
+  min-height: 48px;
+  padding: 12px 20px;
+  font-size: var(--nova-button-lg-text-size);
+}
+
+.nova-button--primary {
+  border-color: var(--nova-primary);
+  background: var(--nova-primary);
+  color: var(--nova-on-primary);
+}
+
+.nova-button--primary:hover:not(:disabled) {
+  filter: brightness(0.95);
+}
+
+.nova-button--secondary {
+  background: transparent;
+}
+
+.nova-button--secondary:hover:not(:disabled) {
+  background: var(--nova-hover);
+  border-color: var(--nova-border-strong);
+}
+
+.nova-button--outline {
+  border-color: var(--nova-primary);
+  color: var(--nova-primary-text);
+}
+
+.nova-button--outline:hover:not(:disabled) {
+  background: transparent;
+}
+
+.nova-button--ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--nova-text);
+}
+
+.nova-button--ghost:hover:not(:disabled) {
+  background: var(--nova-hover);
+}
+
+.nova-button--destructive {
+  border-color: transparent;
+  background: transparent;
+  color: var(--nova-error-text);
+}
+
+.nova-button--destructive:hover:not(:disabled) {
+  background: var(--nova-error-bg);
+}
+
+.nova-button--primary-destructive {
+  border-color: var(--nova-error);
+  background: var(--nova-error);
+  color: var(--nova-on-error);
+}
+
+.nova-button--primary-destructive:hover:not(:disabled) {
+  filter: brightness(0.85);
+}
+
+.nova-button--success {
+  border-color: var(--nova-success);
+  background: var(--nova-success);
+  color: var(--nova-on-success);
+}
+
+.nova-button--success:hover:not(:disabled) {
+  filter: brightness(0.85);
+}
+
+.nova-button__label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+}
+
+.nova-button--loading .nova-button__label {
+  opacity: 0.85;
+}
+
+.nova-button__spinner {
+  flex-shrink: 0;
+  border: 2px solid currentcolor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: nova-button-spin 0.65s linear infinite;
+}
+
+.nova-button__spinner--sm {
+  width: 14px;
+  height: 14px;
+}
+
+.nova-button__spinner--md {
+  width: 16px;
+  height: 16px;
+}
+
+.nova-button__spinner--lg {
+  width: 18px;
+  height: 18px;
+}
+
+.nova-button__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@keyframes nova-button-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-button__spinner {
+    animation-duration: 1.2s;
+  }
+}

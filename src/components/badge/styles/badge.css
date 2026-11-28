@@ -1,0 +1,78 @@
+
+
+/* Six semantic variants share the light and dark theme colours. */
+.nova-badge {
+  --nova-badge-font: var(--nova-font-body);
+
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  height: 20px;
+  padding: 2px 8px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 200px;
+  font-family: var(--nova-badge-font);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nova-badge--neutral {
+  background: color-mix(in srgb, var(--nova-text) 8%, var(--nova-bg));
+  color: var(--nova-text);
+}
+
+.nova-badge--navy {
+  background: color-mix(in srgb, var(--nova-primary-text) 12%, var(--nova-bg));
+  color: var(--nova-primary-text);
+}
+
+.nova-badge--success {
+  background: color-mix(in srgb, var(--nova-success) 16%, var(--nova-bg));
+  color: var(--nova-success-text);
+}
+
+.nova-badge--fail {
+  background: color-mix(in srgb, var(--nova-error-text) 12%, var(--nova-bg));
+  color: var(--nova-error-text);
+}
+
+.nova-badge--info {
+  background: color-mix(in srgb, var(--nova-info) 16%, var(--nova-bg));
+  color: var(--nova-info-text);
+}
+
+.nova-badge--amber {
+  background: color-mix(in srgb, var(--nova-warning) 20%, var(--nova-bg));
+  color: var(--nova-warning-text);
+}
+
+/* Without a border the fill carries the shape, so dark mode needs a stronger tint. */
+[data-nova-theme="dark"] .nova-badge--neutral {
+  background: color-mix(in srgb, var(--nova-text) 14%, var(--nova-bg));
+}
+
+[data-nova-theme="dark"] .nova-badge--navy {
+  background: color-mix(in srgb, var(--nova-primary-text) 22%, var(--nova-bg));
+}
+
+[data-nova-theme="dark"] .nova-badge--success {
+  background: color-mix(in srgb, var(--nova-success) 22%, var(--nova-bg));
+}
+
+[data-nova-theme="dark"] .nova-badge--fail {
+  background: color-mix(in srgb, var(--nova-error-text) 22%, var(--nova-bg));
+}
+
+[data-nova-theme="dark"] .nova-badge--info {
+  background: color-mix(in srgb, var(--nova-info) 22%, var(--nova-bg));
+}
+
+[data-nova-theme="dark"] .nova-badge--amber {
+  background: color-mix(in srgb, var(--nova-warning) 22%, var(--nova-bg));
+}

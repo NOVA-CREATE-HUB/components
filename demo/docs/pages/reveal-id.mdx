@@ -1,0 +1,47 @@
+export const meta = {
+  title: "RevealId",
+  description: "An identifier kept off the page until asked for, then shown as text with a copy button",
+  category: "Components",
+  keywords: ["id", "uuid", "hash", "copy", "reveal", "reference", "audit"],
+  since: "2.8.0",
+  status: "stable",
+  related: ["record-cell", "tooltip"],
+  import: "@nova-create-hub/components",
+};
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { RevealIdPreview } from "../previews/code/RevealIdPreview";
+import revealIdSource from "../previews/examples/reveal-id.example.tsx?raw";
+
+# RevealId
+
+A record id, an event id or a hash is rarely what a reader came for. `RevealId` keeps it off the page behind a Show control; pressed, it gives the value as selectable text with a copy button. Use it wherever a detail view would otherwise print a UUID in a read-only field.
+
+## Example
+
+<ExampleTabs
+  title="Event, record and chain identifiers"
+  preview={<RevealIdPreview />}
+  code={revealIdSource}
+/>
+
+## Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `value` | `string` | required | The identifier. Rendered only once revealed. |
+| `label` | `string` | required | What the identifier is, as it reads in a sentence: `"event ID"`, `"chain hash"`. |
+| `recordKey` | `string` | `value` | The record the value belongs to. A new key starts hidden and not copied, and a controlled parent gets `onRevealedChange(false)`. Pass a stable key when the value changes on Show. |
+| `defaultRevealed` | `boolean` | `false` | Starts revealed, on the first render only. |
+| `revealed` | `boolean` | none | Controlled revealed state. |
+| `onRevealedChange` | `(revealed: boolean) => void` | none | Called when the value is shown or hidden. |
+| `onCopied` | `(value: string) => void` | none | Called after the value is copied. |
+| `classNames` | `RevealIdClassNames` | none | `root` and `value` overrides. |
+| `className` | `string` | none | Merged onto the root. |
+
+## Notes
+
+- The value is text, never an input: it cannot be edited, so it carries no field box.
+- The copy and hide buttons appear when the value is pointed at or focused. On a touch screen they are always shown.
+- After a copy, a status message says the value was copied, once. The copy button keeps its name; only its tooltip reads "Copied".
+- Copying is announced through a status region. Where the browser refuses the clipboard, the value stays on screen to select by hand.

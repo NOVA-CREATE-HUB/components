@@ -1,0 +1,111 @@
+export const meta = {
+  title: "OtpInput",
+  description: "One-time password input",
+  category: "Components",
+  keywords: ["otp", "one-time password", "verification code", "2fa", "mfa input", "pin code"],
+  since: "1.9.0",
+  status: "stable",
+  related: ["dialog", "form-field"],
+  import: "@nova-create-hub/components",
+};
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { OtpInputPreview } from "../previews/code/OtpInputPreview";
+import { OtpVerifyDialogPreview } from "../previews/code/OtpVerifyDialogPreview";
+import otpInputSource from "../previews/examples/otp-input.example.tsx?raw";
+import otpVerifyDialogSource from "../previews/examples/otp-verify-dialog.example.tsx?raw";
+
+# OtpInput
+
+One-time password input with configurable digit length, paste-from-any-slot support, keyboard navigation (arrow keys, backspace), auto-focus advancement, and `onComplete` callback. Supports controlled and uncontrolled value.
+
+## Example
+
+<ExampleTabs title="Basic OTP" preview={<OtpInputPreview />} code={otpInputSource} />
+
+## Verification gate inside a Dialog
+
+The real-world shape: `OtpInput` composed inside a `Dialog` as a verify-before-continue flow —
+`invalid` on a failed check, `onComplete` auto-triggering verification, and a submit `Button`
+disabled until the code is complete and showing `loading`/`loadingLabel` while verifying.
+
+<ExampleTabs
+  title="OTP verification dialog"
+  preview={<OtpVerifyDialogPreview />}
+  code={otpVerifyDialogSource}
+/>
+
+## Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `length` | `number` | `6` | Number of digit slots |
+| `value` | `string` | — | Controlled value (digits only) |
+| `onChange` | `(value: string) => void` | — | Change handler with joined value |
+| `onComplete` | `(value: string) => void` | — | Fires when all slots are filled |
+| `invalid` | `boolean` | `false` | Show error styling |
+| `disabled` | `boolean` | `false` | Disable interaction |
+| `name` | `string` | — | Form field name (for react-hook-form) |
+| `classNames` | `OtpInputClassNames` | — | Part-level class overrides |
+| `className` | `string` | — | Merged onto the root element |
+
+Also accepts remaining `HTMLAttributes<HTMLDivElement>`, excluding `onChange`.
+
+## Usage with react-hook-form
+
+```tsx
+import { useForm } from "react-hook-form";
+import { Form, FormField, Field, FieldControl, FieldError, OtpInput } from "@nova-create-hub/components";
+
+function VerifyForm() {
+  const form = useForm<{ code: string }>({ defaultValues: { code: "" } });
+
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit((d) => console.log(d.code))}>
+        <FormField
+          control={form.control}
+          name="code"
+          rules={{ required: "Code required", minLength: { value: 6, message: "Enter all 6 digits" } }}
+          render={({ field, fieldState }) => (
+            <Field invalid={!!fieldState.error}>
+              <FieldLabel>Verification code</FieldLabel>
+              <FieldControl>
+                <OtpInput length={6} value={field.value} onChange={field.onChange} />
+              </FieldControl>
+              <FieldError>{fieldState.error?.message}</FieldError>
+            </Field>
+          )}
+        />
+      </form>
+    </Form>
+  );
+}
+```
+
+## Types
+
+### `OtpInputProps`
+
+See the props table above.
+
+### `OtpInputClassNames`
+
+| Key | Applied to |
+|-----|------------|
+| `root` | Root flex container (`.nova-otp-input`) |
+| `slot` | Individual digit input (`.nova-otp-input__slot`) |
+
+## Design tokens
+
+| Token | Used for |
+|-------|----------|
+| `--nova-radius-base` | Slot border radius |
+
+## Notes
+
+- **Keyboard navigation**: Type a digit to auto-advance. Backspace clears current slot then moves back. ArrowLeft/Right move between slots.
+- **Paste**: Paste a code into any slot — digits fill forward from that position.
+- `onComplete` fires when `value.length === length` and the value changes.
+- The hidden input is on the first slot (`useImperativeHandle` forwards ref to slot 0).
+- Container blur detection: uses `e.relatedTarget` to detect if focus left the whole component.

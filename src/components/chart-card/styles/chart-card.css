@@ -1,0 +1,52 @@
+/* ChartCard: a column so a chart with `flex: 1` fills a card stretched by its grid row.
+   The header wraps rather than crop: the view tabs drop below the other controls. */
+.nova-chart-card {
+  --nova-chart-card-description-size: calc(14px * var(--nova-text-scale, 1));
+
+  display: flex;
+  flex-direction: column;
+}
+
+.nova-chart-card__header {
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px 12px;
+}
+
+.nova-chart-card__heading {
+  min-width: 0;
+}
+
+.nova-chart-card__title {
+  white-space: nowrap;
+}
+
+.nova-chart-card__description {
+  margin: 4px 0 0;
+  color: var(--nova-text-muted);
+  font-size: var(--nova-chart-card-description-size);
+}
+
+.nova-chart-card__actions {
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.nova-chart-card__views {
+  flex-shrink: 0;
+  min-width: max-content;
+}
+
+.nova-chart-card__views-list {
+  max-width: none;
+}
+
+.nova-chart-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}

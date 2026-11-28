@@ -1,0 +1,6 @@
+/* The loader at the end of an infinite list, centred with room around it. */
+.nova-infinite-cursor {
+  display: flex;
+  justify-content: center;
+  padding: 12px 0;
+}

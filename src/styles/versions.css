@@ -1,0 +1,94 @@
+/**
+ * Additive version pins — the CSS half of `src/types/version.ts`.
+ *
+ * RULES
+ * 1. No `data-nova-version` attribute = latest version. All base component
+ *    CSS targets the latest; this file only *overrides* for older pins.
+ * 2. One block per frozen version, newest at the bottom. New versions ADD a
+ *    block. Never edit or remove an older block to make a newer version work.
+ * 3. Scope every rule under `[data-nova-version="<pin>"]` so pins compose
+ *    with light/dark (`[data-nova-theme]`) and never leak to latest.
+ * 4. Prefer token overrides (`--nova-*`) over selector overrides — a token
+ *    override freezes the look with one line; selector overrides are for
+ *    structural differences only.
+ */
+
+/* ── Pin: 1.22 (pre-rebrand panels) ───────────────────────────────
+   Frozen look for the legacy shell. The legacy shell renders inside
+   `<VersionPin version="1.22">`, so these tokens only apply there. */
+[data-nova-version="1.22"] {
+  /* Panel-era surfaces sat on the page background, not the card bg. */
+  --nova-version-note: "1.22";
+}
+
+/* ── Pin: 2.2 (stacked shell, plain sidebar, outline MetricCard) ──
+   Frozen look for the /v2 demo shell. Additive: if 2.4 changes a token,
+   the 2.2 value is re-stated here so /v2 never drifts. */
+[data-nova-version="2.2"] {
+  --nova-version-note: "2.2";
+}
+
+/* ── Pin: 2.3 (primary Sidebar rail, plain AppHeader, soft cards) ──
+   2.3 is the previous latest. Its block exists so that when 2.4 changes a
+   default, 2.3 can restate the old value here instead of forking markup. */
+[data-nova-version="2.3"] {
+  --nova-version-note: "2.3";
+
+  /* Frozen pre-unification type stacks (2.4 defaults to Matimo first). */
+  --nova-font:
+    -apple-system, blinkmacsystemfont, "Segoe UI", roboto, "Helvetica Neue",
+    arial, sans-serif;
+  --nova-font-header: "Roboto Serif", var(--nova-font);
+  --nova-font-body: "Lato", var(--nova-font);
+
+  /* Frozen header chrome (2.4: solid header icon buttons, navy profile
+     avatars with a gold ring). `initial` on the avatar bg re-arms the
+     generated-gradient fallback in Avatar. */
+  --nova-profile-avatar-bg: initial;
+  --nova-profile-avatar-color: var(--nova-on-avatar);
+}
+
+[data-nova-version="2.3"] .nova-app-header__notif-btn,
+[data-nova-version="2.3"] .nova-launchpad__trigger {
+  background: transparent;
+  box-shadow: none;
+}
+
+/* 2.3 had no ring at all: no border, no gap, no ring on the popover's own
+   avatar either. */
+[data-nova-version="2.3"] .nova-profile-menu__trigger .nova-avatar,
+[data-nova-version="2.3"] .nova-app-header__profile .nova-avatar,
+[data-nova-version="2.3"] .nova-profile-menu__header .nova-avatar {
+  padding: 0;
+  border: none;
+  background: none;
+}
+
+/* 2.3's header trigger: 8px of padding (4px when folded to the avatar) around
+   a 32px avatar. 2.4 drops the padding and grows the avatar to 40px. */
+[data-nova-version="2.3"] .nova-app-header__profile {
+  --nova-avatar-size: 32px;
+  --nova-avatar-initials-size: calc(12px * var(--nova-text-scale, 1));
+
+  /* 2.3 never truncated: the trigger always took its full content width. */
+  min-width: max-content;
+  max-width: none;
+  padding: 8px;
+}
+
+[data-nova-version="2.3"] .nova-app-header__profile--avatar {
+  padding: 4px;
+}
+
+@media (width <= 768px) {
+  [data-nova-version="2.3"] .nova-app-header__profile {
+    padding: 4px;
+  }
+}
+
+/* ── Pin: 2.4 (current latest) ────────────────────────────────────
+   Latest needs NO rules — defaults in component CSS *are* 2.4. New 2.4-only
+   component CSS lives in the component's own stylesheet, not here. When 2.5
+   ships: (1) add its component CSS as the new default, (2) freeze 2.4's old
+   values in a `[data-nova-version="2.4"]` block below, (3) bump
+   LATEST_NOVA_VERSION. */

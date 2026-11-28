@@ -1,0 +1,15 @@
+export const meta = { title: "Design standards", description: "The shared UI contracts and reviews used by novaui check.", category: "guide", keywords: ["rules", "standards", "anti-slop", "facets", "identity"] };
+
+import { UI_STANDARDS } from "../../../mcp/src/ui-standards";
+
+# Design standards
+
+These are the same standards printed before `npx novaui check` and returned by the docs MCP under `ui-standards`. They complement the target repository's own instructions.
+
+{UI_STANDARDS.map((rule) => <section key={rule.id}><h2>{rule.title}</h2><p>{rule.body}</p></section>)}
+
+## Shipped agent guidance
+
+`novaui setup` installs `.ai/nova-guidance` with the component-library authoring skill, design standards, tree-shaking guide and all six anti-slop skills. The core, UI, copywriting, human/accessibility, mobile layout and code-comment guidance require reviews; the bundled Oxlint plugin performs the TypeScript checks. Passing lint does not certify visual or editorial compliance.
+
+Organization rules take precedence over generic anti-slop defaults. Library primitives implement native markup internally; application consumers compose the shared components.

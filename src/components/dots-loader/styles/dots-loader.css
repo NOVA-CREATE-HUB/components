@@ -1,0 +1,98 @@
+/* DotsLoader: the dots sprout in one after another (the `scale` property,
+   with a little overshoot), then run one continuous sine wave of size and
+   opacity (`transform`), offset so the swell rolls across. The two motions use
+   separate properties so they compose, and both stay on the compositor. */
+.nova-dots-loader {
+  --nova-dots-loader-dot: 8px;
+  --nova-dots-loader-cycle: 1.4s;
+  --nova-dots-loader-sprout: 480ms;
+  --nova-dots-loader-step: 90ms;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nova-dots-loader--sm {
+  --nova-dots-loader-dot: 6px;
+}
+
+.nova-dots-loader--lg {
+  --nova-dots-loader-dot: 12px;
+}
+
+.nova-dots-loader__dots {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--nova-dots-loader-dot) * 0.7);
+}
+
+.nova-dots-loader__dot {
+  width: var(--nova-dots-loader-dot);
+  height: var(--nova-dots-loader-dot);
+  border-radius: 50%;
+  background: currentcolor;
+  --nova-dots-loader-index: 0;
+
+  opacity: 0.3;
+  transform: scale(0.6);
+  animation:
+    nova-dots-loader-sprout var(--nova-dots-loader-sprout) cubic-bezier(0.34, 1.56, 0.64, 1) both,
+    nova-dots-loader-wave var(--nova-dots-loader-cycle) cubic-bezier(0.45, 0, 0.55, 1) infinite both;
+  animation-delay:
+    calc(var(--nova-dots-loader-step) * var(--nova-dots-loader-index)),
+    calc(
+      var(--nova-dots-loader-sprout) + var(--nova-dots-loader-cycle) * 0.15 *
+        var(--nova-dots-loader-index)
+    );
+  will-change: transform, opacity, scale;
+}
+
+.nova-dots-loader__dot:nth-child(2) {
+  --nova-dots-loader-index: 1;
+}
+
+.nova-dots-loader__dot:nth-child(3) {
+  --nova-dots-loader-index: 2;
+}
+
+.nova-dots-loader__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes nova-dots-loader-sprout {
+  from {
+    scale: 0;
+  }
+
+  to {
+    scale: 1;
+  }
+}
+
+@keyframes nova-dots-loader-wave {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: scale(0.6);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-dots-loader__dot {
+    animation: none;
+    opacity: 0.8;
+    transform: none;
+    scale: 1;
+  }
+}

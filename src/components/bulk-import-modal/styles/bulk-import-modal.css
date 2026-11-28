@@ -1,0 +1,1279 @@
+
+
+/*  Scale-aware text sizes for this component. Declared on :root so a
+   novaTheme() override at the component selector still wins, and so
+   portaled parts inherit them.  */
+
+:root {
+  --nova-bulk-import-modal-validate-header-title-text-size: calc(18px * var(--nova-text-scale, 1));
+  --nova-bulk-import-modal-step-title-text-size: calc(28px * var(--nova-text-scale, 1));
+  --nova-bulk-import-modal-expected-title-text-size: calc(18px * var(--nova-text-scale, 1));
+  --nova-bulk-import-modal-expected-table-head-text-size: calc(11px * var(--nova-text-scale, 1));
+  --nova-bulk-import-modal-match-heading-text-size: calc(18px * var(--nova-text-scale, 1));
+  --nova-bulk-import-modal-cell-error-tooltip-text-size: calc(11px * var(--nova-text-scale, 1));
+}
+
+.nova-bulk-import {
+  --nova-bulk-import-primary: var(--nova-primary);
+  --nova-bulk-import-primary-light: var(--nova-primary-light);
+  --nova-bulk-import-success: var(--nova-success);
+  --nova-bulk-import-warning: var(--nova-warning);
+  --nova-bulk-import-error-bg: var(--nova-error-bg);
+  --nova-bulk-import-gutter: 24px;
+  --nova-radius-base: 12px;
+  --nova-bulk-import-font: var(--nova-font-body);
+
+  --nova-modal-max-gutter: var(--nova-bulk-import-gutter);
+}
+
+@keyframes nova-bulk-import-step-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes nova-bulk-import-step-badge-in {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-bulk-import__mapping-status {
+    animation: none;
+  }
+
+  .nova-bulk-import__mapping-status--complete {
+    animation: none;
+  }
+
+  .nova-bulk-import__mapping-status-check path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
+  .nova-bulk-import,
+  .nova-bulk-import[data-state="open"],
+  .nova-bulk-import[data-state="closed"] {
+    animation: none;
+  }
+}
+
+.nova-bulk-import__body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  position: relative;
+}
+
+.nova-bulk-import__body--upload {
+  display: flex;
+  flex-direction: column;
+}
+
+.nova-bulk-import__body--upload .nova-bulk-import__step--upload {
+  flex: 1;
+  min-height: 0;
+}
+
+.nova-bulk-import__step--upload {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  gap: 0;
+}
+
+.nova-bulk-import__body--header {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.nova-bulk-import__body--header .nova-bulk-import__step--header {
+  flex: 1;
+  min-height: 0;
+}
+
+.nova-bulk-import__step--header {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  gap: 0;
+}
+
+.nova-bulk-import__step-note {
+  margin: -16px 0 24px;
+  font-size: var(--nova-text-size-base);
+  color: var(--nova-text-secondary);
+}
+
+.nova-bulk-import__step--header .nova-bulk-import__step-title {
+  flex-shrink: 0;
+}
+
+.nova-bulk-import__step--header .nova-bulk-import__step-note {
+  flex-shrink: 0;
+}
+
+.nova-bulk-import__step--header .nova-bulk-import__table-wrap--header {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+}
+
+.nova-bulk-import__body--match {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.nova-bulk-import__body--match .nova-bulk-import__step--match {
+  flex: 1;
+  min-height: 0;
+}
+
+.nova-bulk-import__step--match {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  gap: 0;
+}
+
+.nova-bulk-import__step--match .nova-bulk-import__step-title {
+  flex-shrink: 0;
+}
+
+.nova-bulk-import__body--validate {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.nova-bulk-import__body--validate .nova-bulk-import__step--validate {
+  flex: 1;
+  min-height: 0;
+}
+
+.nova-bulk-import__step--validate {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  gap: 0;
+}
+
+.nova-bulk-import__step--validate .nova-bulk-import__step-title {
+  flex-shrink: 0;
+}
+
+.nova-bulk-import__step--validate .nova-bulk-import__table-wrap--validate {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--nova-border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.nova-bulk-import__validate-header-title {
+  margin: 0;
+  font-size: var(--nova-bulk-import-modal-validate-header-title-text-size);
+  font-weight: 700;
+  color: var(--nova-text);
+  white-space: nowrap;
+}
+
+.nova-bulk-import__validate-footer-text {
+  font-size: var(--nova-text-size-sm);
+  color: var(--nova-text-muted);
+}
+
+.nova-bulk-import__match-layout {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.nova-bulk-import__match-board {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  position: relative;
+  flex-direction: column;
+  border: 1px solid var(--nova-border);
+  border-radius: 8px;
+  background: var(--nova-bg);
+  overflow: auto;
+}
+
+.nova-bulk-import__match-board > .nova-bulk-import__match-heading {
+  padding: 16px 16px 0;
+}
+
+.nova-bulk-import__match-board > .nova-bulk-import__match-heading--target {
+  margin-top: 16px;
+  padding: 20px 16px 0;
+  border-top: 1px solid var(--nova-border);
+}
+
+.nova-bulk-import__match-scroll {
+  overflow-y: hidden;
+  flex-shrink: 0;
+}
+
+.nova-bulk-import__match-scroll--target {
+  flex: 1;
+  min-height: 0;
+  padding-bottom: 16px;
+}
+
+.nova-bulk-import__match-track {
+  display: flex;
+  gap: 16px;
+  padding-inline: 16px;
+  min-width: max-content;
+}
+
+.nova-bulk-import__match-track--source {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--nova-border);
+}
+
+.nova-bulk-import__match-column {
+  flex-shrink: 0;
+  width: 220px;
+}
+
+.nova-bulk-import__step-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.nova-bulk-import__step-title {
+  font-size: var(--nova-bulk-import-modal-step-title-text-size);
+  font-weight: 700;
+  color: var(--nova-text);
+  margin-block: 16px;
+}
+
+.nova-bulk-import__expected {
+  margin-bottom: 24px;
+}
+
+.nova-bulk-import__step--upload .nova-bulk-import__expected {
+  flex-shrink: 0;
+  margin-bottom: 32px;
+}
+
+.nova-bulk-import__expected-title {
+  margin: 0 0 4px;
+  font-size: var(--nova-bulk-import-modal-expected-title-text-size);
+  font-weight: 700;
+  color: var(--nova-text);
+}
+
+.nova-bulk-import__expected-note {
+  margin: 0 0 20px;
+  font-size: var(--nova-text-size-base);
+  color: var(--nova-text-secondary);
+}
+
+.nova-bulk-import__expected-table-wrap {
+  overflow: auto;
+  border: 1px solid var(--nova-border);
+  border-radius: 8px;
+  background: var(--nova-bg);
+}
+
+.nova-bulk-import__expected-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--nova-text-size-sm);
+}
+
+.nova-bulk-import__expected-table th,
+.nova-bulk-import__expected-table td {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--nova-border);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.nova-bulk-import__expected-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.nova-bulk-import__expected-table th {
+  font-size: var(--nova-bulk-import-modal-expected-table-head-text-size);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--nova-text-secondary);
+}
+
+.nova-bulk-import__expected-table td {
+  color: var(--nova-text-muted);
+}
+
+.nova-bulk-import__dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-height: 220px;
+  padding: 32px;
+  border: 2px dashed var(--nova-bulk-import-primary);
+  border-radius: var(--nova-radius-base);
+  background: var(--nova-surface-subtle);
+}
+
+.nova-bulk-import__step--upload .nova-bulk-import__dropzone {
+  flex: 1;
+  min-height: 280px;
+  margin-top: auto;
+}
+
+.nova-bulk-import__step--upload .nova-bulk-import__upload-area {
+  flex: 1;
+  min-height: 280px;
+  margin-top: auto;
+  display: flex;
+}
+
+.nova-bulk-import__step--upload .nova-bulk-import__upload-area .nova-upload-field {
+  min-height: 280px;
+  flex: 1;
+  display: flex;
+}
+
+.nova-bulk-import__upload-file {
+  flex: 1;
+  min-height: 280px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border: 1px solid var(--nova-border);
+  border-radius: var(--nova-radius);
+  background: var(--nova-hover);
+  padding: 16px;
+}
+
+.nova-bulk-import__upload-file-name {
+  font-size: var(--nova-text-size-base);
+  color: var(--nova-text);
+  font-family: var(--nova-bulk-import-font);
+}
+
+.nova-bulk-import__upload-file-remove {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: var(--nova-radius);
+  background: transparent;
+  color: var(--nova-text-secondary);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.nova-bulk-import__upload-file-remove:hover {
+  background: var(--nova-border);
+  color: var(--nova-text);
+}
+
+.nova-bulk-import__file-input {
+  display: none;
+}
+
+.nova-bulk-import__dropzone-title {
+  margin: 0;
+  font-size: var(--nova-text-size-md);
+  color: var(--nova-text);
+}
+
+.nova-bulk-import__select-file {
+  min-width: 140px;
+  cursor: pointer;
+}
+
+.nova-bulk-import__file-name {
+  margin: 12px 0 0;
+  font-size: var(--nova-text-size-sm);
+  color: var(--nova-text-secondary);
+}
+
+.nova-bulk-import__error {
+  margin: 12px 0 0;
+  color: var(--nova-error-text);
+  font-size: var(--nova-text-size-sm);
+}
+
+.nova-bulk-import__table-wrap {
+  overflow: auto;
+  border: 1px solid var(--nova-border);
+  border-radius: var(--nova-radius-base);
+}
+
+.nova-bulk-import__table-wrap--header tbody tr {
+  cursor: pointer;
+}
+
+.nova-bulk-import__table-wrap--header
+  tbody
+  tr:not(.nova-bulk-import__table-row--selected):hover {
+  background: var(--nova-hover);
+}
+
+.nova-bulk-import__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--nova-text-size-sm);
+}
+
+.nova-bulk-import__table td,
+.nova-bulk-import__table th {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--nova-border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.nova-bulk-import__radio-cell,
+.nova-bulk-import__checkbox-cell {
+  width: 44px;
+  text-align: center;
+}
+
+.nova-bulk-import__checkbox-cell input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--nova-bulk-import-primary);
+}
+
+.nova-bulk-import__checkbox--indeterminate .nova-checkbox__control {
+  background-color: var(--nova-bulk-import-primary);
+  border-color: var(--nova-bulk-import-primary);
+}
+
+.nova-bulk-import__checkbox--indeterminate .nova-checkbox__icon {
+  opacity: 0;
+}
+
+.nova-bulk-import__radio {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--nova-border);
+  border-radius: 50%;
+  background: var(--nova-bg);
+  cursor: pointer;
+}
+
+.nova-bulk-import__radio[data-state="checked"] {
+  border-color: var(--nova-bulk-import-primary);
+}
+
+.nova-bulk-import__radio-indicator {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--nova-bulk-import-primary);
+}
+
+.nova-bulk-import__table-row--selected {
+  background: var(--nova-bulk-import-primary-light);
+  font-weight: 600;
+}
+
+/* ── Validate data rows ── */
+
+.nova-bulk-import__data-row {
+  cursor: pointer;
+  min-height: 40px;
+  transition: background-color 120ms ease;
+}
+
+.nova-bulk-import__data-row:hover {
+  background: var(--nova-hover);
+}
+
+.nova-bulk-import__data-row--selected {
+  background: var(--nova-bulk-import-primary-light);
+}
+
+.nova-bulk-import__data-row--selected:hover {
+  background: var(--nova-bulk-import-primary-light);
+}
+
+/* ── Virtual rows (SelectHeaderRowStep) ── */
+
+.nova-bulk-import__header-scroll {
+  overflow: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+.nova-bulk-import__virtual-row {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.nova-bulk-import__virtual-row:nth-child(even) {
+  background: rgb(0 0 0 / 2.5%);
+}
+
+.nova-bulk-import__virtual-row:hover {
+  background: var(--nova-hover);
+}
+
+.nova-bulk-import__virtual-row.nova-bulk-import__table-row--selected {
+  background: var(--nova-bulk-import-primary-light);
+  font-weight: 600;
+
+  text-transform: capitalize !important;
+
+  border-bottom: 1px solid var(--nova-border);
+  border-top: 1px solid var(--nova-border);
+}
+.nova-bulk-import__virtual-row.nova-bulk-import__table-row--selected:last-child {
+  border-top: 1px solid var(--nova-border);
+  border-bottom: none;
+}
+.nova-bulk-import__virtual-row.nova-bulk-import__table-row--selected:first-child {
+  border-bottom: 1px solid var(--nova-border);
+  border-top: none;
+}
+
+.nova-bulk-import__virtual-cell {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 10px 12px;
+  font-size: var(--nova-text-size-sm);
+  color: var(--nova-text);
+}
+
+.nova-bulk-import__virtual-scroll {
+  overflow: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+.nova-bulk-import__virtual-scroll .nova-bulk-import__radio-cell {
+  width: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.nova-bulk-import__match-heading {
+  margin: 0 0 12px;
+  font-size: var(--nova-bulk-import-modal-match-heading-text-size);
+  font-weight: 500;
+  color: var(--nova-text);
+  flex-shrink: 0;
+  position: sticky;
+  left: 0;
+}
+
+.nova-bulk-import__source-column {
+  border: 1px solid var(--nova-border);
+  border-radius: var(--nova-radius-base);
+  padding: 8px;
+  gap: 8px;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+}
+
+.nova-bulk-import__source-column-header {
+  display: flex;
+  align-items: flex-start;
+  padding: 8px;
+  justify-content: space-between;
+  border-radius: var(--nova-radius-base);
+  background: var(--nova-surface-subtle);
+}
+
+/* A real <button> rather than a <span> inside a role="button" card, so the
+   column can be reached and opened from the keyboard without nesting one
+   control inside another. */
+.nova-bulk-import__source-column-label {
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: var(--nova-text-size-base);
+  font-weight: 600;
+  color: var(--nova-text);
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+
+.nova-bulk-import__source-column-label:focus-visible {
+  outline: 2px solid var(--nova-focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.nova-bulk-import__exclude-column {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  min-height: 20px;
+  border: 1px solid var(--nova-border);
+  border-radius: 50%;
+  background: var(--nova-bg);
+  color: var(--nova-text-secondary);
+  font-size: var(--nova-text-size-base);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.nova-bulk-import__exclude-column:hover {
+  background: var(--nova-hover);
+}
+
+.nova-bulk-import__source-column-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nova-bulk-import__source-column-preview-row {
+  min-height: 20px;
+  color: var(--nova-text-muted);
+  font-size: var(--nova-text-size-sm);
+  line-height: 1.4;
+}
+
+.nova-bulk-import__target-column-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nova-bulk-import__mapping-status {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  animation: nova-bulk-import-step-badge-in 280ms cubic-bezier(0.4, 0, 0.2, 1)
+    both;
+}
+
+.nova-bulk-import__mapping-status--complete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--nova-bulk-import-success);
+  color: var(--nova-on-success);
+  animation: nova-bulk-import-check-pop 300ms ease;
+}
+
+.nova-bulk-import__mapping-status-check {
+  display: block;
+}
+
+.nova-bulk-import__mapping-status-check path {
+  stroke-dasharray: 12;
+  stroke-dashoffset: 12;
+  animation: nova-bulk-import-check-draw 300ms ease 120ms forwards;
+}
+
+.nova-bulk-import__mapping-status--pending {
+  border: 2px solid var(--nova-warning);
+  background: var(--nova-bg);
+  transition:
+    border-color 200ms ease,
+    background-color 200ms ease;
+}
+
+.nova-bulk-import__target-column-control .nova-dropdown {
+  flex: 1;
+  min-width: 0;
+}
+
+.nova-bulk-import__match-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+  margin-bottom: 16px;
+}
+
+.nova-bulk-import__match-toolbar-hint {
+  margin: 0 0 24px;
+  font-size: var(--nova-text-size-sm);
+  color: var(--nova-text-secondary);
+  line-height: 1.4;
+}
+
+.nova-bulk-import__validate-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.nova-bulk-import__validate-err-count {
+  font-size: var(--nova-text-size-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--nova-text-muted);
+}
+
+.nova-bulk-import__validate-err-count--has-errors {
+  color: var(--nova-error-text);
+}
+
+.nova-bulk-import__validate-empty-wrap {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.nova-bulk-import__validate-empty {
+  display: flex;
+  margin: 0;
+  font-size: var(--nova-text-size-base);
+  color: var(--nova-text-secondary);
+  text-align: center;
+}
+
+.nova-bulk-import__switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.nova-bulk-import__switch-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.nova-bulk-import__switch-track {
+  position: relative;
+  flex-shrink: 0;
+  width: 44px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--nova-border-strong);
+  transition: background-color 150ms ease;
+}
+
+.nova-bulk-import__switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--nova-bg);
+  box-shadow: var(--nova-shadow-sm);
+  transition: transform 150ms ease;
+}
+
+.nova-bulk-import__switch-input:checked + .nova-bulk-import__switch-track {
+  background: var(--nova-bulk-import-primary);
+}
+
+.nova-bulk-import__switch-input:checked
+  + .nova-bulk-import__switch-track
+  .nova-bulk-import__switch-thumb {
+  transform: translateX(20px);
+}
+
+.nova-bulk-import__switch-input:focus-visible + .nova-bulk-import__switch-track {
+  outline: 2px solid var(--nova-bulk-import-primary);
+  outline-offset: 2px;
+}
+
+.nova-bulk-import__switch-label {
+  font-size: var(--nova-text-size-sm);
+  color: var(--nova-text-secondary);
+}
+
+.nova-bulk-import__cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.nova-bulk-import__cell--error {
+  background: var(--nova-bulk-import-error-bg);
+}
+
+.nova-bulk-import__cell-input {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 10px 12px;
+  box-sizing: border-box;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  font: inherit;
+  color: var(--nova-text);
+}
+
+.nova-bulk-import__cell-input--error {
+  background: var(--nova-bulk-import-error-bg);
+}
+
+.nova-bulk-import__cell-input:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--nova-bulk-import-primary);
+}
+
+.nova-bulk-import__cell--error .nova-bulk-import__cell-input {
+  background: transparent;
+}
+
+.nova-bulk-import__cell--error .nova-bulk-import__cell-input:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--nova-error);
+}
+
+.nova-bulk-import__validate-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin-left: auto;
+}
+
+.nova-bulk-import__validate-actions-count {
+  font-size: var(--nova-text-size-sm);
+  color: var(--nova-text-secondary);
+}
+
+/* ── Validate data table ── */
+
+.nova-bulk-import__validate-scroll {
+  overflow: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+.nova-bulk-import__validate-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.nova-bulk-import__validate-th-checkbox {
+  width: 44px;
+  min-width: 44px;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--nova-surface-subtle);
+  font-size: var(--nova-text-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  min-height: 40px;
+  text-align: center;
+  vertical-align: middle;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--nova-border);
+}
+
+.nova-bulk-import__validate-th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--nova-surface-subtle);
+  font-size: var(--nova-text-size-xs);
+  font-weight: 600;
+  color: var(--nova-text-secondary);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  min-height: 40px;
+  text-align: left;
+  vertical-align: middle;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--nova-border);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.nova-bulk-import__validate-td-checkbox {
+  width: 44px;
+  min-width: 44px;
+  text-align: center;
+  vertical-align: middle;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--nova-border);
+}
+
+.nova-bulk-import__validate-td {
+  padding: 0;
+  min-height: 44px;
+  position: relative;
+  border-bottom: 1px solid var(--nova-border);
+  overflow: visible;
+}
+
+.nova-bulk-import__validate-spacer-row {
+  position: relative;
+}
+
+.nova-bulk-import__validate-spacer-td {
+  padding: 0;
+  position: relative;
+}
+
+.nova-bulk-import__validate-row-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+}
+
+.nova-bulk-import__validate-row-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+/* ── Cell error tooltip ── */
+
+.nova-bulk-import__cell-inner {
+  position: relative;
+  display: block;
+  height: 100%;
+}
+
+/* File cells hold the stock inline UploadField, unrestyled, so their column is
+   wide enough for it to sit on one line. */
+.nova-bulk-import__validate-col--file {
+  width: 440px;
+}
+
+.nova-bulk-import__file-cell {
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+}
+
+.nova-bulk-import__cell-error-tooltip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--nova-text);
+  color: var(--nova-on-primary);
+  padding: 6px 10px;
+  font-size: var(--nova-bulk-import-modal-cell-error-tooltip-text-size);
+  line-height: 1.35;
+  border-radius: 6px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 150ms ease;
+  z-index: 10;
+}
+
+.nova-bulk-import__cell-error-tooltip::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: var(--nova-text);
+}
+
+.nova-bulk-import__validate-td:hover .nova-bulk-import__cell-error-tooltip,
+.nova-bulk-import__validate-td:focus-within
+  .nova-bulk-import__cell-error-tooltip {
+  opacity: 1;
+}
+
+@media (width <= 768px) {
+  .nova-bulk-import {
+    --nova-bulk-import-gutter: 16px;
+  }
+
+  .nova-bulk-import__validate-toolbar {
+    flex-wrap: wrap;
+  }
+
+  .nova-bulk-import__footer-action {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+.nova-bulk-import__footer-action {
+  min-width: 120px;
+}
+
+.nova-bulk-import__footer-error {
+  color: var(--nova-error-text);
+}
+
+.nova-bulk-import__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 16px;
+  border: 1px solid var(--nova-border);
+  border-radius: 8px;
+  background: var(--nova-bg);
+  color: var(--nova-text);
+  font-size: var(--nova-text-size-base);
+  cursor: pointer;
+}
+
+.nova-bulk-import__button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.nova-bulk-import__button--primary {
+  border-color: var(--nova-bulk-import-primary);
+  background: var(--nova-bulk-import-primary);
+  color: var(--nova-on-primary);
+}
+
+.nova-bulk-import__button--ghost {
+  border: none;
+  background: transparent;
+  padding: 8px 12px;
+  font-weight: 600;
+  color: var(--nova-text);
+}
+
+.nova-bulk-import__button--ghost:hover:not(:disabled) {
+  background: var(--nova-hover);
+}
+
+.nova-bulk-import__button--outline {
+  border-color: var(--nova-bulk-import-primary);
+  color: var(--nova-bulk-import-primary);
+  background: var(--nova-bg);
+}
+
+.nova-bulk-import__button--outline:hover:not(:disabled) {
+  background: var(--nova-bulk-import-primary-light);
+}
+
+.nova-bulk-import__button--primary:hover:not(:disabled) {
+  filter: brightness(0.95);
+}
+
+.nova-bulk-import__button:focus-visible,
+.nova-bulk-import__exclude-column:focus-visible,
+.nova-bulk-import__radio:focus-visible {
+  outline: 2px solid var(--nova-bulk-import-primary);
+  outline-offset: 2px;
+}
+
+.nova-bulk-import__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (width <= 768px) {
+  .nova-bulk-import {
+    --nova-bulk-import-gutter: 16px;
+  }
+
+  .nova-bulk-import__validate-toolbar {
+    flex-wrap: wrap;
+  }
+
+  .nova-bulk-import__footer-action {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+.nova-bulk-import__loading {
+  position: absolute;
+  inset: 0;
+  padding: var(--nova-bulk-import-gutter);
+  display: flex;
+  flex-direction: column;
+  background: var(--nova-bg);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+  z-index: 10;
+}
+
+.nova-bulk-import__loading--visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.nova-bulk-import__body:has(> .nova-bulk-import__loading--visible) > :not(.nova-bulk-import__loading) {
+  visibility: hidden;
+}
+
+.nova-bulk-import__loading-center {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 0 32px;
+}
+
+.nova-bulk-import__lottie {
+  width: 320px;
+  height: 320px;
+  max-width: 100%;
+  max-height: 30dvh;
+}
+
+.nova-bulk-import__loading-bar {
+  width: 100%;
+  max-width: 320px;
+}
+
+.nova-bulk-import__loading-counter {
+  margin: 0;
+  font-size: var(--nova-text-size-sm);
+  color: var(--nova-text-muted);
+}
+
+.nova-bulk-import__step.nova-bulk-import__step--upload {
+  height: 100%;
+}
+
+/* Match columns: the expected field on top, the file's column and its samples under it. */
+
+.nova-bulk-import__field-tag {
+  flex-shrink: 0;
+  margin-left: 8px;
+  font-size: var(--nova-text-size-xs);
+  font-weight: 500;
+  line-height: 1.6;
+  color: var(--nova-text-muted);
+}
+
+.nova-bulk-import__field-tag--required {
+  color: var(--nova-error-text);
+}
+
+.nova-bulk-import__target-column {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nova-bulk-import__target-column-samples {
+  margin: 0;
+  padding: 0 8px;
+  list-style: none;
+}
+
+.nova-bulk-import__target-column-samples .nova-bulk-import__source-column-preview-row {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nova-bulk-import__match-unused {
+  margin: 16px 0 0;
+  padding: 12px 16px;
+  border-top: 1px solid var(--nova-border);
+  font-size: var(--nova-text-size-sm);
+  color: var(--nova-text-muted);
+}
+
+/* A row's tooltip spills into its neighbours, so the row being read sits above them. */
+.nova-bulk-import__validate-row-container:hover,
+.nova-bulk-import__validate-row-container:focus-within {
+  z-index: 2;
+}
+
+/* The first row's error tooltip opens below the cell: above it, the sticky header covers it. */
+.nova-bulk-import__validate-row-container[data-index="0"] .nova-bulk-import__cell-error-tooltip {
+  top: calc(100% + 6px);
+  bottom: auto;
+}
+
+.nova-bulk-import__validate-row-container[data-index="0"] .nova-bulk-import__cell-error-tooltip::after {
+  top: auto;
+  bottom: 100%;
+  border-top-color: transparent;
+  border-bottom-color: var(--nova-text);
+}
+
+.nova-bulk-import__footer {
+  justify-content: flex-end;
+}
+
+.nova-bulk-import__validate-window {
+  position: relative;
+}
+
+.nova-bulk-import__validate-window[data-compressed] {
+  overflow: clip;
+}

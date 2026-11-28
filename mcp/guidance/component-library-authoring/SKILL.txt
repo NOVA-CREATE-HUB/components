@@ -1,0 +1,22 @@
+---
+name: component-library-authoring
+description: Edit or promote UI into the shared component library, agreeing its customization API, platform-tool classification and shipping checks with the user.
+---
+
+# Component library authoring
+
+Use this when changing the shared library or promoting application UI into it.
+
+Before adding a customization API, show a proposed component invocation in the conversation. Ask which images, SVGs, icons, labels and status messages should be fixed internally, have a built-in default with an explicit override, or be supplied by the application. Preserve answers from this session. Do not infer arbitrary override slots from an application's one-off implementation.
+
+Keep reusable primitives in Components and branded screens or domain-aware workflows in Platform tools in the docs sidebar. Classification changes documentation, not import paths. Read the real types before describing props.
+
+Read [design standards](../design-standards.md), [tree shaking](../tree-shaking.md) and the relevant shipped anti-slop skills. The core is [antislop](../antislop/SKILL.md); its UI, copywriting, human, mobile and code-comment companions live alongside it. User and organizational instructions take precedence over generic skill defaults. Oxlint is the executable TypeScript check, not a replacement for these reviews.
+
+Queried options use Combobox. Prefer its integrated cursor for paginated data; do not require pagination for bounded lists. Prefer FacetFilter for collection filters. Keep URL state route-scoped and verify reload, back/forward, independent prefixes, reset and unrelated parameters.
+
+Every record identity cell and list row includes a relevant icon or image. Names and human-readable references share one cell. Keep database IDs internal. Do not create identity inputs for server-generated fields.
+
+Use SVG-first motion and shared tokens. Verify real rendered screens through Playwright, including mobile, keyboard, loading/error states and reduced motion. Run novaui check and read every printed standard, then the repo's own instructions. Run typecheck, lint, relevant tests and build; build changes also run check:treeshake.
+
+The final response always includes a concrete call-site API and a short explanation of editable props, fixed internals and any required application integration. Put this in the chat, even when the docs and changelog also contain it.

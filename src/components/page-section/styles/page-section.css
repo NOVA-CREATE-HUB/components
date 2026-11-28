@@ -1,0 +1,3 @@
+.nova-page-section + .nova-page-section {
+  margin-top: var(--nova-app-layout-body-gap, 24px);
+}

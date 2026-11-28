@@ -1,0 +1,60 @@
+export const meta = {
+  title: "PageBanner",
+  description: "Quiet page-level context card with an icon, title and description",
+  category: "Components",
+  keywords: ["page banner", "context", "info card", "page notice", "callout"],
+  since: "2.4.0",
+  status: "stable",
+  related: ["banner", "hero-banner", "page-section"],
+  import: "@nova-create-hub/components",
+};
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { PageBannerPreview } from "../previews/code/PageBannerPreview";
+import pageBannerSource from "../previews/examples/page-banner.example.tsx?raw";
+
+# PageBanner
+
+A quiet card at the top of a page that says one thing about it: an icon chip, a title, a supporting sentence, and an optional action. It carries no status colour and cannot be dismissed. Use [`Banner`](/docs/banner) when the message has a status (info, success, warning, danger) or must be acknowledged; use `PageBanner` for standing context such as "this list is read-only here".
+
+## Example
+
+<ExampleTabs
+  title="Page context"
+  preview={<PageBannerPreview />}
+  code={pageBannerSource}
+/>
+
+## Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `title` | `ReactNode` | - | The one-line statement |
+| `description` | `ReactNode` | - | Supporting sentence under the title |
+| `icon` | `ReactNode` | - | Icon shown in a round chip on the left |
+| `action` | `ReactNode` | - | Right side: a link, a button, or any node |
+| `classNames` | `PageBannerClassNames` | - | Part-level class overrides |
+| `className` | `string` | - | Merged onto the root |
+
+## Types
+
+### `PageBannerProps`
+
+Title, description, icon and action. Forwards `ref` and spreads `...props` onto the root.
+
+### `PageBannerClassNames`
+
+| Key | Applied to |
+|-----|------------|
+| `root` | Outer card (`.nova-page-banner`) |
+| `icon` | Icon chip |
+| `content` | Title and description stack |
+| `title` | Title |
+| `description` | Description |
+| `action` | Right-side slot |
+
+## Notes
+
+- The icon chip is decorative (`aria-hidden`); the title carries the meaning.
+- Below 520px of its own width the action drops under the text, on the right.
+- Base `nova-*` classes are always applied; `classNames` and `className` append consumer classes for Tailwind utilities.

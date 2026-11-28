@@ -1,0 +1,82 @@
+export const meta = {
+  title: "Card",
+  description: "Surface card container",
+  category: "Components",
+  keywords: ["card", "surface", "container", "panel", "content wrapper"],
+  since: "1.9.0",
+  status: "stable",
+  related: ["metric-card", "badge"],
+  import: "@nova-create-hub/components",
+};
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { CardPreview } from "../previews/code/CardPreview";
+import cardSource from "../previews/examples/card.example.tsx?raw";
+
+# Card
+
+Surface card wrapper for grouping content. Uses `--nova-surface-card` for background and `--nova-card-padding` for spacing — both overridable via CSS custom properties or `className`.
+
+## Example
+
+<ExampleTabs title="Card variants" preview={<CardPreview />} code={cardSource} />
+
+## Card
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `children` | `ReactNode` | — | Card content |
+| `variant` | `"default" \| "panel" \| "bordered"` | `"default"` | `default`: card surface, no border, lightest shadow. `panel`: tinted background, no border, same shadow (what `MetricCards` sits its items on). `bordered`: the previous look |
+| `bordered` | `boolean` | `false` | Shorthand for `variant="bordered"`: the previous look: a 1px solid `--nova-border` border and no shadow. Without it the card has no border and sits on the lightest shadow (`--nova-shadow-soft`) |
+
+Also accepts remaining `HTMLAttributes<HTMLDivElement>`.
+
+## CardHeader
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `spacing` | `"default" \| "compact" \| "none"` | `"default"` | Space under the header: 16px, 12px, or none when the content below sets its own (a full-bleed list, a table) |
+| `children` | `ReactNode` | — | Header content |
+
+Also accepts remaining `HTMLAttributes<HTMLDivElement>`.
+
+## CardTitle
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `children` | `ReactNode` | — | Title text or element |
+
+Also accepts remaining `HTMLAttributes<HTMLHeadingElement>`.
+
+## CardActions
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `children` | `ReactNode` | — | Action items (buttons, links) |
+
+Also accepts remaining `HTMLAttributes<HTMLDivElement>`.
+
+## Design tokens
+
+| Token | Fallback | Used for |
+|-------|----------|----------|
+| `--nova-surface-card` | `--nova-bg` | Card background |
+| `--nova-card-padding` | `20px` | Inner padding (16px on mobile) |
+| `--nova-card-font` | `--nova-font-body` | Card font family |
+| `--nova-card-title-font` | `--nova-font-header` | `CardTitle` font family |
+
+Override padding via `--nova-card-padding` or tailwind padding classes through `className`.
+
+## Notes
+
+- On mobile (`<= 768px`), padding reduces to 16px via `--nova-card-padding`.
+- Use `className` to override background, border-radius, shadow, or any root style.
+
+## Do
+
+- For scrollable card content, use `Card className="flex flex-col"` with an inner `flex-1 overflow-y-auto min-h-0` region — `min-h-0` is required for the flex-overflow scroll to work.
+
+## Don't
+
+- Add explicit padding (`px-6`, `py-4`) inside Card content — Card has a built-in `--nova-card-padding` token.
+- Add `border-t` on card footers — keep the flow borderless.

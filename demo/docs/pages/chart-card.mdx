@@ -1,0 +1,40 @@
+export const meta = { title: "ChartCard", description: "Card chrome for a dashboard chart: title, controls and view tabs in one header", category: "platform-tools", since: "2.5.1", keywords: ["chart", "dashboard", "card", "view tabs", "chart header"], related: ["card", "tabs", "dashboard-grid", "metric-card"], import: "@nova-create-hub/components" };
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { ChartCardPreview } from "../previews/code/ChartCardPreview";
+import source from "../previews/examples/chart-card.example.tsx?raw";
+
+# ChartCard
+
+A platform tool for dashboards. The card carries one title, and every control sits in its header: a basis `Dropdown` or a View all link in `actions`, then the view tabs. The chart renders straight into the card body, with no padded wrapper. A card stretched by its grid row fills its height when the chart takes `flex: 1`.
+
+## Example
+
+<ExampleTabs title="Chart card" preview={<ChartCardPreview />} code={source} />
+
+## Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `title` | `string` | - | The card's one title |
+| `description` | `string` | - | Muted line under the title |
+| `variant` | `CardVariant` | `"default"` | Card surface |
+| `views` | `ChartCardView[]` | - | Two or more render a tab switcher in the header; one renders none |
+| `view` | `string` | - | The open view |
+| `onViewChange` | `(value: string) => void` | - | Called with the chosen view |
+| `actions` | `ReactNode` | - | Controls placed before the view tabs |
+| `classNames` | `ChartCardClassNames` | - | `root`, `header`, `title`, `description`, `actions` |
+| `className` | `string` | - | Merged onto the card |
+
+### `ChartCardView`
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `value` | `string` | View id |
+| `label` | `string` | Accessible name, and the visible text unless `icon` is set |
+| `icon` | `ReactNode` | Renders an icon-only tab; `label` stays its accessible name and tooltip |
+
+## Notes
+
+- A crowded header wraps the view tabs below the other controls rather than cropping them.
+- Never put a second row of controls in the card body; pass them through `actions`.

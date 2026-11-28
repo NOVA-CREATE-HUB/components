@@ -1,0 +1,102 @@
+export const meta = {
+  title: "CountrySelector",
+  description: "Deprecated — use Combobox or PhoneNumberInput's country picker instead",
+  category: "Components",
+  keywords: ["country selector", "country picker", "flag dropdown", "iso code select", "deprecated"],
+  since: "1.9.0",
+  status: "deprecated",
+  related: ["combobox", "phone-number-input", "network-operator", "dropdown"],
+  import: "@nova-create-hub/components",
+};
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { CountrySelectorPreview } from "../previews/code/CountrySelectorPreview";
+import countrySelectorSource from "../previews/examples/country-selector.example.tsx?raw";
+
+# CountrySelector
+
+> **Deprecated — no longer maintained.** Use [`Combobox`](/docs/combobox) (build a country list with `options`) for general country selection, or [`PhoneNumberInput`](/docs/phone-number-input)'s own built-in country picker for phone-number use cases. `CountrySelector` remains exported for existing consumers and won't be removed without a major-version breaking-change entry, but it receives no new features or design updates going forward. See the [migration guide](/docs/migration-v2).
+
+Country selector dropdown with flag emoji, country name, search filtering, and keyboard navigation. Wraps a Radix popover with a trigger that shows the selected flag and country name.
+
+## Example
+
+<ExampleTabs title="Variants" preview={<CountrySelectorPreview />} code={countrySelectorSource} />
+
+## Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `value` | `string` | `"GH"` | Selected country ISO code |
+| `defaultValue` | `string` | `"GH"` | Default value (uncontrolled) |
+| `onChange` | `(code: string) => void` | — | Selection handler |
+| `placeholder` | `string` | `"Select country"` | Placeholder text |
+| `invalid` | `boolean` | `false` | Show error border styling |
+| `disabled` | `boolean` | `false` | Disable interaction |
+| `classNames` | `CountrySelectorClassNames` | — | Part-level class overrides |
+| `className` | `string` | — | Merged onto the root element |
+
+Also accepts remaining `HTMLAttributes<HTMLDivElement>`, excluding `onChange`.
+
+## Usage with react-hook-form
+
+```tsx
+import { useForm } from "react-hook-form";
+import { Form, FormField, Field, FieldControl, FieldLabel, FieldError, CountrySelector } from "@nova-create-hub/components";
+
+function AddressForm() {
+  const form = useForm<{ country: string }>({ defaultValues: { country: "GH" } });
+
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit((d) => console.log(d.country))}>
+        <FormField
+          control={form.control}
+          name="country"
+          rules={{ required: "Country is required" }}
+          render={({ field, fieldState }) => (
+            <Field invalid={!!fieldState.error}>
+              <FieldLabel>Country</FieldLabel>
+              <FieldControl>
+                <CountrySelector value={field.value} onChange={field.onChange} />
+              </FieldControl>
+              <FieldError>{fieldState.error?.message}</FieldError>
+            </Field>
+          )}
+        />
+      </form>
+    </Form>
+  );
+}
+```
+
+## Types
+
+### `CountrySelectorProps`
+
+Inherits from `HTMLAttributes<HTMLDivElement>` (omitting `onChange`). See the props table above.
+
+### `CountrySelectorClassNames`
+
+| Key | Applied to |
+|-----|------------|
+| `root` | Root wrapper (`.nova-country-selector`) |
+| `trigger` | Trigger button (`.nova-country-selector__trigger`) |
+| `flag` | Flag emoji (`.nova-country-selector__flag`) |
+| `name` | Country name (`.nova-country-selector__name`) |
+| `menu` | Popover menu (`.nova-country-selector__menu`) |
+| `option` | Option item (`.nova-country-selector__option`) |
+| `search` | Search input (`.nova-country-selector__search`) |
+
+## Design tokens
+
+| Token | Used for |
+|-------|----------|
+| `--nova-radius-base` | Trigger border radius |
+| `--nova-country-selector-font` | Font family for the root element, trigger, search input, and options (defaults to `--nova-font-body`) |
+
+## Notes
+
+- Countries are from the `countries` utility sorted alphabetically by name.
+- Search filters by country name (case-insensitive). Type in the popover input to narrow options.
+- Uses flag emoji — no external flag assets required.

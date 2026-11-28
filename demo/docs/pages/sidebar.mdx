@@ -1,0 +1,369 @@
+export const meta = {
+  title: "Sidebar",
+  description: "Layout sidebar",
+  category: "Components",
+  keywords: ["sidebar", "nav rail", "navigation sidebar", "app shell nav", "collapsible sidebar"],
+  since: "1.7.0",
+  status: "stable",
+  related: ["app-layout", "app-header"],
+  import: "@nova-create-hub/components",
+};
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { SidebarPreview } from "../previews/code/SidebarPreview";
+import { SidebarPlainPreview } from "../previews/code/SidebarPlainPreview";
+import { SidebarPrimaryPreview } from "../previews/code/SidebarPrimaryPreview";
+import { SidebarBrandPreview } from "../previews/code/SidebarBrandPreview";
+import { SidebarLoadingPreview } from "../previews/code/SidebarLoadingPreview";
+import sidebarSource from "../previews/examples/sidebar.example.tsx?raw";
+import sidebarPlainSource from "../previews/examples/sidebar-plain.example.tsx?raw";
+import sidebarPrimarySource from "../previews/examples/sidebar-primary.example.tsx?raw";
+import sidebarBrandSource from "../previews/examples/sidebar-brand.example.tsx?raw";
+import sidebarLoadingSource from "../previews/examples/sidebar-loading.example.tsx?raw";
+
+# Sidebar
+
+Compound sidebar primitives for app shells and section navigation. Desktop shows a sticky card-style rail with optional collapse; mobile uses an offcanvas drawer with a toggle trigger and dismissible overlay.
+
+## Example
+
+<ExampleTabs
+  title="App shell"
+  preview={<SidebarPreview />}
+  code={sidebarSource}
+/>
+
+## Variants
+
+`Sidebar` accepts a `variant` prop that controls its surface style.
+
+- **`"default"`** (default) — card panel surface (`--nova-surface-subtle` background, rounded corners).
+- **`"plain"`**: transparent background with a right border instead of the card panel, and no border radius. Used where the sidebar should sit flush against the layout edge but stay on the page surface.
+- **`"primary"`**: the 2.3 brand rail: `--nova-primary-surface` background, `--nova-on-primary` text, no radius and no border. Frozen at the 2.3 look — prefer `"brand"` for new work. Branding goes in a `SidebarHeader` at the top of the rail, and the group labels set in uppercase with the fold chevron pointing up while a group is open.
+- **`"brand"`** (2.4): the navy rail — `#051b2c` surface with a single artwork image docked right and vertically centered at 30% opacity, image-only header (no title text), 12px uppercase `#76808d` group labels, 36px items, and a white active item with navy text. The rail of the 2.4 layout shell, paired with `AppHeader variant="plain"`.
+
+<ExampleTabs
+  title='variant="brand": the 2.4 navy rail with mosaic image and image-only header'
+  preview={<SidebarBrandPreview />}
+  code={sidebarBrandSource}
+/>
+
+<ExampleTabs
+  title='variant="primary": the brand rail, with branding and a collapse toggle in its header'
+  preview={<SidebarPrimaryPreview />}
+  code={sidebarPrimarySource}
+/>
+
+<ExampleTabs
+  title='variant="plain" — transparent background with a right border'
+  preview={<SidebarPlainPreview />}
+  code={sidebarPlainSource}
+/>
+
+## Loading state
+
+Set `loading` on `SidebarLink` to shimmer an icon+label placeholder row instead of the real link — useful while nav items are still being fetched. The placeholder is non-interactive and ignores `icon`/`children`/`to`/`onClick`/`active`.
+
+<ExampleTabs
+  title="Loading state"
+  preview={<SidebarLoadingPreview />}
+  code={sidebarLoadingSource}
+/>
+
+## React Router
+
+Use `asChild` on `SidebarLink` to merge styles onto `NavLink`:
+
+```tsx
+<SidebarLink asChild active={isActive}>
+  <NavLink to="/dashboard">Dashboard</NavLink>
+</SidebarLink>
+```
+
+## Components
+
+### `SidebarProvider`
+
+Context wrapper for open state, collapsed state, and mobile detection.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `open` | `boolean` | — | Controlled open state (mobile drawer) |
+| `defaultOpen` | `boolean` | `false` | Initial open state (uncontrolled) |
+| `onOpenChange` | `(open: boolean) => void` | — | Called when open state changes |
+| `collapsed` | `boolean` | — | Controlled collapsed state (desktop) |
+| `defaultCollapsed` | `boolean` | `false` | Initial collapsed state (uncontrolled) |
+| `onCollapsedChange` | `(collapsed: boolean) => void` | — | Called when collapsed state changes |
+| `breakpoint` | `number` | `768` | Max width in px treated as mobile |
+| `classNames` | `SidebarProviderClassNames` | — | Part-level class overrides |
+| `className` | `string` | — | Merged onto the provider wrapper |
+| `children` | `ReactNode` | — | Trigger, overlay, sidebar, and page content |
+
+Also exports `useSidebar()` for programmatic open/close and collapse.
+
+### `Sidebar`
+
+Root `<aside>`. Sticky card panel on desktop; fixed offcanvas panel on mobile when open. Renders the mobile backdrop (`SidebarOverlay`) as an internal sibling on mobile viewports, so explicit `<SidebarOverlay />` usage is optional.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `variant` | `"default" \| "plain" \| "primary" \| "brand"` | `"default"` | Visual style: see [Variants](#variants) |
+| `mobileHeader` | `ReactNode` | — | Content rendered into a mobile-only `SidebarHeader` (hidden on desktop via the built-in `nova-sidebar__header--mobile-only` class) when `variant` is `"plain"`, `"primary"`, or `"brand"`. Typically a `SidebarBrand` with the same logo/title as the sibling `AppHeader`'s `AppHeaderBranding`, so the brand is visible when the mobile drawer opens. Not auto-extracted by `AppLayout`: pass it explicitly. Skipped if you also supply your own `<SidebarHeader>` child, which is the usual composition on the `"primary"` and `"brand"` rails. |
+| `classNames` | `SidebarClassNames` | — | Part-level class overrides |
+| `className` | `string` | — | Merged onto the aside |
+| `children` | `ReactNode` | — | Header, content, footer |
+
+### `SidebarCollapse`
+
+Desktop collapse toggle. Hidden on mobile. Sets `aria-expanded` and `aria-controls`.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `classNames` | `SidebarCollapseClassNames` | — | Part-level class overrides |
+| `className` | `string` | — | Merged onto the button |
+
+Also accepts standard `button` attributes.
+
+### `SidebarTrigger`
+
+Mobile menu button. Hidden on desktop. Sets `aria-expanded` and `aria-controls`.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `classNames` | `SidebarTriggerClassNames` | — | Part-level class overrides |
+| `className` | `string` | — | Merged onto the button |
+| `children` | `ReactNode` | — | Button label |
+
+Also accepts standard `button` attributes.
+
+### `SidebarOverlay`
+
+Mobile backdrop. Click closes the drawer. Not rendered on desktop. **Rendered internally by `Sidebar` on mobile** — explicit usage is no longer required. Two stacked overlays both close the drawer on click with no visual artifact, so existing code keeps working unchanged.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `classNames` | `SidebarOverlayClassNames` | — | Part-level class overrides |
+| `className` | `string` | — | Merged onto the overlay button |
+
+### `SidebarHeader`
+
+Top branding or metadata slot. Use `nova-sidebar__header-brand` and `nova-sidebar__header-title` for logo + title layout alongside `SidebarCollapse`.
+
+### `SidebarContent`
+
+Scrollable middle section for navigation.
+
+### `SidebarFooter`
+
+Bottom slot, set off by its own spacing rather than a divider. Typically holds a [`ProfilePopover`](/profile-popover) for the signed-in user's trigger row and menu, or the organisation wordmark.
+
+`children` is optional: with none, the footer renders the NOVA CREATE HUB wordmark (sized by `--nova-sidebar-wordmark-size`, hidden while the rail is collapsed) so it always has a bottom anchor. Any child replaces it.
+
+```tsx
+<SidebarFooter>
+  <ProfilePopover
+    fullName="Kwame Asante"
+    email="kwame@novacreatehub.com"
+    items={[
+      { icon: <User size={20} />, label: "My Profile", onClick: () => navigate("/profile") },
+      { icon: <Settings size={20} />, label: "Account Settings", onClick: () => navigate("/settings") },
+    ]}
+    onSignOut={handleSignOut}
+  >
+    <RoleSelect
+      roles={roles}
+      selectedRole={selectedRole}
+      onClickRole={(role) => setSelectedRole(role.id)}
+    />
+  </ProfilePopover>
+</SidebarFooter>
+```
+
+### `SidebarNav`
+
+Navigation landmark wrapper (`<nav>`).
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `aria-label` | `string` | `"Sidebar"` | Accessible name for the nav |
+| `classNames` | `SidebarNavClassNames` | — | Part-level class overrides |
+| `className` | `string` | — | Merged onto the nav |
+
+### `SidebarGroup`
+
+Section wrapper for grouped links. Set `collapsible` to make the first `SidebarGroupLabel` child render as a button that toggles the group's content with an animated open/close.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `collapsible` | `boolean` | `false` | Render the label as a toggle button that animates content open/closed |
+| `defaultExpanded` | `boolean` | `true` | Initial expanded state (uncontrolled) |
+| `expanded` | `boolean` | — | Controlled expanded state |
+| `onExpandedChange` | `(expanded: boolean) => void` | — | Called when expanded state changes |
+| `classNames` | `SidebarGroupClassNames` | — | Part-level class overrides |
+| `className` | `string` | — | Merged onto the group wrapper |
+| `children` | `ReactNode` | — | Optional `SidebarGroupLabel` + nav items |
+
+### `SidebarGroupLabel`
+
+Uppercase section title. Renders as a `<p>` by default, or as a `<button>` toggle when the parent `SidebarGroup` has `collapsible`.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `classNames` | `SidebarGroupLabelClassNames` | — | Part-level class overrides |
+| `className` | `string` | — | Merged onto the label |
+| `children` | `ReactNode` | — | Label text |
+
+```tsx
+<SidebarGroup collapsible defaultExpanded={false}>
+  <SidebarGroupLabel>Advanced</SidebarGroupLabel>
+  <SidebarItem>
+    <SidebarLink>API Keys</SidebarLink>
+  </SidebarItem>
+</SidebarGroup>
+```
+
+### `SidebarItem`
+
+Row wrapper for a single link.
+
+### `SidebarBadge`
+
+Trailing count or label pill inside `SidebarLink`. Must be a direct child of `SidebarLink`.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `classNames` | `SidebarBadgeClassNames` | — | Part-level class overrides |
+| `className` | `string` | — | Merged onto the badge |
+| `children` | `ReactNode` | — | Badge text (e.g. `"New"`, `12`) |
+
+```tsx
+<SidebarLink href="/notifications" icon={<Bell size={20} />}>
+  Notification Templates
+  <SidebarBadge>New</SidebarBadge>
+</SidebarLink>
+```
+
+### `SidebarLink`
+
+An active link sets `aria-current="page"` automatically, including `asChild` links. An explicit `aria-current` on the link or its child takes precedence. The plain sidebar uses the darker gold text token on its selected background.
+
+Styled navigation link.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `active` | `boolean` | `false` | Applies active link styling |
+| `asChild` | `boolean` | `false` | Merge props onto the child element |
+| `icon` | `ReactNode` | — | Optional leading icon; label wraps in `.nova-sidebar__link-label` for collapse |
+| `description` | `ReactNode` | - | Optional. What this destination does for the signed-in user. Shown in a tooltip on hover and focus whether the rail is expanded or folded (folded, the tooltip shows the label above it), and announced to screen readers as the link's description |
+| `loading` | `boolean` | `false` | Render a shimmering skeleton placeholder instead of the icon/label — see [Loading state](#loading-state) |
+| `loadingLabel` | `string` | `"Loading"` | Accessible label announced while loading |
+| `classNames` | `SidebarLinkClassNames` | — | Part-level class overrides |
+| `className` | `string` | — | Merged onto the link |
+| `href` | `string` | — | Link destination |
+
+Also accepts standard anchor attributes when not using `asChild`. When using `asChild`, supply your own icon/label structure; collapse label hiding works best with the `icon` prop pattern. `SidebarBadge` children are not supported with `asChild`.
+
+## Types
+
+### `SidebarProviderProps`
+
+Props for `SidebarProvider`.
+
+### `SidebarProps`
+
+Props for `Sidebar`. Includes `variant?: "default" | "plain" | "primary" | "brand"` and `mobileHeader?: ReactNode`, see [Variants](#variants) and the `Sidebar` prop table above.
+
+### `SidebarTriggerProps`
+
+Props for `SidebarTrigger`.
+
+### `SidebarCollapseProps`
+
+Props for `SidebarCollapse`.
+
+### `SidebarOverlayProps`
+
+Props for `SidebarOverlay`.
+
+### `SidebarHeaderProps` / `SidebarContentProps` / `SidebarFooterProps`
+
+Props for layout slots.
+
+### `SidebarNavProps` / `SidebarGroupProps` / `SidebarGroupLabelProps` / `SidebarItemProps`
+
+Props for navigation structure parts.
+
+### `SidebarLinkProps`
+
+Props for `SidebarLink`.
+
+### `SidebarBadgeProps`
+
+Props for `SidebarBadge`.
+
+### `SidebarProviderClassNames`
+
+| Key | Applied to |
+|-----|------------|
+| `root` | Provider wrapper |
+
+### `SidebarClassNames`
+
+| Key | Applied to |
+|-----|------------|
+| `root` | Aside (`.nova-sidebar`) |
+
+### Other `*ClassNames`
+
+| Type | Key | Applied to |
+|------|-----|------------|
+| `SidebarOverlayClassNames` | `overlay` | Overlay button |
+| `SidebarTriggerClassNames` | `trigger` | Menu button |
+| `SidebarCollapseClassNames` | `collapse` | Collapse button |
+| `SidebarHeaderClassNames` | `header` | Header slot |
+| `SidebarContentClassNames` | `content` | Content slot |
+| `SidebarFooterClassNames` | `footer` | Footer slot |
+| `SidebarNavClassNames` | `nav` | Nav element |
+| `SidebarGroupClassNames` | `group` | Group wrapper |
+| `SidebarGroupClassNames` | `groupToggle` | Toggle button (when collapsible) |
+| `SidebarGroupClassNames` | `groupContent` | Content wrapper |
+| `SidebarGroupLabelClassNames` | `groupLabel` | Section label |
+| `SidebarItemClassNames` | `item` | Item wrapper |
+| `SidebarBadgeClassNames` | `badge` | Badge pill |
+| `SidebarLinkClassNames` | `link` | Link element |
+
+## Design tokens
+
+| Token | Default | Used for |
+|-------|---------|----------|
+| `--nova-sidebar-font` | `var(--nova-font-body)` | Font family override for the sidebar root, links, and trigger button |
+| `--nova-sidebar-text` | `var(--nova-text)` | Base text color for the sidebar root |
+| `--nova-sidebar-bg` | `var(--nova-bg)` | Sidebar surface background — the single override point referenced by every background declaration in the sidebar's CSS |
+| `--nova-sidebar-link-text` | `var(--nova-text-secondary)` | Default (inactive) link and collapse-button icon color |
+| `--nova-sidebar-link-hover-bg` | `var(--nova-surface-dark)` | Link background on hover |
+| `--nova-sidebar-link-hover-text` | `var(--nova-text)` | Link text color on hover |
+| `--nova-sidebar-link-active-bg` | `var(--nova-surface-dark)` | Background of the active link |
+| `--nova-sidebar-link-active-text` | `var(--nova-primary)` | Text color of the active link |
+| `--nova-sidebar-label-text` | `var(--nova-text)` | Group label / group-toggle text color |
+| `--nova-sidebar-badge-bg` | `var(--nova-primary)` | Badge background color (`var(--nova-hover)` on active links) |
+| `--nova-sidebar-badge-color` | `var(--nova-on-primary)` | Badge text color (`var(--nova-text-secondary)` on active links) |
+| `--nova-sidebar-mask-size` | `48px` | Height of the top/bottom scroll fade mask on `.nova-sidebar__content` |
+| `--nova-sidebar-mask-top` | `0px` | Top fade mask offset; animates to `--nova-sidebar-mask-size` once scrolled |
+| `--nova-sidebar-mask-bottom` | `0px` | Bottom fade mask offset; animates to `--nova-sidebar-mask-size` while more content is below |
+
+## Notes
+
+- On phones the sidebar is a drawer that behaves as a modal: closed, it is `inert` (out of the tab order); opening moves focus inside and traps Tab there; Escape closes it; closing returns focus to the button that opened it (`SidebarTrigger` or the AppHeader menu button).
+- Desktop renders a **card panel** (`--nova-bg` background, 24px radius, icon + label rows) by default. Active links use a neutral gray pill, not primary color.
+- `variant="plain"` swaps the card panel for a transparent background with a right border (`--nova-border`) and no radius.
+- `variant="primary"` repaints the same `--nova-sidebar-*` override points the other variants read, rather than introducing a parallel set: so `novaTheme({ components: { sidebar: { ... } } })` re-themes the rail through the documented token names. Its foreground scale is derived from `--nova-on-primary` at decreasing opacities, so it follows the brand in both themes. `--nova-primary-surface` is a separate token from `--nova-primary` precisely so the rail can deepen in dark mode, where `--nova-primary` lightens for contrast and would otherwise make the rail the brightest surface on screen.
+- The `--nova-focus` ring resolves to `--nova-primary`, which is the primary rail's own background, so the rail overrides its focus outline to `--nova-on-primary`. Keep that in mind if you re-theme the rail to a different surface.
+- Use `SidebarCollapse` in the header to collapse to a **72px icon rail** on desktop; group labels, link labels, badges, and footer content hide automatically.
+- `SidebarGroup` with `collapsible` renders its first `SidebarGroupLabel` as a button and animates the content open/close with an opacity transition. The label looks identical to the static label when not collapsible — same font, size, color, and padding. The content area stays in the layout when folded (items fade to invisible but the space is reserved) so toggling doesn't shift items below it. Set `defaultExpanded` for the initial state or use `expanded` + `onExpandedChange` for controlled state. The animation respects `prefers-reduced-motion`.
+- Mobile breakpoint defaults to **768px**; override with `breakpoint` on `SidebarProvider` if needed.
+- On mobile, the drawer slides in from the left; overlay click and resize back to desktop close the drawer.
+- Link touch targets are at least **40px** tall on mobile.
+- Slide transitions are disabled when `prefers-reduced-motion: reduce` is set.
+- `SidebarBadge` renders a trailing pill on the right of a link row; badges hide automatically when the sidebar is collapsed.
+- When collapsed, each `SidebarLink` automatically shows a `Tooltip` (positioned to the right) with the link's label text on hover. Links with no label text skip the tooltip.
+- Base `nova-*` classes are always applied; `classNames` and `className` append consumer classes for Tailwind utilities.

@@ -1,0 +1,59 @@
+.nova-card {
+  --nova-card-padding: 20px;
+  --nova-card-font: var(--nova-font-body);
+  --nova-card-title-font: var(--nova-font-header);
+
+  background: var(--nova-surface-card);
+  border-radius: var(--nova-radius-xl);
+  padding: var(--nova-card-padding);
+  font-family: var(--nova-card-font);
+  color: var(--nova-text);
+  box-shadow: var(--nova-shadow-soft);
+}
+
+/* Panel: a tinted background on the same shadow, for components that sit
+   their items on it (MetricCards). */
+.nova-card--panel {
+  background: var(--nova-surface-subtle);
+}
+
+/* The previous look: a hairline border and no shadow. */
+.nova-card--bordered {
+  border: 1px solid var(--nova-border);
+  box-shadow: none;
+}
+
+.nova-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.nova-card__header--compact {
+  margin-bottom: 12px;
+}
+
+.nova-card__header--none {
+  margin-bottom: 0;
+}
+
+.nova-card__title {
+  margin: 0;
+  font-family: var(--nova-card-title-font);
+  font-size: var(--nova-text-size-lg);
+  font-weight: 600;
+  color: var(--nova-text);
+}
+
+.nova-card__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+@media (width <= 768px) {
+  .nova-card {
+    --nova-card-padding: 16px;
+  }
+}

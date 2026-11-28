@@ -1,0 +1,32 @@
+export const meta = { title: "DashboardGrid", description: "A dashboard row of cards with equal heights", category: "platform-tools", since: "2.5.1", keywords: ["dashboard", "grid", "layout", "two thirds", "row"], related: ["chart-card", "metric-cards", "page-section"], import: "@nova-create-hub/components" };
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { DashboardGridPreview } from "../previews/code/DashboardGridPreview";
+import source from "../previews/examples/dashboard-grid.example.tsx?raw";
+
+# DashboardGrid
+
+A platform tool for dashboards. Lays out one row of cards: two thirds and one third, two halves, or one column. Cards in a row stretch to the same height. A card that is the only one in its row fills it, and a row whose cards all render nothing, such as permission-gated panels, takes no space. Below 1024px every layout is one column.
+
+## Example
+
+<ExampleTabs title="Dashboard rows" preview={<DashboardGridPreview />} code={source} />
+
+## Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `layout` | `"wide-narrow" \| "halves" \| "full"` | `"halves"` | Column split on wide screens |
+| `className` | `string` | - | Merged onto the grid |
+
+Also accepts remaining `HTMLAttributes<HTMLDivElement>`.
+
+## Design tokens
+
+| Token | Default | Used for |
+|-------|---------|----------|
+| `--nova-dashboard-grid-gap` | `16px` | Gap between cards |
+
+## Notes
+
+- For metric tiles use `MetricCards`, which caps its own columns.

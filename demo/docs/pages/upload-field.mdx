@@ -1,0 +1,357 @@
+export const meta = {
+  title: "UploadField",
+  description: "File upload",
+  category: "Components",
+  keywords: ["upload field", "file upload", "dropzone", "file picker", "drag and drop upload", "file name validation", "null byte", "path traversal", "security"],
+  since: "1.9.0",
+  status: "stable",
+  related: ["bulk-import-modal", "form-field"],
+  import: "@nova-create-hub/components",
+};
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { UploadFieldPreview } from "../previews/code/UploadFieldPreview";
+import uploadFieldSource from "../previews/examples/upload-field.example.tsx?raw";
+import { UploadFieldFormPreview } from "../previews/code/UploadFieldFormPreview";
+import uploadFieldFormSource from "../previews/examples/upload-field-form.example.tsx?raw";
+import { UploadFieldMultiplePreview } from "../previews/code/UploadFieldMultiplePreview";
+import uploadFieldMultipleSource from "../previews/examples/upload-field-multiple.example.tsx?raw";
+import { UploadFieldStatusCardsPreview } from "../previews/code/UploadFieldStatusCardsPreview";
+import uploadFieldStatusCardsSource from "../previews/examples/upload-field-status-cards.example.tsx?raw";
+import { UploadFieldInlinePreview } from "../previews/code/UploadFieldInlinePreview";
+import uploadFieldInlineSource from "../previews/examples/upload-field-inline.example.tsx?raw";
+
+# UploadField
+
+File upload with a dashed-border dropzone, cloud upload icon, support text derived from `accept` (or written yourself via `subtitle`), file cards with type icons and size, and a primary action button. Supports single and multiple files, accept filters, max size validation, controlled/uncontrolled value, and `react-hook-form` integration.
+
+## Example
+
+<ExampleTabs
+  title="Basic upload"
+  preview={<UploadFieldPreview />}
+  code={uploadFieldSource}
+/>
+
+## Multiple files
+
+Select several files at once, then use Add another file to append more. Hover or focus a filename for the Replace file hint. The eye beside Remove opens the shared RecordPreview internally; CSV and Excel workbooks use Worksheet.
+
+<ExampleTabs
+  title="Multiple file selection"
+  preview={<UploadFieldMultiplePreview />}
+  code={uploadFieldMultipleSource}
+/>
+
+## Inline variant
+
+A compact horizontal row (icon, text, browse action) for tight placements such as form rows and modal bodies. All behaviour (drag and drop, file cards, statuses, the error dialog) is identical.
+
+<ExampleTabs
+  title="Inline upload row"
+  preview={<UploadFieldInlinePreview />}
+  code={uploadFieldInlineSource}
+/>
+
+## Per-file upload status
+
+The optional `fileStatuses` prop overlays an uploading/completed/failed state per file (index-aligned with `value`): pass `onCancel`/`onRetry` to wire up the cancel and retry actions. Omit `fileStatuses` entirely for the default plain attach/remove look shown above.
+
+<ExampleTabs
+  title="Uploading, completed, and failed cards"
+  preview={<UploadFieldStatusCardsPreview />}
+  code={uploadFieldStatusCardsSource}
+/>
+
+## Form validation
+
+<ExampleTabs title="Zod validation" preview={<UploadFieldFormPreview />} code={uploadFieldFormSource} />
+
+## Usage with react-hook-form
+
+`UploadField` integrates with react-hook-form through `FormField`. Pass `field.value` and `field.onChange` directly:
+
+### Native validation
+
+```tsx
+import { useForm } from "react-hook-form";
+import { Form, FormField, Field, FieldControl, FieldLabel, FieldError, UploadField } from "@nova-create-hub/components";
+
+function UploadForm() {
+  const form = useForm<{ file: File | null }>({
+    defaultValues: { file: null },
+  });
+
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit((data) => console.log(data.file))}>
+        <FormField
+          control={form.control}
+          name="file"
+          rules={{ required: "Please select a file" }}
+          render={({ field, fieldState }) => (
+            <Field invalid={!!fieldState.error}>
+              <FieldLabel>Document</FieldLabel>
+              <FieldControl>
+                <UploadField
+                  value={field.value}
+                  onChange={field.onChange}
+                />
+              </FieldControl>
+              <FieldError>{fieldState.error?.message}</FieldError>
+            </Field>
+          )}
+        />
+      </form>
+    </Form>
+  );
+}
+```
+
+### Zod validation
+
+Install the optional peer dependencies:
+
+```bash
+npm install react-hook-form zod @hookform/resolvers
+```
+
+Define a Zod schema with `z.instanceof(File)` and refine for file type and size:
+
+```tsx
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import {
+  Button,
+  Field,
+  FieldControl,
+  FieldError,
+  FieldLabel,
+  Form,
+  FormField,
+  UploadField,
+} from "@nova-create-hub/components";
+
+const ACCEPTED_TYPES = ["image/png", "image/jpeg", "application/pdf"];
+const MAX_SIZE = 5 * 1024 * 1024; // 5 MB
+
+const uploadSchema = z.object({
+  file: z
+    .instanceof(File, { message: "Please select a file" })
+    .refine((f) => ACCEPTED_TYPES.includes(f.type), {
+      message: "Only PNG, JPEG, and PDF files are accepted",
+    })
+    .refine((f) => f.size <= MAX_SIZE, {
+      message: "File size must be 5 MB or less",
+    }),
+});
+
+type UploadFormValues = z.infer<typeof uploadSchema>;
+
+function UploadForm() {
+  const form = useForm<UploadFormValues>({
+    resolver: zodResolver(uploadSchema),
+    defaultValues: { file: null },
+  });
+
+  const onSubmit = (data: UploadFormValues) => console.log(data.file?.name);
+
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)}>
+        <FormField
+          control={form.control}
+          name="file"
+          render={({ field, fieldState }) => (
+            <Field invalid={!!fieldState.error}>
+              <FieldLabel>Upload file</FieldLabel>
+              <FieldControl>
+                <UploadField
+                  accept=".png,.jpg,.jpeg,.pdf"
+                  maxSize={MAX_SIZE}
+                  value={field.value}
+                  onChange={field.onChange}
+                />
+              </FieldControl>
+              <FieldError>{fieldState.error?.message}</FieldError>
+            </Field>
+          )}
+        />
+        <Button type="submit" variant="primary">
+          Submit
+        </Button>
+      </form>
+    </Form>
+  );
+}
+```
+
+Omit per-field `rules` when using a Zod schema resolver: Zod handles all validation.
+
+For multiple files use `z.array(z.instanceof(File))`:
+
+```tsx
+const uploadSchema = z.object({
+  files: z
+    .array(z.instanceof(File))
+    .min(1, "Select at least one file")
+    .refine((files) => files.every((f) => f.size <= MAX_SIZE), {
+      message: "Each file must be 5 MB or less",
+    }),
+});
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `variant` | `"default" \| "inline"` | `"default"` | Visual style (`default` dropzone or compact `inline` row) |
+| `accept` | `string` | none | Accepted MIME types (also drives the subtitle text) |
+| `multiple` | `boolean` | `false` | Allow multiple file selection |
+| `maxSize` | `number` | none | Maximum file size in bytes (drives the subtitle text; larger files are left out and named in the "File not accepted" dialog). `0` or none means no limit |
+| `subtitle` | `ReactNode` | derived | Overrides the hint under the title. Pass `""` to drop the line entirely |
+| `labels` | `Partial<UploadFieldLabels>` | English | Localized built-in prompts, action names, validation messages and formatting. Explicit `subtitle` and file-status errors take precedence |
+| `value` | `File \| File[] \| null` | none | Controlled value |
+| `onChange` | `(file: File \| File[] \| null) => void` | none | Change handler |
+| `invalid` | `boolean` | `false` | Show error border styling |
+| `disabled` | `boolean` | `false` | Disable interaction and dim appearance |
+| `name` | `string` | none | Form field name (for react-hook-form) |
+| `fileStatuses` | `UploadFieldFileStatus[]`, or `UploadFieldRetryableFileStatus[]` with `onRetry` | none | Optional per-file status overlay (`uploading`/`completed`/`failed`), index-aligned with `value` |
+| `onCancel` | `(file: File, index: number) => void` | none | Called from the cancel (×) control on an `"uploading"` file |
+| `onRetry` | `(file: File, index: number) => void` | none | Called from "Try again" on a `"failed"` file whose status is `retryable`. With it, every failed status must set `retryable` to `true` or `false`; leaving it off is a type error |
+| `classNames` | `UploadFieldClassNames` | none | Part-level class overrides |
+| `className` | `string` | none | Merged onto the root element |
+
+Also accepts remaining `HTMLAttributes<HTMLDivElement>`, excluding `onChange`, `value`, and `defaultValue`.
+
+## File type detection
+
+When files are added, the component detects the file type and shows a matching icon:
+
+| Type | Detection | Icon |
+|------|-----------|------|
+| Image | `type.startsWith("image/")` or extension `.png`, `.jpg`, `.webp`, etc. | `FileImage` |
+| Video | `type.startsWith("video/")` or extension `.mp4`, `.webm`, etc. | `FilePlay` |
+| PDF | `.pdf` extension | Custom PDF icon |
+| Other | Everything else | `FileText` |
+
+File size is formatted automatically: `B`, `KB`, or `MB`. The same detection logic is available standalone via the exported `FileFormatIcon` component (`<FileFormatIcon file={file} size={20} />`): useful for rendering a matching icon outside of `UploadField`, e.g. in a custom file list.
+
+## Types
+
+### `UploadFieldProps`
+
+See the props table above.
+
+### `UploadFieldFileStatus`
+
+One entry in the `fileStatuses` array:
+
+| Key | Type | Description |
+|-----|------|-------------|
+| `status` | `"uploading" \| "completed" \| "failed"` | Current state of that file |
+| `progress` | `number?` | 0-100, read when `status` is `"uploading"` |
+| `error` | `string?` | Shown when `status` is `"failed"`; defaults to "Failed" |
+| `retryable` | `boolean?` | `true` for a failure that sending again can fix (a network error, a 5xx). "Try again" renders only when this is true and `onRetry` is set; a refusal of the file itself (type, size) is `false`, and the person removes or replaces the file. Required on a failed status when the field has `onRetry` (`UploadFieldRetryableFileStatus`) |
+
+### `UploadFieldClassNames`
+
+| Key | Applied to |
+|-----|------------|
+| `root` | Root element / dropzone (`.nova-upload-field`) |
+| `icon` | Cloud upload icon wrapper (`.nova-upload-field__icon`) |
+| `text` | Inline-variant text group (`.nova-upload-field__text`) |
+| `title` | "Click to upload or drag and drop" text (`.nova-upload-field__title`) |
+| `subtitle` | File type/size hint text (`.nova-upload-field__subtitle`) |
+| `files` | File cards container (`.nova-upload-field__files`) |
+| `fileCard` | Individual file card (`.nova-upload-field__file-card`) |
+| `fileName` | File name text (`.nova-upload-field__file-card-name`) |
+| `fileSize` | File size text (`.nova-upload-field__file-card-size`) |
+| `fileProgress` | Uploading-state progress bar (`.nova-upload-field__file-card-progress`) |
+| `fileStatusText` | Failed-state status line (`.nova-upload-field__file-card-status`) |
+| `retryButton` | "Try again" button on a retryable failed file (`.nova-upload-field__file-card-retry`) |
+| `cancelButton` | Cancel (×) button on an uploading file (`.nova-upload-field__file-card-cancel`) |
+| `completedIcon` | Completed check icon (`.nova-upload-field__file-card-completed-icon`) |
+| `removeButton` | Remove (trash) button (`.nova-upload-field__file-card-remove`) |
+| `actionButton` | Upload/Replace button (`.nova-upload-field__action`) |
+| `replaceButton` | Filename button that replaces that file (`.nova-upload-field__file-card-identity`) |
+| `previewButton` | Eye button before Remove or Cancel (`.nova-upload-field__file-card-preview`) |
+| `fileActions` | Preview and Remove/Cancel group (`.nova-upload-field__file-card-actions`) |
+
+### `UploadFieldLabels`
+
+All fields are optional through `labels`. Omitted or undefined entries retain their English defaults. Consumers own their language dictionaries.
+
+| Fields | Type | Purpose |
+|--------|------|---------|
+| `uploadPrompt`, `uploadFile`, `replaceFile`, `addAnotherFile` | `string` | Drop prompt, browse actions and replacement tooltip |
+| `completed`, `failed`, `tryAgain`, `cancel`, `close`, `chooseAnotherFile` | `string` | Status and refusal actions, including the refusal dialog's Close name |
+| `previewFile`, `replaceNamedFile`, `removeFile`, `cancelUpload`, `uploadingFile` | `(filename: string) => string` | File-specific accessible names and progress labels |
+| `refusalTitle` | `(count: number) => string` | Single- or multiple-file refusal title |
+| `unsafeFileName` | `(reason: UnsafeFileNameReason) => string` | Unsafe filename explanation |
+| `typeRefusal`, `sizeRefusal` | `(count: number, limit: string) => string` | Type or size refusal explanation; the second argument is the formatted accepted types or size limit |
+| `refusalNames` | `(names: string[]) => string` | Refused filename list and count |
+| `formatAcceptedTypes` | `(accept?: string) => string` | Human-readable accepted formats |
+| `formatSizeLimit`, `formatFileSize` | `(bytes?: number) => string`, `(bytes: number) => string` | Size hint and file-card size |
+| `hint` | `(acceptedTypes: string, sizeLimit: string) => string` | Derived subtitle |
+
+```tsx
+const uploadLabels = {
+  uploadPrompt: "Déposez vos fichiers",
+  uploadFile: "Ajouter un fichier",
+  addAnotherFile: "Ajouter un autre fichier",
+  replaceFile: "Remplacer le fichier",
+  previewFile: (name: string) => `Aperçu de ${name}`,
+  removeFile: (name: string) => `Retirer ${name}`,
+};
+
+<UploadField aria-label="Pièces jointes" multiple labels={uploadLabels} />
+```
+
+The example overrides selected attachment labels only. For a fully translated field and refusal dialog, supply every field in `UploadFieldLabels`. The nested RecordPreview interface keeps its existing copy; UploadField labels do not translate the preview's entire interface.
+
+## Built-in file preview
+
+The eye opens RecordPreview for that file without changing the selected value or opening a file picker. Close or Escape returns focus to the eye. Images and PDFs use DocumentViewer, audio and video use the shared media preview, and CSV/TSV/XLSX use Worksheet with sheet tabs and cell selection. Native Excel numbers remain numeric; CSV values remain text so identifiers such as `001` keep their zeroes.
+
+Local office decoding keeps RecordPreview's 16 MiB input limit and 500 displayed rows per sheet. The full row count remains visible when rows are capped. CSV and XLSX decoding require the existing optional `papaparse` and `read-excel-file` peers. Unsupported files show the download fallback; XLS/XLSB/ODS are not decoded by the built-in reader. No third-party preview service receives the bytes.
+
+## Design tokens
+
+| Token | Default | Used for |
+|-------|---------|----------|
+| `--nova-upload-field-font` | `var(--nova-font-body)` | Font family for the title, subtitle, file card text, and action button |
+| `--nova-text-size-md` | `16px` | Title font size |
+| `--nova-text-size-base` | `14px` | Subtitle, file name, and action button font size |
+| `--nova-text-size-xs` | `12px` | File size and failed-status text font size |
+
+## Notes
+
+- The subtitle is derived from `accept` and `maxSize` (e.g. "Only CSV files are supported. Maximum filesize 10MB."). Every entry in `accept` is named, so `accept=".pdf,.jpg,.jpeg"` reads "Only PDF and JPG files are supported.", and `accept="image/*,.pdf"` reads "Only image and PDF files are supported.". Pass `subtitle` to write the line yourself, or `subtitle=""` to remove it. With no `accept` and no `maxSize` there is nothing to say, so no subtitle is rendered.
+- `accept` filters the OS file picker and is also checked on every picked or dropped file: a file of another type is left out and named in the "File not accepted" dialog.
+- File names are checked before a file is accepted, and a selection containing an unsafe name is rejected whole. The rejected name is shown with the offending characters replaced by `U+FFFD`, so a name cannot disguise itself inside the error dialog either. Four cases are refused:
+
+| Reason | Example | Why |
+|--------|---------|-----|
+| `control-character` | `shell.php\0.jpg` | A NUL truncates the name in a C string API, so the extension a server validates and the file it writes can differ |
+| `path-separator` | `../../etc/passwd` | The name can escape its directory once joined to a path |
+| `bidi-override` | a name containing `U+202E` | Reorders the rendered text so the real extension reads as something harmless |
+| `empty` | `""` | Nothing to store or display |
+
+  The same rule is exported as `findUnsafeFileNameReason(name)` and `isSafeFileName(name)`, so an app can run it before sending anything to its API.
+
+  > This is defence in depth and a usability affordance, **not** a security boundary. Anything in the browser is bypassed by posting to the API directly, so the server has to run the same check on the name it receives. Note also that a browser will rarely hand you a name containing a NUL, because filesystems reject it; the value here is in the drag-and-drop and programmatic paths, and in telling a real user plainly why their file was refused.
+- The browse button reads "Upload file" when empty. With a selection it reads "Replace file" in single-file mode and "Add another file" in multiple-file mode.
+- Drop zone turns `--nova-primary-light` background when files are selected or during drag-over.
+- When `multiple` is true, picking or dropping new files appends them to the current set. Clicking a filename instead opens a single-file picker that replaces only that file. Canceling that picker preserves the selection. A refused replacement leaves the original file in place.
+- `fileStatuses` remains index-aligned with the current `value`; update statuses when adding, replacing or removing files.
+- `onChange` always gives the complete next value. Remove a previous wrapper that manually appended picks; appending that result again duplicates existing files. The library's BulkImportModal file cells already use the complete value.
+- Plain attachments in the compact inline variant scroll within one file-card height. Tab brings each file's controls into view. Uploading and failed cards keep their status messages visible at full height.
+- Controlled mode: pass `value` and `onChange`. Uncontrolled mode: let the component manage its own state.
+- The size in the subtitle and in a refusal is rounded down to two decimals, never up, so it is never larger than the real limit: `maxSize={1.5 * 1024 * 1024}` reads "Maximum filesize 1.5MB.". Floating-point error is dropped first, so `maxSize={2.3 * 1024 * 1024}` reads "2.3MB", not "2.29MB". A long file name with no spaces wraps inside the dialog instead of running past its edge.
+- A file refused for its type or for exceeding `maxSize` is left out, and a "File not accepted" dialog names it with the reason. When several are refused, the dialog gives each reason once with the names of the files refused for it ("a.exe and b.exe" then "These file types are not accepted."), and past five names counts the rest ("and 20 more files"). Its actions are Cancel and "Choose another file", which reopens the picker; it offers no retry, because sending the same file again cannot succeed. In a multi-file pick the files that pass are kept.
+- Removing a file via the trash icon removes only that file from the array in multi-file mode: it does not clear the whole selection.
+- The failed-state card gets a `--nova-error` border and tinted background; no new colors were introduced for any status: uploading uses `ProgressBar`'s default (`--nova-primary`) variant, completed uses `--nova-success`, failed uses `--nova-error`.
+
+Inline attachment cards use icon actions for adding, replacing, previewing and removing files. Remove stays last. Clicking the filename or the card background replaces that attachment; Add appends another file when `multiple` is enabled. The larger upload variant retains its text buttons.

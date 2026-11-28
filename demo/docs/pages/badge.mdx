@@ -1,0 +1,71 @@
+export const meta = {
+  title: "Badge",
+  description: "Status and count label",
+  category: "Components",
+  keywords: ["badge", "status label", "count badge", "pill", "tag"],
+  since: "1.7.0",
+  status: "stable",
+  related: ["metric-card", "sidebar"],
+  import: "@nova-create-hub/components",
+};
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { BadgePreview } from "../previews/code/BadgePreview";
+import badgeVariantsSource from "../previews/examples/badge-variants.example.tsx?raw";
+
+# Badge
+
+A chip: a short label in one of six colours, and only those six. Every chip names its meaning with `variant`, which is required. There is no default and no colour prop, and `style` is not accepted, so a chip cannot be repainted. All six share one shape: 20px tall, a full pill with no border, 12px text. A tinted fill and a dark text colour carry each meaning in both themes.
+
+## Example
+
+<ExampleTabs
+  title="The six variants"
+  preview={<BadgePreview />}
+  code={badgeVariantsSource}
+/>
+
+## Variants
+
+| `variant` | Fill | Text | Use for |
+|-----------|------|------|---------|
+| `neutral` | Text colour at 8% over the page (14% in dark) | Text | Draft, inactive, plain metadata |
+| `navy` | Primary text at 12% (22% in dark) | Primary text | The current step, in review |
+| `success` | Success at 16% (22% in dark) | Success text | Approved, active, done |
+| `fail` | Error text at 12% (22% in dark) | Error text | Rejected, failed, suspended |
+| `info` | Info at 16% (22% in dark) | Info text | New, open, informational |
+| `amber` | Warning at 20% (22% in dark) | Warning text | Pending, returned, needs attention |
+
+Every pair keeps at least 5.5:1 contrast in light and dark.
+
+## Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `variant` | `BadgeVariant` | required | One of the six |
+| `classNames` | `BadgeClassNames` | none | Part-level class overrides |
+| `className` | `string` | none | Merged onto the root (same as `classNames.root`) |
+| `children` | `ReactNode` | none | The label |
+
+Also accepts native `span` attributes (`id`, `aria-*`, and so on) except `style` and `color`. `size` is deprecated and ignored: every chip is one size.
+
+## Types
+
+### `BadgeVariant`
+
+`"neutral" | "navy" | "success" | "fail" | "info" | "amber"`
+
+### `BadgeClassNames`
+
+| Key | Applied to |
+|-----|------------|
+| `root` | Outer `<span>` element |
+
+## Moving from 2.4.7
+
+`default` and `outline` become `neutral`, `primary` becomes `navy`, `warning` becomes `amber`, and `error` becomes `fail`. `success` is unchanged. A chip with no `variant` no longer compiles.
+
+## Notes
+
+- Chips are display-only; they have no hover or focus styles.
+- Long labels truncate with an ellipsis when space is constrained.

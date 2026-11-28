@@ -1,0 +1,68 @@
+export const meta = {
+  title: "ListItem",
+  description: "Basic list row with an icon, title, description and a trailing slot",
+  category: "Components",
+  keywords: ["list item", "row", "list", "member", "icon row"],
+  since: "2.4.0",
+  status: "stable",
+  related: ["expandable-item", "page-banner"],
+  import: "@nova-create-hub/components",
+};
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { ListItemPreview } from "../previews/code/ListItemPreview";
+import listItemSource from "../previews/examples/list-item.example.tsx?raw";
+
+# ListItem
+
+A list row with a slot for everything: an optional icon chip, a title with something inline beside it (a badge, a counter), a description, free content under that, and a right-hand slot that takes plain text or any component, pinned to the top, middle or bottom. It never expands. Use [`ExpandableItem`](/docs/expandable-item) for a row that folds open.
+
+## Example
+
+<ExampleTabs
+  title="Past members"
+  preview={<ListItemPreview />}
+  code={listItemSource}
+/>
+
+## Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `title` | `ReactNode` | - | Main line |
+| `meta` | `ReactNode` | - | Inline beside the title (badge, counter); wraps under it when tight |
+| `description` | `ReactNode` | - | Second line under the title |
+| `children` | `ReactNode` | - | Free content under the description |
+| `icon` | `ReactNode` | - | Icon shown in a round chip on the left (optional) |
+| `trailing` | `ReactNode` | - | Right side: text, a badge, a progress bar, a button, any component |
+| `onClick` | `(event) => void` | - | Makes the whole row clickable: hover fill, pointer cursor and a keyboard-focusable hit button; controls in `trailing` still work on top |
+| `trailingAlign` | `"start" \| "center" \| "end"` | `"center"` | Where the trailing slot sits against the text |
+| `classNames` | `ListItemClassNames` | - | Part-level class overrides |
+| `className` | `string` | - | Merged onto the root |
+
+## Types
+
+### `ListItemProps`
+
+Title, description, icon and trailing slot. Forwards `ref` and spreads `...props` onto the root.
+
+### `ListItemClassNames`
+
+| Key | Applied to |
+|-----|------------|
+| `root` | Row (`.nova-list-item`) |
+| `icon` | Icon chip |
+| `content` | Text column (heading, description, body) |
+| `heading` | Title and meta line |
+| `title` | Title |
+| `meta` | Inline slot beside the title |
+| `description` | Description |
+| `body` | Free content under the description |
+| `trailing` | Right-side slot |
+
+## Notes
+
+- With `onClick` the row gets a real `<button>` stretched over it, named by the title, so Enter and Space work and there is no `role="button"` on a div. Text and the icon pass clicks through to it; links, buttons and fields in `trailing` or `children` stay clickable on their own, so a row can carry an action and a menu.
+- Stack rows in a `div` with a gap. For list semantics, give the wrapper `role="list"` and each row `role="listitem"`.
+- The icon chip is decorative (`aria-hidden`).
+- Base `nova-*` classes are always applied; `classNames` and `className` append consumer classes for Tailwind utilities.

@@ -1,0 +1,83 @@
+export const meta = {
+  title: "ErrorScreen",
+  description: "The one error page: not found, server error, access denied, maintenance, offline and session expired",
+  category: "Components",
+  keywords: ["error", "404", "403", "500", "503", "offline", "session expired", "maintenance", "not found", "forbidden", "error page"],
+  since: "2.4.4",
+  status: "stable",
+  related: ["login-screen", "empty-state"],
+  import: "@nova-create-hub/components",
+};
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { ErrorScreenPreview } from "../previews/code/ErrorScreenPreview";
+import errorScreenSource from "../previews/examples/error-screen.example.tsx?raw";
+
+# ErrorScreen
+
+One shared error page for six cases. Pick the `variant` and it brings its illustration, badge, headline, sentence and buttons. The message sits beside the illustration on desktop, and below it with full-width buttons on phones. The illustration shrinks first on short screens; the page scrolls vertically when the message and controls need more space. The header and footer stay in the content flow so they cannot cover an action.
+
+Open any variant full screen at [/error?variant=not-found](/error?variant=not-found), [server-error](/error?variant=server-error), [forbidden](/error?variant=forbidden), [maintenance](/error?variant=maintenance), [offline](/error?variant=offline) or [session-expired](/error?variant=session-expired).
+
+## Example
+
+<ExampleTabs
+  title="Every variant"
+  preview={<ErrorScreenPreview />}
+  code={errorScreenSource}
+/>
+
+## Variants
+
+| `variant` | Badge | Headline | Primary | Secondary |
+|-----------|-------|----------|---------|-----------|
+| `not-found` | Error 404 | Page not found | Go home (links home) | Search (when you give it an action) |
+| `server-error` (default) | Error 500 | Unexpected error | Try again (reloads) | Go home (links home) |
+| `forbidden` | Error 403 | Access denied | Go to dashboard (links home) | Request access (when given an action) |
+| `maintenance` | Error 503 | Down for maintenance | Refresh (reloads) | Service status (when given an action) |
+| `offline` | Network error | You’re offline | Try again (reloads) | none |
+| `session-expired` | Signed out | Session expired | Sign in (reloads, so the app's sign-in guard runs) | none |
+
+The illustration is fixed by the variant; there is no prop for your own. A button with nothing to do is not shown: give Search, Request access or Service status an `href` or `onClick` and it appears, with the variant's label unless you pass your own.
+
+```tsx
+<ErrorScreen
+  variant="server-error"
+  reference={requestId}
+  navItems={[{ label: "Home", href: "/" }, { label: "Contact", href: "/contact" }]}
+  helpHref="/contact"
+/>
+
+<ErrorScreen variant="maintenance" note="Back by 18:00 GMT" secondaryAction={{ href: "/status" }} />
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `variant` | `ErrorScreenVariant` | `"server-error"` | Which error |
+| `as` | `"main" \| "section"` | `"main"`, or `"section"` inside `AppBody` | The root element. `AppBody` already renders the page's one `<main>`, so there the screen is a `<section>` named by its heading |
+| `badge`, `title`, `description` | `ReactNode` | The variant's | Replace the wording |
+| `reference` | `string` | none | Shown as "Ref: …", for support |
+| `note` | `ReactNode` | none | A chip, e.g. "Back by 18:00 GMT" |
+| `primaryAction` | `{ label?, onClick?, href? }` | The variant's | The filled button |
+| `secondaryAction` | `{ label?, onClick?, href? } \| null` | The variant's | The outline button; `null` removes it |
+| `logoSrc` / `logoText` / `logoAlt` / `logoHref` | | NOVA CREATE HUB seal / "NOVA CREATE HUB" / "NOVA CREATE HUB" / "/" | The header mark. `logoText={null}` shows the seal alone |
+| `navItems` | `{ label, href }[]` | none | Header links |
+| `hideHeader` | `boolean` | `false` | Leaves out the brand row (logo, wordmark and `navItems`). Set it when the screen renders inside an app shell whose header already shows the brand |
+| `copyright` | `ReactNode` | `"© {year} NOVA CREATE HUB"` | Footer line |
+| `helpHref` / `helpLabel` / `helpLinkLabel` | | none / "Need help?" / "Contact helpdesk" | The footer help line, shown when `helpHref` is set |
+| `actions` | `ReactNode` | none | Replaces both buttons |
+| `focusOnMount` | `boolean` | `true` | Moves focus to the heading so screen readers announce the error. The heading draws no focus ring |
+| `noAnimate` | `boolean` | `false` | No entrance motion |
+
+The pre-2.4.8 props still work where they map: `primaryLabel` and `onPrimary`, `secondaryLabel` and `onSecondary`, and `onSignOut` (as the secondary action). `code`, `signOutLabel` and `backgroundImage` are ignored.
+
+## Responsive behaviour
+
+- Layout follows the component's available width, including narrow docs previews and embedded frames. At 768px and below the illustration moves above the message. Header links collapse behind the shared Popover at 900px and below.
+- The mobile menu closes on Escape, an outside click, a selected link, or a resize back to desktop navigation. Escape returns focus to its trigger.
+- Light and dark colours come from the shared theme tokens. The six illustrations are built in and remain the same in both themes.
+- Text respects `--nova-text-scale`. Long labels, descriptions and support references wrap. Short screens can scroll to every action and the footer.
+- `noAnimate` and the system's reduced-motion preference disable entrance motion and button transitions.
+- Run `PLAYWRIGHT_MODULE=/path/to/playwright/index.mjs node scripts/check-error-screens.mjs` for the browser suite. With Playwright already resolvable, run `node scripts/check-error-screens.mjs`. It starts its own Vite server and writes screenshots and measurements to the temporary `error-screen-e2e` directory, or `ERROR_SCREEN_OUTPUT`.

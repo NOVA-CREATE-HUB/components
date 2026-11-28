@@ -1,0 +1,128 @@
+export const meta = {
+  title: "Dropdown",
+  description: "Select dropdown",
+  category: "Components",
+  keywords: ["dropdown", "select", "combobox", "option picker"],
+  since: "1.4.0",
+  status: "stable",
+  related: ["command", "form-field", "date-selector"],
+  import: "@nova-create-hub/components",
+};
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { DropdownPreview } from "../previews/code/DropdownPreview";
+import dropdownSource from "../previews/examples/dropdown.example.tsx?raw";
+import { DropdownVariantsPreview } from "../previews/code/DropdownVariantsPreview";
+import dropdownVariantsSource from "../previews/examples/dropdown-variants.example.tsx?raw";
+
+# Dropdown
+
+Select-style dropdown for choosing one option from a list. Built on `@radix-ui/react-select` with NOVA CREATE HUB styling, optional clearable reset, and part-level `classNames`.
+
+## Example
+
+<ExampleTabs
+  title="Basic dropdown"
+  preview={<DropdownPreview />}
+  code={dropdownSource}
+/>
+
+## Disabled and custom rendering
+
+<ExampleTabs
+  title="Disabled state and formatOption custom rendering"
+  preview={<DropdownVariantsPreview />}
+  code={dropdownVariantsSource}
+/>
+
+## Props
+
+Inside `Field`, Dropdown uses the visible label, help text and error automatically. `FieldControl` passes its ID to the trigger. Standalone dropdowns still need `aria-label` or `aria-labelledby`.
+
+```tsx
+<Field invalid={Boolean(error)}>
+  <FieldLabel>Sort order</FieldLabel>
+  <FieldControl>
+    <Dropdown value={sortOrder} onValueChange={setSortOrder} options={sortOptions} />
+  </FieldControl>
+  <FieldDescription>Sort the results by date.</FieldDescription>
+  <FieldError>{error}</FieldError>
+</Field>
+```
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `value` | `string \| null` | — | Selected option value, or `null` when empty |
+| `onValueChange` | `(value: string \| null) => void` | — | Called when the selection changes |
+| `options` | `DropdownOption[]` | — | Available choices |
+| `placeholder` | `string` | `"Select..."` | Placeholder and clearable reset label |
+| `clearable` | `boolean` | `false` | Adds a menu item that resets to `null` |
+| `disabled` | `boolean` | `false` | Disables the trigger |
+| `aria-label` | `string` | — | Accessible name for the combobox trigger |
+| `aria-labelledby` | `string` | - | Id of a visible label; reaches the trigger. Pass this or `aria-label`, not both |
+| `id` | `string` | Field ID | Applied to the trigger for visible label association |
+| `aria-describedby` | `string` | Field description and error IDs | Additional help text IDs; merged without duplicates |
+| `aria-invalid` | `boolean \| "false" \| "true" \| "grammar" \| "spelling"` | Field invalid state | Applied to the trigger and invalid appearance |
+| `invalid` | `boolean` | Field invalid state | Invalid appearance when no explicit ARIA state is supplied |
+| `onBlur` / `onFocus` | `FocusEventHandler<HTMLButtonElement>` | - | Trigger focus events for form integration |
+| `ref` | `Ref<HTMLButtonElement>` | - | The actual trigger button, for focus management |
+| `formatOption` | `(option: DropdownOption \| null, state: "selected" \| "idle" \| "empty") => ReactNode` | — | Custom renderer for option content. Receives the full option (or `null` when empty) and a state flag: `"selected"` in the trigger, `"idle"` in the menu for unselected options, `"empty"` when no value is set. |
+| `classNames` | `DropdownClassNames` | — | Part-level class overrides |
+| `className` | `string` | — | Merged onto the root wrapper |
+
+## Types
+
+### `DropdownProps`
+
+Props for `Dropdown`. Controls value, options, placeholder, clearable behavior, disabled state, and styling hooks.
+
+### `DropdownOption`
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `value` | `string` | Option value passed to `onValueChange` |
+| `label` | `string` | Visible label in the menu |
+| `disabled` | `boolean` | Optional; disables the option |
+
+### `DropdownClassNames`
+
+Part-level class names merged after base `nova-dropdown*` styles:
+
+| Key | Applied to |
+|-----|------------|
+| `root` | Outer wrapper (`.nova-dropdown`) |
+| `trigger` | Combobox trigger (`.nova-dropdown__trigger`) |
+| `icon` | Chevron icon (`.nova-dropdown__trigger-icon`) |
+| `menu` | Menu panel (`.nova-dropdown__menu`) |
+| `option` | Menu items (`.nova-dropdown__option`) |
+
+## Design tokens
+
+| Token | Default | Used for |
+|-------|---------|----------|
+| `--nova-dropdown-font` | `var(--nova-font-body)` | Font family override |
+
+## Notes
+
+- The trigger icon is Phosphor `CaretDownIcon` (16px); it rotates when the menu is open.
+- Use `aria-label` (or an external `<label>` associated with the field) so the combobox has an accessible name.
+- When `clearable` is true, choosing the placeholder item calls `onValueChange(null)`.
+- Base `nova-*` classes are always applied; `classNames` and `className` append consumer classes for Tailwind utilities.
+
+### Custom rendering with `formatOption`
+
+`formatOption` lets you render custom content inside both the trigger and the menu for each option — see the second field in the [example above](#disabled-and-custom-rendering). The function receives the full option object and a state flag:
+
+- `"selected"` — rendered as the trigger value (currently picked option)
+- `"idle"` — rendered as an unselected menu item
+- `"empty"` — rendered in the trigger when no value is set; `option` is `null`
+
+The BulkImportModal's Match Columns step uses this to show a green checkmark badge next to the selected field mapping.
+
+## Do
+
+- With react-hook-form, wire `value={field.value || null}` and `onValueChange={(v) => field.onChange(v ?? "")}`, passing `options` as `{value, label}[]` (`DropdownOption[]`).
+
+## Don't
+
+- Override borders with `classNames={{trigger: "!border-0 !shadow-none focus:!shadow-none"}}` — let the component keep its default border.

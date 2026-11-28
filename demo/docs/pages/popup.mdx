@@ -1,0 +1,140 @@
+export const meta = {
+  title: "Popup",
+  description: "The dialog: always centred over the page, driven by props",
+  category: "Components",
+  keywords: ["popup", "dialog", "modal", "confirm", "form", "centred", "overlay"],
+  since: "1.5.0",
+  status: "stable",
+  related: ["confirm-popup", "modal", "sheet"],
+  import: "@nova-create-hub/components",
+};
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { PopupPreview } from "../previews/code/PopupPreview";
+import { PopupCentredPreview } from "../previews/code/PopupCentredPreview";
+import { PopupVariantsPreview } from "../previews/code/PopupVariantsPreview";
+import { PopupLongTitlePreview } from "../previews/code/PopupLongTitlePreview";
+import popupSource from "../previews/examples/popup.example.tsx?raw";
+import popupCentredSource from "../previews/examples/popup-centred.example.tsx?raw";
+import popupVariantsSource from "../previews/examples/popup-variants.example.tsx?raw";
+import popupLongTitleSource from "../previews/examples/popup-long-title.example.tsx?raw";
+
+# Popup
+
+The shared dialog opens **centred over the page** on the shared dimmed and blurred backdrop, driven by a `title`, optional `description`, body and semantic `actions`. The default is a 500px card. `size="max"` creates a fixed frame within a 24px viewport gutter, with a scrolling body and stable header/footer.
+
+Use [`Modal`](/docs/modal) for new dialogs, opening it through caller-owned `open` and `onOpenChange`. `Popup` remains separately implemented and retains its `trigger` prop. Use the max frame for document previews and the bulk import workspace. Long application forms still belong on a full-screen page.
+
+Setting `title` is what selects this API. Without a `title`, `Popup` is the root of the old compound parts (`PopupContent`, `PopupHeader`, ...), which still work, centred, but are deprecated: see [Moving from the compound parts](#moving-from-the-compound-parts).
+
+## Example
+
+<ExampleTabs title="Confirmation with a note" preview={<PopupPreview />} code={popupSource} />
+
+## Opened from state
+
+Pass `open` and `onOpenChange` and no `trigger` to open it from anywhere: a menu item, a table row, the result of a request. The body takes whatever the popup needs, here a small form.
+
+<ExampleTabs title="Schedule maintenance notice" preview={<PopupCentredPreview />} code={popupCentredSource} />
+
+## Actions
+
+Actions are semantic: `{ label, variant, onClick }`. The popup renders, styles and wires the buttons, so a destructive confirmation is just `variant: "primary-destructive"`. There is no button to build.
+
+The footer is always one row, and the buttons share it equally: one fills the whole width, two take half each, three take a third each. The popup closes after an action unless it sets `closes: false`.
+
+<ExampleTabs
+  title="One, two and three buttons, a body, and message only"
+  preview={<PopupVariantsPreview />}
+  code={popupVariantsSource}
+/>
+
+## Long titles
+
+Long titles wrap clear of Close, with or without `headerActions`, including when the popup padding is reduced. The header reserves space only when the close button is shown. This example uses a sample FAQ question.
+
+<ExampleTabs title="Long title and header action" preview={<PopupLongTitlePreview />} code={popupLongTitleSource} />
+
+## Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `title` | `ReactNode` | none | The heading. Setting it selects the props API |
+| `description` | `ReactNode` | none | Supporting line under the title |
+| `size` | `"default" \| "max"` | `"default"` | Compact card or fixed viewport-bounded workspace |
+| `headerActions` | `ReactNode` | none | Controls beside the title, before the close button |
+| `headerContent` | `ReactNode` | none | Interactive content below the title and description |
+| `children` | `ReactNode` | none | The body. Omit for a message-only popup |
+| `actions` | `PopupAction[]` | none | Semantic buttons, sharing the footer row equally |
+| `trigger` | `ReactNode` | none | The element that opens it. Optional; use `open` instead to open it from state |
+| `open` | `boolean` | unset | Controlled open state |
+| `defaultOpen` | `boolean` | `false` | Initial open state when uncontrolled |
+| `onOpenChange` | `(open: boolean) => void` | none | Called when it opens or closes, by any route (Escape, backdrop, X, an action) |
+| `showCloseButton` | `boolean` | `true` | The circled X in the corner |
+| `aria-label` | `string` | none | Names the popup when the `title` is not plain text |
+| `classNames` | `PopupClassNames` | none | Part overrides |
+| `className` | `string` | none | Merged onto the card |
+
+### `PopupAction`
+
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
+| `label` | `ReactNode` | required | Button text |
+| `variant` | `ButtonVariant` | `"primary"` | Any `Button` variant: `"outline"` for a cancel, `"primary-destructive"` for a destructive confirm |
+| `onClick` | `() => void` | none | Runs when pressed |
+| `disabled` | `boolean` | `false` | Disables the button |
+| `loading` | `boolean` | `false` | Shows the loader |
+| `closes` | `boolean` | `true` | Close the popup after `onClick`. `false` keeps it open |
+
+### `PopupClassNames`
+
+| Key | Applied to |
+|-----|------------|
+| `overlay` | The dimmed backdrop |
+| `content` | The card (`.nova-popup`) |
+| `header` | Title and description wrapper |
+| `title` | Title |
+| `description` | Description |
+| `body` | Body wrapper |
+| `footer` | Actions row |
+| `close` | The X |
+
+## Design tokens
+
+| Token | Default | Used for |
+|-------|---------|----------|
+| `--nova-popup-width` | `500px` | Card width (clamped to `100vw - 32px` on narrow screens) |
+| `--nova-popup-max-gutter` | `24px` | Max frame inset from each viewport edge |
+| `--nova-popup-radius` | `24px` | Card corner radius |
+| `--nova-popup-padding` | `32px` | Card inner padding |
+| `--nova-popup-gap` | `24px` | Gap between header, body and footer |
+| `--nova-popup-footer-gap` | `16px` | Gap between action buttons |
+| `--nova-popup-border-width` | `1px` | Card border thickness |
+| `--nova-popup-font` | `var(--nova-font-body)` | Font family |
+
+## Moving from the compound parts
+
+The old API still works and is now centred too, so nothing breaks, but it is deprecated.
+
+| Before | Now |
+|--------|-----|
+| `<Popup><PopupTrigger asChild><Button/></PopupTrigger>` | `<Popup trigger={<Button/>}` |
+| `<PopupTitle>` | `title` |
+| `<PopupDescription>` | `description` |
+| `<PopupBody>` | `children` |
+| `<PopupFooter actions={...}>` | `actions` |
+| `<PopupContent showCloseButton>` | `showCloseButton` (on by default) |
+| `PopupContent size="max"` | `size="max"` on Popup |
+| `PopupContent side`, `align`, `sideOffset`, `collisionPadding` | removed: always centred |
+| `PopupAnchor`, `PopupPortal`, `Popup modal` | not needed |
+| `PopupFooter layout="stack"` | removed: always one row |
+
+For bulk import and document previews, use the shared max frame. Long application forms belong on a full-screen page.
+
+## Notes
+
+- Portaled content inherits the active theme via `data-nova-theme` on `document.documentElement` when using `ThemeProvider`.
+- Escape, the backdrop and the X all close it and return focus to the element that opened it.
+- It is always modal: the page behind it cannot be reached while it is open.
+- Give the `title` as plain text so the dialog is named for screen readers; for anything richer, add an `aria-label`.
+- A popup is for a decision or a short form. A long form, a multi-step flow or anything with a table belongs on its own page.

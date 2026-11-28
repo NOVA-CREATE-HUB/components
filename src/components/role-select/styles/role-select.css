@@ -1,0 +1,184 @@
+.nova-role-select {
+  --nova-role-select-font: var(--nova-font-body);
+
+  display: flex;
+  flex-direction: column;
+  font-family: var(--nova-role-select-font);
+}
+
+/* ── Dropdown-style trigger ── */
+
+.nova-role-select__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--nova-border);
+  border-radius: var(--nova-radius-base);
+  background: var(--nova-surface-subtle, var(--nova-bg));
+  color: var(--nova-text);
+  font-family: inherit;
+  font-size: var(--nova-text-size-base);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.nova-role-select__trigger:hover {
+  background: var(--nova-hover);
+}
+
+.nova-role-select__trigger:focus-visible {
+  outline: 2px solid var(--nova-focus);
+  outline-offset: 2px;
+}
+
+.nova-role-select__trigger[data-state="open"] {
+  border-color: var(--nova-primary);
+  box-shadow: 0 0 0 1px var(--nova-primary);
+}
+
+.nova-role-select__trigger-label {
+  flex-shrink: 0;
+  font-weight: 500;
+  color: var(--nova-text);
+}
+
+/* The value side gives way first, and the role name ellipsises. */
+.nova-role-select__trigger-value {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--nova-text-secondary);
+}
+
+.nova-role-select__trigger-value > svg {
+  flex-shrink: 0;
+}
+
+.nova-role-select__trigger-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nova-role-select__trigger-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--nova-text-secondary);
+}
+
+/* ── Nested role popover ── */
+
+.nova-role-select__popover {
+  --nova-role-select-menu-max-height: 320px;
+
+  width: var(--radix-popover-trigger-width, 220px);
+  padding: 4px;
+  background: var(--nova-bg);
+  border: 1px solid var(--nova-border);
+  border-radius: var(--nova-radius-base);
+  box-shadow: var(--nova-shadow-md);
+  outline: none;
+  z-index: var(--nova-z-select);
+}
+
+/* The confirm dialog usually opens from inside a popover (the profile menu),
+   so it takes the alert layer: above that popover and its page dim. */
+.nova-role-select__confirm-overlay {
+  z-index: var(--nova-z-alert);
+}
+
+.nova-role-select__confirm {
+  z-index: var(--nova-z-alert-content);
+}
+
+.nova-role-select__list {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: var(--nova-role-select-menu-max-height);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.nova-role-select__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  border-radius: var(--nova-radius-base);
+  background: transparent;
+  color: var(--nova-text);
+  font-family: inherit;
+  font-size: var(--nova-text-size-base);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.nova-role-select__item:hover:not(:disabled, [aria-current]) {
+  background-color: var(--nova-hover);
+}
+
+.nova-role-select__item:focus-visible {
+  outline: 2px solid var(--nova-focus);
+  outline-offset: -2px;
+}
+
+.nova-role-select__item--disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.nova-role-select__item--current {
+  cursor: default;
+}
+
+.nova-role-select__item-content {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.nova-role-select__item-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--nova-text-secondary);
+}
+
+.nova-role-select__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nova-role-select__radio {
+  flex-shrink: 0;
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid var(--nova-border);
+  background: transparent;
+  transition: border-color 0.15s ease;
+}
+
+.nova-role-select__radio--selected {
+  border-color: var(--nova-focus);
+  background: var(--nova-focus);
+  box-shadow: inset 0 0 0 3px var(--nova-bg);
+}

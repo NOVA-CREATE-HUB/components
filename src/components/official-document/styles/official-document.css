@@ -1,0 +1,225 @@
+:root {
+  --nova-official-document-width: 820px;
+  --nova-official-document-paper: #fff;
+  --nova-official-document-ink: #171717;
+  --nova-official-document-muted: #6b7280;
+  --nova-official-document-rule: #171717;
+  --nova-official-document-shadow: 0 1px 3px rgb(15 23 42 / 8%);
+}
+
+.nova-official-document {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  font-family: var(--nova-font-body);
+}
+
+.nova-official-document__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  max-width: var(--nova-official-document-width);
+}
+
+.nova-official-document__toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nova-official-document__toolbar-actions svg {
+  width: 16px;
+  height: 16px;
+}
+
+.nova-official-document__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  color: var(--nova-primary);
+  cursor: pointer;
+}
+
+.nova-official-document__back:hover {
+  text-decoration: underline;
+}
+
+.nova-official-document__back:focus-visible {
+  outline: 2px solid var(--nova-primary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.nova-official-document__back svg {
+  width: 14px;
+  height: 14px;
+}
+
+.nova-official-document__sheet {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: var(--nova-official-document-width);
+  padding: 56px 64px;
+  overflow: hidden;
+  background: var(--nova-official-document-paper);
+  box-shadow: var(--nova-official-document-shadow);
+  color: var(--nova-official-document-ink);
+}
+
+@media (width < 640px) {
+  .nova-official-document__sheet {
+    padding: 32px 20px;
+  }
+}
+
+.nova-official-document__watermark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 60%;
+  max-width: 420px;
+  opacity: 0.05;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.nova-official-document__letterhead {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 24px;
+  border-bottom: 2px solid var(--nova-official-document-rule);
+  text-align: center;
+}
+
+.nova-official-document__logo {
+  display: inline-flex;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.nova-official-document__issuer {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.nova-official-document__subtitle {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--nova-official-document-muted);
+}
+
+.nova-official-document__title {
+  position: relative;
+  margin: 40px 0 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.nova-official-document__body {
+  position: relative;
+  margin-top: 32px;
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.nova-official-document__body > :first-child {
+  margin-top: 0;
+}
+
+.nova-official-document__body :is(h2, h3, h4) {
+  margin: 20px 0 6px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.nova-official-document__body p {
+  margin: 0 0 12px;
+}
+
+.nova-official-document__body :is(ul, ol) {
+  margin: 0 0 12px;
+  padding-left: 22px;
+}
+
+.nova-official-document__body li + li {
+  margin-top: 4px;
+}
+
+.nova-official-document__body strong {
+  font-weight: 600;
+}
+
+.nova-official-document__signatures {
+  position: relative;
+  margin-top: 56px;
+  padding-top: 32px;
+  border-top: 1px solid var(--nova-border);
+  color: var(--nova-official-document-ink);
+}
+
+.nova-official-document__approvals {
+  position: relative;
+  margin-top: 56px;
+  padding-top: 32px;
+  border-top: 1px solid var(--nova-border);
+  color: var(--nova-official-document-ink);
+}
+
+.nova-official-document__footer {
+  position: relative;
+  margin-top: 48px;
+  padding-top: 16px;
+  border-top: 1px solid var(--nova-border);
+  font-size: 11px;
+  text-align: center;
+  color: var(--nova-official-document-muted);
+}
+
+@media print {
+  .nova-official-document {
+    display: block;
+  }
+
+  .nova-official-document__toolbar {
+    display: none;
+  }
+
+  .nova-official-document__sheet {
+    max-width: none;
+    padding: 0;
+    box-shadow: none;
+  }
+
+  /* The approvals are the document's last page. */
+  .nova-official-document__approvals {
+    break-before: page;
+    margin-top: 0;
+    border-top: 0;
+  }
+}

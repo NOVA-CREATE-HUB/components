@@ -1,0 +1,55 @@
+.nova-draggable {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.nova-draggable--dragging {
+  z-index: 1;
+  touch-action: none;
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--nova-text) 12%, transparent);
+}
+
+.nova-draggable--disabled {
+  opacity: 0.6;
+}
+
+.nova-draggable__handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 8px;
+  border: 0;
+  border-radius: var(--nova-radius-base);
+  background: transparent;
+  color: var(--nova-text-muted);
+  cursor: grab;
+  touch-action: none;
+}
+
+.nova-draggable__handle:hover:not(:disabled) {
+  color: var(--nova-text-secondary);
+  background: var(--nova-hover);
+}
+
+.nova-draggable__handle:focus-visible {
+  outline: 2px solid var(--nova-focus);
+  outline-offset: 2px;
+}
+
+.nova-draggable__handle--dragging,
+.nova-draggable__handle:active:not(:disabled) {
+  cursor: grabbing;
+}
+
+.nova-draggable__handle:disabled {
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-draggable {
+    transition: none;
+  }
+}

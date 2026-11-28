@@ -1,0 +1,66 @@
+/* ConfirmPopup: centred over the page on the shared backdrop. The
+   header, title, description, body, footer and close styles are the Modal's
+   (modal.css), and the size classes set the width. */
+.nova-confirm-popup {
+  --nova-modal-font: var(--nova-font-body);
+  --nova-modal-radius: var(--nova-radius-2xl);
+  --nova-modal-padding: 32px;
+  --nova-modal-gap: 24px;
+  --nova-modal-border-width: 1px;
+  --nova-modal-width: 500px;
+  --nova-modal-footer-gap: 16px;
+
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: var(--nova-z-modal);
+  display: flex;
+  width: min(var(--nova-modal-width), calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  flex-direction: column;
+  gap: var(--nova-modal-gap);
+  overflow-y: auto;
+  padding: var(--nova-modal-padding);
+  background: var(--nova-bg);
+  border: var(--nova-modal-border-width) solid var(--nova-border-subtle);
+  border-radius: var(--nova-modal-radius);
+  box-shadow: var(--nova-shadow-lg);
+  font-family: var(--nova-modal-font);
+  font-size: var(--nova-text-size-base);
+  line-height: 1.4;
+  color: var(--nova-text);
+  text-align: left;
+  transform: translate(-50%, -50%);
+}
+
+.nova-confirm-popup[data-state="open"] {
+  animation: nova-confirm-popup-in 200ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.nova-confirm-popup[data-state="closed"] {
+  animation: nova-confirm-popup-out 140ms ease forwards;
+}
+
+.nova-confirm-popup:focus-visible {
+  outline: none;
+}
+
+@keyframes nova-confirm-popup-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 8px)) scale(0.98);
+  }
+}
+
+@keyframes nova-confirm-popup-out {
+  to {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 4px)) scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-confirm-popup[data-state] {
+    animation: none;
+  }
+}

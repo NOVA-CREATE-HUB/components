@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NOVA Components</title>
+    <script>
+      (function() {
+        // Must read the same key ThemeProvider writes, or the first paint is
+        // the OS theme and hydration flips it: a white flash on every reload.
+        // "nova-theme" is the pre-rebrand key, kept for anyone who still has it.
+        var stored = localStorage.getItem("nova-theme") || localStorage.getItem("nova-theme");
+        var theme;
+        if (stored === "dark" || stored === "light") {
+          theme = stored;
+        } else {
+          theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-nova-theme", theme);
+
+        // Same reasoning for the accessibility text size: without this the first
+        // paint is Normal and the effect resizes every glyph a frame later.
+        var storedSize = localStorage.getItem("nova-font-size") || localStorage.getItem("nova-font-size");
+        var fontSize = ["sm", "md", "lg", "xl"].indexOf(storedSize) === -1 ? "md" : storedSize;
+        document.documentElement.setAttribute("data-nova-font-size", fontSize);
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/main.tsx"></script>
+  </body>
+</html>

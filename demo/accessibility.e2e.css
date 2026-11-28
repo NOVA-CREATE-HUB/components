@@ -1,0 +1,27 @@
+.accessibility-fixture {
+  --nova-accessibility-fixture-gap: 16px;
+  font-family: var(--nova-font-body);
+  display: grid;
+  gap: var(--nova-accessibility-fixture-gap);
+  padding: var(--nova-accessibility-fixture-gap);
+  background: var(--nova-bg);
+  color: var(--nova-text);
+}
+
+/* Page text in a full layout fixture takes the theme's colour, as an app's own pages do. */
+.accessibility-fixture-page {
+  color: var(--nova-text);
+  font-family: var(--nova-font-body);
+}
+
+.accessibility-fixture section {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nova-accessibility-fixture-gap);
+}
+
+.accessibility-fixture a {
+  color: var(--nova-primary-text);
+  padding-block: var(--nova-accessibility-fixture-gap);
+}

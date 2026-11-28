@@ -1,0 +1,144 @@
+
+
+/*  Scale-aware text sizes for this component. Declared on :root so a
+   novaTheme() override at the component selector still wins, and so
+   portaled parts inherit them.  */
+
+:root {
+  --nova-dialog-title-text-size: calc(18px * var(--nova-text-scale, 1));
+}
+
+.nova-dialog__content {
+  --nova-dialog-font: var(--nova-font-body);
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: var(--nova-z-modal);
+  display: flex;
+  width: min(480px, calc(100vw - 32px));
+  max-width: 100%;
+  max-height: min(85vh, calc(100dvh - 32px));
+  flex-direction: column;
+  gap: 16px;
+  overflow-y: auto;
+  padding: 16px;
+  border-radius: var(--nova-radius-base);
+  background: var(--nova-bg);
+  box-shadow: var(--nova-shadow-lg);
+  font-family: var(--nova-dialog-font);
+  color: var(--nova-text);
+  transform: translate(-50%, -50%);
+}
+
+.nova-dialog__content[data-state="open"] {
+  animation: nova-dialog-content-in 0.15s ease forwards;
+}
+
+.nova-dialog__content[data-state="closed"] {
+  animation: nova-dialog-content-out 0.1s ease forwards;
+}
+
+.nova-dialog__title {
+  margin: 0;
+  padding-right: 40px;
+  font-size: var(--nova-dialog-title-text-size);
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--nova-text);
+}
+
+.nova-dialog__description {
+  margin: -8px 0 0;
+  font-size: var(--nova-text-size-base);
+  line-height: 1.5;
+  color: var(--nova-text-secondary);
+}
+
+/* The shared close look (--nova-close-* in the theme), centred where the 40px
+   square was so the icon does not move. */
+.nova-dialog__close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--nova-close-size);
+  height: var(--nova-close-size);
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--nova-text-secondary);
+  cursor: pointer;
+  transition: var(--nova-close-transition);
+}
+
+.nova-dialog__close:hover {
+  background: var(--nova-close-hover-bg);
+  color: var(--nova-text);
+}
+
+.nova-dialog__close:active {
+  background: var(--nova-close-active-bg);
+  transform: scale(0.94);
+}
+
+.nova-dialog__close:focus-visible {
+  outline: 2px solid var(--nova-primary);
+  outline-offset: 2px;
+}
+
+
+@keyframes nova-dialog-content-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 8px));
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+}
+
+@keyframes nova-dialog-content-out {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+
+  to {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 8px));
+  }
+}
+
+.nova-dialog__header {
+  padding-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nova-dialog__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.nova-dialog__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-dialog__content[data-state="open"],
+  .nova-dialog__content[data-state="closed"] {
+    animation: none;
+  }
+}

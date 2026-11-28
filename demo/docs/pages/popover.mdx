@@ -1,0 +1,84 @@
+export const meta = {
+  title: "Popover",
+  description: "Floating content panel",
+  category: "Components",
+  keywords: ["popover", "floating panel", "menu", "action menu", "tooltip panel"],
+  since: "1.4.0",
+  status: "stable",
+  related: ["dropdown", "tooltip", "dialog"],
+  import: "@nova-create-hub/components",
+};
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { PopoverPreview } from "../previews/code/PopoverPreview";
+import popoverSource from "../previews/examples/popover.example.tsx?raw";
+
+# Popover
+
+Compound popover primitives for floating panels anchored to a trigger. Wraps `@radix-ui/react-popover`; `PopoverContent` applies default NOVA CREATE HUB surface styles.
+
+## Example
+
+<ExampleTabs
+  title="Action menu"
+  preview={<PopoverPreview />}
+  code={popoverSource}
+/>
+
+## Components
+
+### `Popover`
+
+Root wrapper. Accepts Radix `Popover.Root` props such as `open`, `defaultOpen`, and `onOpenChange`.
+
+### `PopoverTrigger`
+
+Wraps the element that opens the popover. Use `asChild` to merge props onto a child such as `Button`.
+
+### `PopoverContent`
+
+Styled floating panel. Accepts Radix content props (`side`, `align`, `sideOffset`, etc.) plus NOVA CREATE HUB `classNames`.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `classNames` | `PopoverContentClassNames` | — | Part-level class overrides |
+| `className` | `string` | — | Merged onto the content element |
+| `side` | `"top" \| "right" \| "bottom" \| "left"` | `"bottom"` | Preferred placement |
+| `align` | `"start" \| "center" \| "end"` | `"center"` | Alignment relative to trigger |
+| `sideOffset` | `number` | `0` | Distance from the trigger |
+
+Also accepts remaining Radix `Popover.Content` props.
+
+### Other exports
+
+| Export | Radix primitive | Notes |
+|--------|-----------------|-------|
+| `PopoverPortal` | `Portal` | Renders content in a portal |
+| `PopoverAnchor` | `Anchor` | Alternative positioning anchor |
+| `PopoverClose` | `Close` | Closes the popover when activated |
+
+## Types
+
+### `PopoverContentProps`
+
+Extends Radix `PopoverContentProps` with optional `classNames`.
+
+### `PopoverContentClassNames`
+
+| Key | Applied to |
+|-----|------------|
+| `content` | Content element (`.nova-popover`) |
+
+## Design tokens
+
+| Token | Default | Used for |
+|-------|---------|----------|
+| `--nova-popover-font` | `var(--nova-font-body)` | Font family override |
+
+## Notes
+
+- Portaled content inherits the active theme via `data-nova-theme` on `document.documentElement` when using `ThemeProvider`.
+- Use `PopoverTrigger asChild` so focus and keyboard behavior stay on your button or link.
+- Wrap menu actions in `PopoverClose asChild` so the panel dismisses after selection.
+- Use `nova-popover--menu`, `nova-popover__menu`, and `nova-popover__menu-item` for compact action menus inside `PopoverContent`.
+- Base `nova-popover` styles are always applied; `classNames.content` and `className` append consumer classes.

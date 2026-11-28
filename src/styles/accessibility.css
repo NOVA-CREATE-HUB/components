@@ -1,0 +1,136 @@
+/* ── Accessibility preferences ──
+   useAccessibilityPreferences (the header's accessibility panel) writes each
+   choice onto <html> as data-nova-*. These rules carry them across every
+   component. The overrides use !important on purpose: a reader's need beats
+   a component's default, the way a user stylesheet does. Text size lives in
+   base.css (data-nova-font-size). */
+
+/* Text spacing: letters, words and lines a step apart (WCAG 1.4.12 at "wider"). */
+html[data-nova-text-spacing="wide"] body * {
+  letter-spacing: 0.05em !important;
+  word-spacing: 0.1em !important;
+}
+
+html[data-nova-text-spacing="wider"] body * {
+  letter-spacing: 0.12em !important;
+  word-spacing: 0.16em !important;
+}
+
+html[data-nova-text-spacing="wide"] :is(p, li, dd, blockquote, td, label) {
+  line-height: 1.65 !important;
+}
+
+html[data-nova-text-spacing="wider"] :is(p, li, dd, blockquote, td, label) {
+  line-height: 1.85 !important;
+}
+
+html[data-nova-text-spacing="wider"] p {
+  margin-block-end: 1em;
+}
+
+/* Density: the room around rows and panels, through the components' own tokens. */
+html[data-nova-density="compact"] {
+  --nova-table-cell-padding-y: 6px;
+  --nova-card-padding: 14px;
+}
+
+html[data-nova-density="comfortable"] {
+  --nova-table-cell-padding-y: 18px;
+  --nova-card-padding: 28px;
+}
+
+html[data-nova-density="compact"] :is(.nova-list-item, .nova-sidebar__link) {
+  padding-block: 6px !important;
+}
+
+html[data-nova-density="comfortable"] :is(.nova-list-item, .nova-sidebar__link) {
+  padding-block: 14px !important;
+}
+
+/* Higher contrast: secondary text and borders darker, so less fades. The
+   :root doubling outranks the theme's own :root[data-nova-theme] selectors. */
+html:root[data-nova-contrast="high"],
+html:root[data-nova-contrast="high"] .nova-theme {
+  --nova-text-secondary: #2b3036;
+  --nova-text-muted: #3c4249;
+  --nova-border: #6b7280;
+  --nova-border-subtle: #9aa1ab;
+  --nova-border-strong: #374151;
+}
+
+html:root.dark[data-nova-contrast="high"],
+html:root[data-nova-theme="dark"][data-nova-contrast="high"],
+html:root[data-nova-contrast="high"] .dark,
+html:root[data-nova-contrast="high"] .nova-theme[data-nova-theme="dark"],
+html:root[data-nova-contrast="high"] .nova-theme.dark {
+  --nova-text-secondary: #dbe4ea;
+  --nova-text-muted: #cdd8df;
+  --nova-border: #7f98a6;
+  --nova-border-subtle: #5d7684;
+  --nova-border-strong: #b6c6cf;
+}
+
+html:root[data-nova-contrast="high"] .nova-theme[data-nova-theme="light"] {
+  --nova-text-secondary: #2b3036;
+  --nova-text-muted: #3c4249;
+  --nova-border: #6b7280;
+  --nova-border-subtle: #9aa1ab;
+  --nova-border-strong: #374151;
+}
+
+/* Bold text: body text at semibold, headings and emphasis heavier still. */
+html[data-nova-bold-text="true"] body *:not(svg, svg *) {
+  font-weight: 600 !important;
+}
+
+html[data-nova-bold-text="true"] body :is(h1, h2, h3, h4, h5, h6, strong, b, th) {
+  font-weight: 800 !important;
+}
+
+/* Underline links, except links drawn as buttons or tiles. */
+html[data-nova-underline-links="true"]
+  body
+  a:not([class*="button"], [class*="__card"], [class*="__tile"], [class*="sidebar__link"]) {
+  text-decoration: underline !important;
+  text-decoration-thickness: 1px !important;
+  text-underline-offset: 0.2em !important;
+}
+
+/* Strong focus: a thick outline with a halo that shows on any surface. A
+   heading focused by script so a screen reader announces it is not a control
+   and stays unmarked. */
+html[data-nova-focus="strong"] body :focus-visible:not(:is(h1, h2, h3, h4, h5, h6)[tabindex="-1"]) {
+  outline: 3px solid var(--nova-primary) !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--nova-primary) 28%, transparent) !important;
+}
+
+/* Reduced motion: things change in place instead of moving. */
+html[data-nova-motion="reduce"] *,
+html[data-nova-motion="reduce"] *::before,
+html[data-nova-motion="reduce"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+@media (forced-colors: active) {
+  html:root :is(.nova-button--primary, .nova-button--primary-destructive, .nova-button--success, .nova-error-screen__button--primary, .nova-login-screen__button) {
+    background: ButtonFace;
+    border-color: ButtonText;
+    color: ButtonText;
+    forced-color-adjust: none;
+  }
+
+  html:root .nova-tabs--flat-primary .nova-tabs__indicator {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+
+  html:root .nova-tabs--flat-primary .nova-tabs__trigger[data-state="active"],
+  html:root .nova-tabs--flat-primary .nova-tabs__trigger[data-state="active"]:hover:not(:disabled) {
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+}

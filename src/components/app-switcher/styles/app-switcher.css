@@ -1,0 +1,254 @@
+
+
+/*  Scale-aware text sizes for this component. Declared on :root so a
+   novaTheme() override at the component selector still wins, and so
+   portaled parts inherit them.  */
+
+:root {
+  --nova-app-switcher-icon-emoji-text-size: calc(18px * var(--nova-text-scale, 1));
+  --nova-app-switcher-badge-text-size: calc(10px * var(--nova-text-scale, 1));
+}
+
+.nova-app-switcher {
+  --nova-shadow: var(--nova-shadow-sm);
+  --nova-item-size: 80px;
+  --nova-icon-size: 32px;
+  --nova-app-switcher-font: var(--nova-font-body);
+
+  position: relative;
+  display: inline-block;
+  font-family: var(--nova-app-switcher-font);
+}
+
+.nova-app-switcher__trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--nova-text-secondary);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.nova-app-switcher__trigger:hover {
+  background-color: var(--nova-hover);
+}
+
+.nova-app-switcher__trigger:focus-visible {
+  outline: 2px solid var(--nova-focus);
+  outline-offset: 2px;
+}
+
+.nova-app-switcher__panel {
+  --nova-shadow: var(--nova-shadow-sm);
+  --nova-item-size: 80px;
+  --nova-icon-size: 32px;
+  --nova-app-switcher-font: var(--nova-font-body);
+
+  z-index: var(--nova-z-popover);
+  min-width: min(320px, calc(100vw - 16px));
+  max-width: min(360px, calc(100vw - 16px));
+  max-height: var(--radix-popover-content-available-height, none);
+  overflow-y: auto;
+  padding: 8px 0;
+  font-family: var(--nova-app-switcher-font);
+  background: var(--nova-bg);
+  border: 1px solid var(--nova-border);
+  border-radius: var(--nova-radius-xl);
+  box-shadow: var(--nova-shadow-md);
+}
+
+
+.nova-app-switcher__title {
+  padding: 8px 24px 4px;
+  font-size: var(--nova-text-size-base);
+  font-weight: 500;
+  color: var(--nova-text);
+}
+
+.nova-app-switcher__grid {
+  display: grid;
+  grid-template-columns: repeat(var(--nova-columns, 3), 1fr);
+  gap: 0;
+  padding: 8px;
+}
+
+.nova-app-switcher__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: var(--nova-item-size);
+  height: var(--nova-item-size);
+  padding: 8px;
+  border: none;
+  border-radius: var(--nova-radius-base);
+  background: transparent;
+  color: var(--nova-text);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+  position: relative;
+}
+
+.nova-app-switcher__item:hover:not(:disabled, .nova-app-switcher__item--disabled) {
+  background-color: var(--nova-hover);
+}
+
+.nova-app-switcher__item:focus-visible {
+  outline: 2px solid var(--nova-focus);
+  outline-offset: -2px;
+}
+
+.nova-app-switcher__item--disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.nova-app-switcher__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--nova-icon-size);
+  height: var(--nova-icon-size);
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--nova-hover);
+}
+
+.nova-app-switcher__icon--tile {
+  border-radius: 10px;
+  background: transparent;
+}
+
+.nova-app-switcher__icon-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.nova-app-switcher__icon-emoji {
+  font-size: var(--nova-app-switcher-icon-emoji-text-size);
+  line-height: 1;
+}
+
+.nova-app-switcher__tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+  color: #fff;
+}
+
+.nova-app-switcher__tile-pattern {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.5;
+}
+
+.nova-app-switcher__tile-glyph {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--nova-text-size-xs);
+  font-weight: 600;
+  color: #fff;
+  letter-spacing: 0.02em;
+}
+
+.nova-app-switcher__status {
+  padding: 24px 16px;
+  text-align: center;
+  font-size: var(--nova-text-size-sm);
+  color: var(--nova-text-secondary);
+}
+
+.nova-app-switcher__status--error {
+  color: var(--nova-error-text);
+}
+
+.nova-app-switcher__loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px 16px;
+  color: var(--nova-text-secondary);
+}
+
+.nova-app-switcher__loading-text {
+  font-size: var(--nova-text-size-sm);
+}
+
+.nova-app-switcher__spinner {
+  animation: nova-app-switcher-spin 0.8s linear infinite;
+}
+
+@keyframes nova-app-switcher-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.nova-app-switcher__name {
+  font-size: var(--nova-text-size-xs);
+  line-height: 1.3;
+  text-align: center;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.nova-app-switcher__badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  padding: 1px 6px;
+  font-size: var(--nova-app-switcher-badge-text-size);
+  font-weight: 500;
+  color: var(--nova-on-primary);
+  background: var(--nova-focus);
+  border-radius: 4px;
+}
+
+.nova-app-switcher__extra {
+  padding-top: 4px;
+}
+
+.nova-app-switcher__footer {
+  padding: 8px 16px;
+  border-top: 1px solid var(--nova-border);
+  text-align: center;
+  font-size: var(--nova-text-size-sm);
+  color: var(--nova-text-secondary);
+}
+
+.nova-app-switcher__footer a {
+  color: var(--nova-focus);
+  text-decoration: none;
+}
+
+.nova-app-switcher__footer a:hover {
+  text-decoration: underline;
+}

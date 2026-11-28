@@ -1,0 +1,118 @@
+.nova-radio-group {
+  --nova-radio-group-font: var(--nova-font-body);
+
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-family: var(--nova-radio-group-font);
+}
+
+.nova-radio-group[data-orientation="horizontal"] {
+  flex-flow: row wrap;
+  align-items: center;
+}
+
+.nova-radio-group--disabled {
+  opacity: 0.6;
+}
+
+.nova-radio {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: var(--nova-text-size-base);
+  line-height: 1.4;
+  color: var(--nova-text);
+  cursor: pointer;
+  user-select: none;
+}
+
+.nova-radio--disabled {
+  cursor: not-allowed;
+}
+
+.nova-radio__control {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  border: 2px solid var(--nova-border);
+  border-radius: 50%;
+  background: var(--nova-bg);
+  cursor: inherit;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+
+.nova-radio__control[data-state="checked"] {
+  border-color: var(--nova-primary);
+}
+
+.nova-radio__control:focus-visible {
+  outline: 2px solid var(--nova-focus);
+  outline-offset: 2px;
+}
+
+.nova-radio__control:disabled {
+  cursor: not-allowed;
+}
+
+.nova-radio__indicator {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--nova-primary);
+}
+
+.nova-radio__label {
+  line-height: 1.4;
+}
+
+.nova-radio__content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.nova-radio__description {
+  font-size: var(--nova-text-size-sm);
+  line-height: 1.4;
+  color: var(--nova-text-secondary);
+}
+
+.nova-radio-group--card {
+  gap: 12px;
+}
+
+.nova-radio--card {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 1px solid var(--nova-border);
+  border-radius: var(--nova-radius-base);
+  background: var(--nova-bg);
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+
+.nova-radio--card:hover:not(.nova-radio--disabled) {
+  background: var(--nova-hover);
+}
+
+.nova-radio--card:has(.nova-radio__control[data-state="checked"]) {
+  border-color: var(--nova-primary);
+  background: var(--nova-primary-light);
+}
+
+.nova-radio--card .nova-radio__control {
+  margin-top: 2px;
+}

@@ -1,0 +1,300 @@
+/* ── Root ── */
+
+.nova-date-range-selector {
+	--nova-date-range-selector-font: var(--nova-font-body);
+	--nova-date-range-selector-trigger-height: 40px;
+
+	display: inline-block;
+	min-width: 0;
+	position: relative;
+}
+
+/* ── Trigger ── */
+
+.nova-date-range-selector__trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--nova-date-range-selector-trigger-height);
+  padding: 0 10px 0 12px;
+  border: 1px solid var(--nova-input-border);
+  border-radius: 10px;
+  background-color: var(--nova-input-bg);
+  box-shadow: var(--nova-input-shadow);
+  color: var(--nova-input-text);
+  font-family: var(--nova-date-range-selector-font);
+  font-size: var(--nova-text-size-base);
+  font-feature-settings: "calt" off, "liga" off;
+  letter-spacing: -0.006em;
+  line-height: 20px;
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    box-shadow 150ms ease;
+  text-align: left;
+}
+
+.nova-date-range-selector__trigger-icon {
+  flex-shrink: 0;
+  color: var(--nova-input-icon);
+}
+
+.nova-date-range-selector__trigger-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nova-date-range-selector__trigger--placeholder .nova-date-range-selector__trigger-text {
+  color: var(--nova-input-placeholder);
+}
+
+.nova-date-range-selector__trigger:hover:not(:disabled, :focus-visible) {
+  border-color: var(--nova-input-border);
+  background-color: var(--nova-input-bg-hover);
+  box-shadow: none;
+  color: var(--nova-input-text-hover);
+}
+
+.nova-date-range-selector__trigger:focus-visible {
+  outline: none;
+  border-color: var(--nova-input-border-focus);
+  box-shadow:
+    0 0 0 2px var(--nova-bg),
+    0 0 0 4px var(--nova-input-ring);
+}
+
+.nova-date-range-selector--invalid .nova-date-range-selector__trigger,
+.nova-date-range-selector__trigger[aria-invalid="true"] {
+  border-color: var(--nova-input-error);
+}
+
+.nova-date-range-selector--invalid .nova-date-range-selector__trigger:focus-visible,
+.nova-date-range-selector__trigger[aria-invalid="true"]:focus-visible {
+  border-color: var(--nova-input-error);
+  box-shadow:
+    0 0 0 2px var(--nova-bg),
+    0 0 0 4px var(--nova-input-ring-error);
+}
+
+.nova-date-range-selector--disabled .nova-date-range-selector__trigger,
+.nova-date-range-selector__trigger:disabled {
+  border-color: transparent;
+  background-color: var(--nova-input-disabled-bg);
+  box-shadow: none;
+  color: var(--nova-input-disabled);
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+/* ── Calendar popover ── */
+
+.nova-date-range-selector__calendar {
+	--nova-date-range-selector-calendar-font: var(--nova-font-body);
+
+	z-index: var(--nova-z-dropdown);
+	box-sizing: border-box;
+	/* Never taller than the room beside the field: the calendars scroll and the footer, with Apply and Cancel,
+	   stays in view, on a phone where the two calendars stack as much as anywhere. */
+	display: flex;
+	flex-direction: column;
+	width: max-content;
+	max-width: calc(100vw - 16px);
+	max-height: var(--radix-popover-content-available-height, calc(100dvh - 16px));
+	overflow: hidden;
+	border: 1px solid var(--nova-border);
+	border-radius: 16px;
+	background: var(--nova-bg);
+	box-shadow: 0 16px 32px -12px rgb(88 92 95 / 10%);
+	font-family: var(--nova-date-range-selector-calendar-font);
+	color: var(--nova-text);
+}
+
+.nova-date-range-selector__calendar[data-state="open"] {
+	animation: nova-date-range-selector-calendar-in 150ms ease forwards;
+}
+
+.nova-date-range-selector__calendar[data-state="closed"] {
+	animation: nova-date-range-selector-calendar-out 100ms ease forwards;
+}
+
+/* ── Body: the presets rail, then two calendars with a rule between ── */
+
+.nova-date-range-selector__body {
+	display: flex;
+	flex: 1 1 auto;
+	align-items: stretch;
+	min-height: 0;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+
+.nova-date-range-selector__calendar-months {
+	display: flex;
+	flex: 1;
+	min-width: 0;
+}
+
+.nova-date-range-selector__calendar-months > .nova-calendar-display {
+	width: 368px;
+}
+
+.nova-date-range-selector__calendar-months > .nova-calendar-display:first-child {
+	border-right: 1px solid var(--nova-border);
+}
+
+/* ── Presets rail ── */
+
+.nova-date-range-selector__presets {
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	flex-shrink: 0;
+	gap: 8px;
+	width: 200px;
+	padding: 20px 16px 2px;
+	border-right: 1px solid var(--nova-border);
+}
+
+.nova-date-range-selector__preset-item {
+	display: flex;
+	align-items: center;
+	min-height: 36px;
+	padding: 8px 8px 8px 12px;
+	border: none;
+	border-radius: 8px;
+	background: transparent;
+	font-family: inherit;
+	font-size: var(--nova-text-size-base);
+	font-weight: 500;
+	letter-spacing: -0.006em;
+	color: var(--nova-text-secondary);
+	text-align: left;
+	cursor: pointer;
+	transition: background-color 120ms ease;
+}
+
+.nova-date-range-selector__preset-item:hover {
+	background: var(--nova-calendar-day-hover);
+}
+
+.nova-date-range-selector__preset-item--active {
+	background: var(--nova-calendar-header-bg);
+	color: var(--nova-calendar-title);
+}
+
+.nova-date-range-selector__preset-item:focus-visible {
+	outline: 2px solid var(--nova-focus);
+	outline-offset: 2px;
+}
+
+/* ── Footer: what is chosen on the left, the actions on the right ── */
+
+.nova-date-range-selector__calendar-footer {
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	flex-shrink: 0;
+	padding: 16px 16px 16px 24px;
+	border-top: 1px solid var(--nova-border);
+}
+
+.nova-date-range-selector__summary {
+	min-width: 0;
+	font-size: var(--nova-text-size-base);
+	font-feature-settings: "cv09" on, "ss11" on, "calt" off, "liga" off;
+	letter-spacing: -0.006em;
+	color: var(--nova-calendar-title);
+}
+
+.nova-date-range-selector__summary-label {
+	color: var(--nova-text-secondary);
+}
+
+.nova-date-range-selector__calendar-footer .nova-button-list {
+	flex: none;
+}
+
+/* ── Animations ── */
+
+@keyframes nova-date-range-selector-calendar-in {
+	from {
+		opacity: 0;
+		transform: translateY(-4px);
+	}
+
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+@keyframes nova-date-range-selector-calendar-out {
+	from {
+		opacity: 1;
+		transform: translateY(0);
+	}
+
+	to {
+		opacity: 0;
+		transform: translateY(-4px);
+	}
+}
+
+/* ── Responsive ── */
+
+@media (width <= 900px) {
+	.nova-date-range-selector__calendar {
+		width: min(368px, calc(100vw - 16px));
+	}
+
+	.nova-date-range-selector__body {
+		flex-direction: column;
+	}
+
+	.nova-date-range-selector__presets {
+		flex-flow: row wrap;
+		width: auto;
+		padding: 16px 16px 8px;
+		border-right: none;
+		border-bottom: 1px solid var(--nova-border);
+	}
+
+	.nova-date-range-selector__calendar-months {
+		flex-direction: column;
+	}
+
+	.nova-date-range-selector__calendar-months > .nova-calendar-display {
+		width: auto;
+	}
+
+	.nova-date-range-selector__calendar-months > .nova-calendar-display:first-child {
+		border-right: none;
+	}
+
+	.nova-date-range-selector__calendar-footer {
+		flex-direction: column;
+		align-items: stretch;
+		padding: 16px;
+	}
+}
+
+/* ── Reduced motion ── */
+
+@media (prefers-reduced-motion: reduce) {
+	.nova-date-range-selector__trigger {
+		transition: none;
+	}
+
+	.nova-date-range-selector__calendar[data-state="open"],
+	.nova-date-range-selector__calendar[data-state="closed"] {
+		animation: none;
+	}
+}

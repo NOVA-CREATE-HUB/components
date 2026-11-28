@@ -1,0 +1,214 @@
+export const meta = {
+  title: "Worksheet",
+  description: "A read-only workbook shown as an Excel worksheet, with outline grouping and data bars",
+  category: "Components",
+  keywords: [
+    "worksheet",
+    "workbook",
+    "spreadsheet",
+    "excel",
+    "xlsx",
+    "sheet",
+    "report",
+    "financial statement",
+    "outline",
+    "grouping",
+    "data bars",
+    "formula",
+    "readonly",
+  ],
+  status: "stable",
+  related: ["document-viewer", "table", "record-preview"],
+  import: "@nova-create-hub/components",
+};
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { WorksheetStatementPreview } from "../previews/code/WorksheetStatementPreview";
+import worksheetStatementSource from "../previews/examples/worksheet-statement.example.tsx?raw";
+import { WorksheetLabelsPreview } from "../previews/code/WorksheetLabelsPreview";
+import worksheetLabelsSource from "../previews/examples/worksheet-labels.example.tsx?raw";
+
+# Worksheet
+
+A report shown the way an accountant reads it in Excel: a `Workbook` of sheets, each a grid of columns and rows, drawn as a read-only worksheet in outline view. It has a title bar with the file name, a name box and `fx` formula bar for the active cell, column letters and row numbers, outline grouping with level buttons and fold toggles, accounting figures with data bars, range selection with a status bar, and sheet tabs.
+
+It renders a workbook; it never writes an .xlsx file. To offer the file itself, open the workbook in [DocumentViewer](/docs/document-viewer) with the backend's export as `src`.
+
+## Statement of Financial Position
+
+The example builds a two-sheet workbook from a balance sheet: the statement, with each subtotal carrying its `=SUM(...)` formula, and a Notes sheet listing the ledger accounts behind every line. Click a subtotal to see its formula in the formula bar. Shift+click or Shift+arrow across figures to see their average, count and sum in the status bar.
+
+<ExampleTabs
+  title="Statement and notes"
+  preview={<WorksheetStatementPreview />}
+  code={worksheetStatementSource}
+/>
+
+## Building a workbook
+
+A row's `kind` decides how it is drawn:
+
+| Kind | Drawn as |
+|------|----------|
+| `title`, `subtitle`, `note`, `spacer` | Merged across every column and centred. Reads the first column's value. |
+| `head` | Column headings, small capitals |
+| `section` | Bold heading that starts an outline group, with a fold toggle |
+| `line`, `detail` | Figures, with a data bar behind each accounting cell |
+| `subtotal` | Bold, a single rule above its figures. Kept when its section is folded. |
+| `total` | Bold, a single rule above and a double rule below |
+
+Give a `section` row an `id`, and set `group` to that id on its lines and its subtotal. Put the formula behind a figure in `formulas`, keyed by column; the formula bar shows it in place of the value. `columnLetter(index)` returns a column's letter (0 is A, 26 is AA) for building those formulas.
+
+Columns take a `width` in pixels and a `format`: `accounting` shows two decimals with grouping and a negative in brackets and the error text colour; `number` shows two decimals with a minus sign; `text` shows the value as given. Money is a plain number in `cells`, never a formatted string, so the formula bar can show the raw figure.
+
+## Outline grouping
+
+When a sheet has sections with grouped rows, a gutter on the left holds Excel's outline controls:
+
+- Level `1` shows totals only: every section folds to its heading and subtotal.
+- Level `2` shows every line.
+- Each section row has a minus toggle that folds it and a plus toggle that opens it.
+
+A folded section hides its lines but keeps its subtotal. Row numbers keep their original values, so a fold leaves a gap (12, then 16), as in Excel. A sheet with no sections has no gutter. Switching sheets opens every section again and moves the active cell back to A1.
+
+## Data bars
+
+Accounting cells on `line` and `detail` rows carry a bar behind the figure, as Excel's conditional formatting does. Each bar is scaled to the largest absolute amount in its column, in the success colour for a positive figure and the error colour for a negative one.
+
+## Keyboard
+
+The grid is one tab stop. The active cell is announced through `aria-activedescendant`.
+
+| Key | Action |
+|-----|--------|
+| Arrow keys | Move the active cell, skipping folded rows |
+| Shift + arrow keys | Extend the selected range |
+| Home / End | First or last column of the row |
+| Ctrl/Cmd + Home / End | First cell of the sheet, or last cell |
+| Ctrl/Cmd + arrow keys | Jump to the edge of the sheet |
+| Enter or Space on a section row | Fold or open the section |
+| Arrow keys, Home, End on the sheet tabs | Move between sheets |
+
+Click selects a cell and Shift+click extends the range. A column letter selects the column; a row number selects the row.
+
+## Translated labels
+
+`labels` replaces any of the interface copy. `locale` sets how figures are grouped and separated (default `en-GH`).
+
+<ExampleTabs
+  title="French labels and locale"
+  preview={<WorksheetLabelsPreview />}
+  code={worksheetLabelsSource}
+/>
+
+## Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `workbook` | `Workbook` | - | The workbook to show |
+| `defaultSheet` | `number` | `0` | Sheet open first |
+| `onSheetChange` | `(index: number) => void` | - | Called with the index of the sheet a tab opens |
+| `showTitleBar` | `boolean` | `true` | Show the file icon, file name and read-only badge. DocumentViewer hides it while its toolbar shows the name. |
+| `locale` | `string` | `"en-GH"` | Number locale for accounting and number cells |
+| `labels` | `Partial<WorksheetLabels>` | English | Interface copy |
+| `classNames` | `WorksheetClassNames` | - | Part-level class overrides |
+| `className` | `string` | - | Merged onto the root |
+
+Other `div` attributes and `ref` go to the root.
+
+## Types
+
+### Workbook
+
+`fileName: string` (shown in the title bar) and `sheets: WorkbookSheet[]`.
+
+### WorkbookSheet
+
+`name: string` (the tab), `columns: WorkbookColumn[]`, `rows: WorkbookRow[]`.
+
+### WorkbookColumn
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `key` | `string` | Key into each row's `cells` and `formulas` |
+| `width` | `number` | Width in pixels. Default 120. |
+| `align` | `"left" \| "right" \| "center"` | Accounting and number columns align right unless set |
+| `format` | `"text" \| "accounting" \| "number"` | Default `text` |
+
+### WorkbookRow
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `id` | `string` | Stable id. A section's id is what its rows name in `group`. |
+| `kind` | `WorkbookRowKind` | How the row is drawn (see above) |
+| `cells` | `Record<string, WorkbookCellValue>` | Values by column key: `string`, `number`, `null` or `undefined` |
+| `formulas` | `Record<string, string>` | Formula behind a cell, shown in the formula bar |
+| `indent` | `number` | Indent steps for the first column |
+| `group` | `string` | The section this row folds into |
+
+### WorksheetLabels
+
+| Key | Default |
+|-----|---------|
+| `readOnly` | `"Read only"` |
+| `ready` | `"Ready"` |
+| `average` | `"Average"` |
+| `count` | `"Count"` |
+| `sum` | `"Sum"` |
+| `showTotalsOnly` | `"Show totals only"` |
+| `showEveryLine` | `"Show every line"` |
+| `collapse` | `` (section) => `Collapse ${section}` `` |
+| `expand` | `` (section) => `Expand ${section}` `` |
+| `selectedCell` | `"Selected cell"` (the name box) |
+| `cellContents` | `"Cell contents"` (the formula bar) |
+| `sheets` | `"Sheets"` (the tab list) |
+| `grid` | `` (sheet) => `${sheet} worksheet. Use the arrow keys to move between cells.` `` |
+
+### WorksheetClassNames
+
+| Key | Applied to |
+|-----|------------|
+| `root` | Outer frame |
+| `titleBar` | File icon, name and badge |
+| `formulaBar` | Name box and formula bar |
+| `grid` | Scrolling area around the grid |
+| `table` | The `<table role="grid">` |
+| `footer` | Sheet tabs and status bar row |
+| `tab` | Each sheet tab |
+| `status` | Status bar |
+
+## Design tokens
+
+Each `--nova-worksheet-*` token can be overridden on `.nova-worksheet` or an ancestor.
+
+| Token | Default | Used for |
+|-------|---------|----------|
+| `--nova-worksheet-bg` | `--nova-bg` | Grid and active tab background |
+| `--nova-worksheet-chrome-bg` | `--nova-surface-subtle` | Title bar, headers, gutter, footer |
+| `--nova-worksheet-border-color` | `--nova-border` | Frame and gridlines |
+| `--nova-worksheet-radius` | `--nova-radius-base` | Frame corners |
+| `--nova-worksheet-text-color` | `--nova-text` | Cell text |
+| `--nova-worksheet-muted-color` | `--nova-text-secondary` | Headers, notes, detail rows, status bar |
+| `--nova-worksheet-font` | `--nova-font-body` | Font family |
+| `--nova-worksheet-font-size` | `--nova-text-size-sm` | Cell text size |
+| `--nova-worksheet-header-font-size` | `--nova-text-size-xs` | Headers, formula bar, footer |
+| `--nova-worksheet-row-height` | `28px` | Row height |
+| `--nova-worksheet-grid-max-height` | `560px` | Grid height before it scrolls. DocumentViewer lifts it. |
+| `--nova-worksheet-accent` | `--nova-success` | Active cell outline, active tab, file icon |
+| `--nova-worksheet-selection-bg` | accent at 12% | Selected range tint |
+| `--nova-worksheet-header-lit-bg` | accent at 18% | Highlighted column letters and row numbers |
+| `--nova-worksheet-band-bg` | `--nova-surface-subtle` | Zebra band on body rows |
+| `--nova-worksheet-bar-positive` | `--nova-success` | Data bar for a positive figure |
+| `--nova-worksheet-bar-negative` | `--nova-error` | Data bar for a negative figure |
+| `--nova-worksheet-bar-opacity` | `0.3` | Data bar opacity |
+| `--nova-worksheet-negative-color` | `--nova-error-text` | Negative accounting figures |
+| `--nova-worksheet-rule-color` | `--nova-text` | Subtotal and total rules |
+| `--nova-worksheet-focus-color` | `--nova-primary` | Focus ring on the grid, buttons and tabs |
+
+## Accessibility
+
+- The grid is a `<table role="grid" aria-multiselectable="true">` and a single tab stop. Cells carry `aria-selected`; column letters and row numbers are headers with `scope`.
+- Fold toggles carry `aria-expanded` and name their section. They sit outside the tab order; Enter or Space on a section row does the same.
+- The name box and formula bar are labelled `<output>` elements kept quiet (`aria-live="off"`), since the grid already announces the active cell. The status bar is a polite live region, so a new sum is read once the selection settles.
+- Sheet tabs are a `tablist` with one tab stop; the grid is their `tabpanel`.
+- Negative figures keep their brackets, so the sign never depends on colour alone.

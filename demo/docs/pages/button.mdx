@@ -1,0 +1,88 @@
+export const meta = {
+  title: "Button",
+  description: "Action button with variants",
+  category: "Components",
+  keywords: ["button", "cta", "action button", "submit button", "click", "primary button"],
+  since: "1.4.0",
+  status: "stable",
+  related: ["dialog", "modal"],
+  import: "@nova-create-hub/components",
+};
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { ButtonPreview } from "../previews/code/ButtonPreview";
+import buttonVariantsSource from "../previews/examples/button-variants.example.tsx?raw";
+
+# Button
+
+Shared button with primary, secondary, outline, and ghost variants, plus loading and disabled states. Use `classNames` to append Tailwind or custom classes to specific parts without replacing NOVA CREATE HUB base styles.
+
+## Example
+
+<ExampleTabs
+  title="Variants and states"
+  preview={<ButtonPreview />}
+  code={buttonVariantsSource}
+/>
+
+## Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `variant` | `ButtonVariant` | `"secondary"` | Visual style |
+| `size` | `ButtonSize` | `"md"` | Height and padding |
+| `loading` | `boolean` | `false` | Shows spinner and disables the button |
+| `loadingLabel` | `string` | `"Loading"` | Screen reader label while loading |
+| `classNames` | `ButtonClassNames` | — | Part-level class overrides |
+| `className` | `string` | — | Merged onto the root (same as `classNames.root`) |
+| `disabled` | `boolean` | `false` | Disables interaction |
+| `children` | `ReactNode` | — | Button label |
+
+Also accepts standard native `button` attributes (`type`, `onClick`, `aria-*`, etc.).
+
+## Types
+
+### `ButtonProps`
+
+Props for `Button`. Extends `ButtonHTMLAttributes<HTMLButtonElement>` with `variant`, `size`, `loading`, `loadingLabel`, and `classNames`.
+
+### `ButtonClassNames`
+
+Part-level class names merged after base `nova-button*` styles:
+
+| Key | Applied to |
+|-----|------------|
+| `root` | Outer `<button>` element |
+| `label` | Label span (`.nova-button__label`) |
+| `spinner` | Loading spinner (`.nova-button__spinner`) |
+
+### `ButtonVariant`
+
+`"primary" | "secondary" | "outline" | "ghost"`
+
+### `ButtonSize`
+
+`"sm" | "md" | "lg"`
+
+## Design tokens
+
+| Token | Default | Used for |
+|-------|---------|----------|
+| `--nova-button-font` | `var(--nova-font-body)` | Font family override |
+
+## Notes
+
+- `loading` sets `disabled`, `aria-busy`, and hides the visible label from screen readers while announcing `loadingLabel`.
+- `variant="secondary"` has a transparent background with a `--nova-border` outline — it fills with `--nova-hover` on hover, same as `ghost`/`destructive`, but keeps its border where those go borderless.
+- Base `nova-*` classes are always applied; `classNames` and `className` append consumer classes for Tailwind utilities.
+- Conflicting Tailwind utilities may require [`tailwind-merge`](https://github.com/dcastil/tailwind-merge) in your app if overrides do not win.
+
+## Do
+
+- Use `variant="primary"` for create/assign actions, and `variant="primary-destructive"` for destructive ones.
+- In a footer with multiple actions, order Ghost (Cancel) → Primary (action) → Destructive (rightmost).
+
+## Don't
+
+- Add a leading icon to Dialog/Modal action buttons — those are conventionally iconless even though buttons elsewhere often carry one.
+- Use a `Download` icon on a button that navigates rather than downloads — use `ExternalLink`/`ArrowRight` instead.

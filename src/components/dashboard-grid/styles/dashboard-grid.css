@@ -1,0 +1,32 @@
+/* DashboardGrid: cards in a row stretch to one height; a card that is the row's only
+   child spans it; an empty row (every child rendered nothing) is removed from the flow. */
+.nova-dashboard-grid {
+  --nova-dashboard-grid-gap: 16px;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: var(--nova-dashboard-grid-gap);
+}
+
+.nova-dashboard-grid:empty {
+  display: none;
+}
+
+.nova-dashboard-grid > * {
+  min-width: 0;
+}
+
+@media (width >= 1024px) {
+  .nova-dashboard-grid--wide-narrow {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+
+  .nova-dashboard-grid--halves {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .nova-dashboard-grid > :only-child {
+    grid-column: 1 / -1;
+  }
+}

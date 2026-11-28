@@ -1,0 +1,36 @@
+export const meta = { title: "TableDetailCell", description: "A title, visual and optional details in one table cell.", category: "components", keywords: ["table", "details", "person", "organisation", "document", "avatar"], since: "2.5.1" };
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { TableDetailCellPreview } from "../previews/code/TableDetailCellPreview";
+import source from "../previews/examples/table-detail-cell.example.tsx?raw";
+
+# TableDetailCell
+
+Keep a title beside an image or icon, with optional detail lines beneath it. Use it inside a Table column for people, organisations, documents or other items. No record model or file type is required. The example uses a sample person.
+
+## Example
+
+<ExampleTabs title="Person details" preview={<TableDetailCellPreview />} code={source} />
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| title | string | required | The name or title of the table item. |
+| icon | ReactElement | required | Caller-supplied visual, such as an avatar or relevant icon. Also the fallback for a failed image. |
+| imageSrc | string | none | Optional decorative image alongside the title. |
+| reference | string | none | Secondary detail, such as an email address or human-readable reference. Never a database UUID. |
+| meta | ReactNode | none | Optional third line, such as a department or item type. |
+| className | string | none | Root class. |
+| classNames | TableDetailCellClassNames | none | Classes for root, visual, content, title, reference and meta. |
+
+## Types
+
+`TableDetailCellProps` describes the props above. `TableDetailCellClassNames` provides optional `root`, `visual`, `content`, `title`, `reference` and `meta` classes.
+
+## Notes
+
+- Callers supply the title, details and visual. The component owns the layout and image fallback.
+- Table supplies row navigation and actions. TableDetailCell has no click behavior.
+- Import from `@nova-create-hub/components`, `@nova-create-hub/components/next` or `@nova-create-hub/components/table-detail-cell`.
+- Renamed from RecordCell in 2.5.1. The old component and type names remain deprecated aliases; existing CSS classes and theme tokens remain supported.

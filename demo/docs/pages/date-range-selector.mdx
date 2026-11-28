@@ -1,0 +1,205 @@
+export const meta = {
+  title: "DateRangeSelector",
+  description: "Date range picker",
+  category: "Components",
+  keywords: ["date range", "date range picker", "calendar range", "start and end date", "date filter"],
+  since: "1.9.0",
+  status: "stable",
+  related: ["date-selector", "table", "form-field"],
+  import: "@nova-create-hub/components",
+};
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { DateRangeSelectorPreview } from "../previews/code/DateRangeSelectorPreview";
+import { DateRangeFilterPreview } from "../previews/code/DateRangeFilterPreview";
+import { DateRangePresetsPreview } from "../previews/code/DateRangePresetsPreview";
+import dateRangeSource from "../previews/examples/date-range-selector.example.tsx?raw";
+import dateRangeFilterSource from "../previews/examples/date-range-filter.example.tsx?raw";
+import dateRangePresetsSource from "../previews/examples/date-range-presets.example.tsx?raw";
+
+# DateRangeSelector
+
+Date range picker for choosing a start and end date from two side-by-side calendars. Built on `@radix-ui/react-popover` with NOVA CREATE HUB styling, auto-swap to keep start before end, a month/year header on each calendar for independent navigation, Apply/Cancel buttons for explicit confirmation, and part-level `classNames`.
+
+## Example
+
+<ExampleTabs
+  title="Basic date range"
+  preview={<DateRangeSelectorPreview />}
+  code={dateRangeSource}
+/>
+
+## With quick-select presets
+
+A left rail of quick-select presets (`presets` prop) and a "Range: ..." summary in the footer — both are opt-in and only render when `presets` is passed. Selecting a preset previews it on the calendar; **Apply is still required to commit it**, same as a manual day selection. `getRange` is evaluated lazily on click, so relative presets like "Today" and "Last 7 days" stay accurate.
+
+<ExampleTabs
+  title="Quick-select presets"
+  preview={<DateRangePresetsPreview />}
+  code={dateRangePresetsSource}
+/>
+
+## Inside a table filter
+
+`DateRangeSelector` used inside `TableFilter` to drive a table query, with an in-place empty
+state and an in-place error state (swap `TableContent` for an inline message on genuine errors —
+don't let it silently render an empty table).
+
+<ExampleTabs
+  title="Date range filter on a table"
+  preview={<DateRangeFilterPreview />}
+  code={dateRangeFilterSource}
+/>
+
+## Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `value` | `DateRangeValue` | — | Controlled range (`{ start, end }`) |
+| `defaultValue` | `DateRangeValue` | — | Default range when uncontrolled |
+| `onChange` | `(range: DateRangeValue) => void` | — | Called when the range is confirmed via Apply |
+| `placeholder` | `string` | `"Select date range"` | Shown in the trigger when no dates are selected |
+| `formatOptions` | `Intl.DateTimeFormatOptions` | `{ day: "numeric", month: "short", year: "numeric" }` | Controls how dates are formatted in the trigger display |
+| `locale` | `string` | `"en-GB"` | BCP 47 locale for the trigger label (`30 Nov 2026`) and the day names. `"en-US"` gives the pre-2.8 `Nov 30, 2026` |
+| `separator` | `string` | `" to "` | Joins the two ends of the range in the trigger and the footer summary |
+| `invalid` | `boolean` | `false` | Show error border styling |
+| `disabled` | `boolean` | `false` | Disable interaction |
+| `min` | `Date` | — | Earliest selectable date |
+| `max` | `Date` | — | Latest selectable date |
+| `minYear` | `number` | `1980` | Earliest year in the year dropdowns; the previous-month arrow stops at January of this year |
+| `maxYear` | `number` | current year + 10 | Latest year in the year dropdowns; the next-month arrow stops at December of this year |
+| `presets` | `DateRangePreset[]` | — | Left-rail quick-select presets; also enables the "Range: ..." footer summary |
+| `classNames` | `DateRangeSelectorClassNames` | — | Part-level class overrides |
+| `className` | `string` | — | Merged onto the root wrapper |
+| `aria-label` | `string` | none | Field label for the trigger button (not the root), joined with the picked range: "Submitted: 1 Oct 2026 to 12 Oct 2026". See [Labelling](#labelling) |
+| `aria-labelledby` | `string` | — | Ids of the labelling element(s); the trigger's text is appended. Wins over `aria-label` |
+| `aria-describedby` | `string` | — | Ids of the describing element(s), on the trigger |
+| `id` | `string` | — | Id of the trigger button |
+| `name` | `string` | — | Form field name, set as `data-name` on the trigger |
+
+Also accepts remaining `HTMLAttributes<HTMLDivElement>`, excluding `onChange`, `value`, and `defaultValue`.
+
+## Labelling
+
+Once a value is picked the trigger shows only the value, so give the field its label as `aria-label` or `aria-labelledby` and the trigger keeps it. `aria-label` is joined with the value, `aria-labelledby` reads the labelling element and then the trigger's text.
+
+```tsx
+<DateRangeSelector aria-label="Submitted" value={range} onChange={setRange} />
+
+<span id="sent-label">Sent</span>
+<DateRangeSelector aria-labelledby="sent-label" value={sent} onChange={setSent} />
+```
+
+The first trigger is named "Submitted: 1 Oct 2026 to 12 Oct 2026", the second "Sent 1 Oct 2026 to 12 Oct 2026". Before anything is picked, `aria-label` alone names the trigger. `id`, `name` and `aria-describedby` go to the trigger too.
+
+## Usage with react-hook-form
+
+```tsx
+import { useForm } from "react-hook-form";
+import { Form, FormField, Field, FieldControl, FieldLabel, FieldError, DateRangeSelector } from "@nova-create-hub/components";
+import type { DateRangeValue } from "@nova-create-hub/components";
+
+function FilterForm() {
+  const form = useForm<{ dateRange: DateRangeValue }>({
+    defaultValues: { dateRange: { start: null, end: null } },
+  });
+
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit((d) => console.log(d.dateRange))}>
+        <FormField
+          control={form.control}
+          name="dateRange"
+          render={({ field, fieldState }) => (
+            <Field invalid={!!fieldState.error}>
+              <FieldLabel>Date range</FieldLabel>
+              <FieldControl>
+                <DateRangeSelector value={field.value} onChange={field.onChange} />
+              </FieldControl>
+              <FieldError>{fieldState.error?.message}</FieldError>
+            </Field>
+          )}
+        />
+      </form>
+    </Form>
+  );
+}
+```
+
+## Types
+
+### `DateRangeValue`
+
+Value shape for `DateRangeSelector`. Holds the selected start and end dates, each `null` when unset. Start is always the earlier date.
+
+| Key | Type | Description |
+|-----|------|-------------|
+| `start` | `Date \| null` | Earlier date in the range (always the smaller date) |
+| `end` | `Date \| null` | Later date in the range (always the larger date) |
+
+### `DateRangeSelectorProps`
+
+See the props table above.
+
+### `DateRangePreset`
+
+One entry in the `presets` array:
+
+| Key | Type | Description |
+|-----|------|-------------|
+| `label` | `string` | Rail label, e.g. `"Today"`, `"Last 7 days"`, `"All time"` |
+| `getRange` | `() => DateRangeValue` | Computed on click — evaluated lazily so "Today"-relative presets stay accurate. Returning `{ start: null, end: null }` (e.g. for "All time") clears the range on Apply |
+
+### `DateRangeSelectorClassNames`
+
+Part-level class names merged after base `nova-date-selector*` styles:
+
+| Key | Applied to |
+|-----|------------|
+| `root` | Outer wrapper (`.nova-date-range-selector`) |
+| `trigger` | Trigger button (`.nova-date-selector__trigger`) |
+| `calendar` | Calendar panel (`.nova-date-selector__calendar`) |
+| `calendarHeader` | Month/year navigation row above each month panel (`.nova-date-range-selector__calendar-header`) |
+| `calendarNav` | Previous/next month arrows |
+| `calendarTitle` | Month and year dropdown group inside each panel header |
+| `calendarWeekdays` | Weekday labels container (`.nova-date-selector__calendar-weekdays`) |
+| `calendarWeekday` | Individual weekday label (`.nova-date-selector__calendar-weekday`) |
+| `calendarGrid` | Calendar day grid (`.nova-date-selector__calendar-grid`) |
+| `calendarDay` | Individual day button (`.nova-date-selector__calendar-day`) |
+| `calendarFooter` | Footer row (`.nova-date-selector__calendar-footer`) |
+| `applyButton` | Apply button |
+| `cancelButton` | Cancel button |
+| `presets` | Presets rail (`.nova-date-range-selector__presets`) |
+| `presetItem` | Individual preset button (`.nova-date-range-selector__preset-item`) |
+| `rangeSummary` | "Range: ..." footer summary (`.nova-date-range-selector__summary`) |
+
+## Design tokens
+
+| Token | Default | Used for |
+|-------|---------|----------|
+| `--nova-date-range-selector-font` | `--nova-font-body` | Trigger button font family |
+| `--nova-date-range-selector-trigger-height` | `40px` | Trigger button height |
+| `--nova-date-range-selector-calendar-min-width` | `256px` | Calendar popover minimum width (single-month base; the double-month layout scales from this) |
+| `--nova-date-range-selector-calendar-padding` | `12px` | Calendar popover inner padding |
+| `--nova-date-range-selector-weekday-height` | `32px` | Weekday label row height |
+| `--nova-date-selector-calendar-font` | `--nova-font-body` | Calendar popover font family (header title, weekday labels, and day cells) |
+| `--nova-text-size-base` | `14px` | Trigger and month-title font size |
+| `--nova-text-size-xs` | `12px` | Weekday label font size |
+| `--nova-text-size-sm` | `13px` | Day cell, preset item, and range summary font size |
+
+## Notes
+
+- Click the trigger to open a two-calendar popover. Each calendar has its own header with month and year dropdowns and previous/next arrows, so the start and end months move independently.
+- First click picks the start date; a second click picks the end date. **No dates are committed until Apply is clicked.**
+- Click Cancel or press Escape to discard the pending selection and restore the previous range.
+- **Start is always the earlier date**—if the second pick is before the first, they swap automatically so `start < end`.
+- Selecting the same day for both picks produces a single-day range where `start === end`.
+- Clicking a new date when a range is already set clears the pending range and starts a new selection.
+- Days strictly between start and end are highlighted with a subtle background in the calendar.
+- The Apply button is disabled until at least a start date is selected, **or** a preset has been clicked (even a preset like "All time" that resolves to `{ start: null, end: null }`).
+- Clicking a preset previews it on the calendar and marks that preset active; manually clicking a day afterward clears the active-preset highlight.
+- On mobile (below 768px), the two months stack vertically, and the presets rail (when present) moves above the calendar as a horizontal, wrapping row.
+
+## Don't
+
+- Don't override the trigger's border with class overrides like `classNames={{ trigger: "!border-0 !shadow-none focus:!shadow-none" }}` — let it keep its default border, same as `DateSelector` and `Dropdown`.

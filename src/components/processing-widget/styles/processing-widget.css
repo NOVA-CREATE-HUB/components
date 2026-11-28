@@ -1,0 +1,247 @@
+.nova-processing-widget {
+  --nova-processing-widget-width: 380px;
+  --nova-processing-widget-offset: 24px;
+  --nova-processing-widget-gap: 12px;
+  --nova-processing-widget-motion: 180ms;
+
+  position: fixed;
+  bottom: calc(var(--nova-processing-widget-offset) + env(safe-area-inset-bottom, 0px));
+  left: calc(var(--nova-processing-widget-offset) + env(safe-area-inset-left, 0px));
+  z-index: calc(var(--nova-z-overlay) - 1);
+  width: min(var(--nova-processing-widget-width), calc(100vw - 48px));
+  box-sizing: border-box;
+  border: 1px solid var(--nova-border);
+  animation: nova-processing-widget-enter var(--nova-processing-widget-motion) ease-out;
+}
+
+.nova-processing-widget > .nova-card__header {
+  margin-bottom: 0;
+  gap: var(--nova-processing-widget-gap);
+}
+
+.nova-processing-widget .nova-card__title {
+  font-size: var(--nova-text-size-base);
+}
+
+.nova-processing-widget .nova-card__actions {
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.nova-processing-widget__summary,
+.nova-processing-widget__item-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--nova-processing-widget-gap);
+  min-width: 0;
+}
+
+.nova-processing-widget__summary > div {
+  min-width: 0;
+}
+
+.nova-processing-widget p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.nova-processing-widget__summary p {
+  color: var(--nova-text-secondary);
+  font-size: var(--nova-text-size-xs);
+  line-height: 1.5;
+}
+
+.nova-processing-widget__panel {
+  max-height: min(440px, 55dvh);
+  margin-top: var(--nova-processing-widget-gap);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.nova-processing-widget__panel[hidden] {
+  display: none;
+}
+
+.nova-processing-widget__items {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.nova-processing-widget__item {
+  display: grid;
+  gap: 8px;
+  padding-block: var(--nova-processing-widget-gap);
+  border-top: 1px solid var(--nova-border);
+}
+
+.nova-processing-widget__item-heading > .nova-table-detail-cell,
+.nova-processing-widget__open {
+  flex: 1;
+  min-width: 0;
+}
+
+.nova-processing-widget__open.nova-button {
+  height: auto;
+  padding: 0;
+  text-align: left;
+  justify-content: start;
+  white-space: normal;
+}
+
+.nova-processing-widget__open .nova-button__label {
+  min-width: 0;
+  width: 100%;
+}
+
+.nova-processing-widget__open .nova-table-detail-cell {
+  width: 100%;
+}
+
+.nova-processing-widget__status-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.nova-processing-widget__error {
+  color: var(--nova-error-text);
+  font-size: var(--nova-text-size-sm);
+  line-height: 1.5;
+}
+
+.nova-processing-widget__status-action.nova-button {
+  padding: 0;
+  min-width: 32px;
+}
+
+.nova-processing-widget__details {
+  width: min(320px, calc(100vw - 32px));
+  box-sizing: border-box;
+  font-size: var(--nova-text-size-sm);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.nova-processing-widget__details p {
+  margin: 0;
+}
+
+.nova-processing-widget__details ul {
+  padding-left: 20px;
+  margin-bottom: 0;
+}
+
+.nova-processing-widget__status {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  color: var(--nova-text-muted);
+}
+
+.nova-processing-widget__status--processing,
+.nova-processing-widget__status--pending {
+  color: var(--nova-primary-text);
+}
+
+.nova-processing-widget__status--processing .nova-processing-widget__status-circle,
+.nova-processing-widget__status--pending .nova-processing-widget__status-circle {
+  opacity: 0.2;
+}
+
+.nova-processing-widget__status-progress {
+  transition: stroke-dashoffset var(--nova-processing-widget-motion) linear;
+}
+
+.nova-processing-widget__status-spinner {
+  transform-origin: center;
+  animation: nova-processing-widget-spin 1200ms linear infinite;
+}
+
+.nova-processing-widget__status--succeeded {
+  color: var(--nova-success-text);
+}
+
+.nova-processing-widget__status--succeeded .nova-processing-widget__status-mark {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: nova-processing-widget-check 450ms ease-out;
+}
+
+.nova-processing-widget__status--failed {
+  color: var(--nova-error-text);
+}
+
+.nova-processing-widget__status--failed .nova-processing-widget__status-mark {
+  animation: nova-processing-widget-enter var(--nova-processing-widget-motion) ease-out;
+}
+
+.nova-processing-widget__item--leaving {
+  pointer-events: none;
+  animation: nova-processing-widget-exit var(--nova-processing-widget-motion) ease-in forwards;
+}
+
+@keyframes nova-processing-widget-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes nova-processing-widget-exit {
+  to {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+}
+
+@keyframes nova-processing-widget-check {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes nova-processing-widget-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (width <= 768px) {
+  .nova-processing-widget {
+    --nova-processing-widget-offset: 16px;
+
+    width: calc(100vw - 32px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+    bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-processing-widget,
+  .nova-processing-widget .nova-processing-widget__status-mark,
+  .nova-processing-widget .nova-processing-widget__status-spinner,
+  .nova-processing-widget .nova-processing-widget__item--leaving {
+    animation: none;
+  }
+
+  .nova-processing-widget .nova-processing-widget__status-progress {
+    transition: none;
+  }
+}
+
+:root[data-nova-motion="reduced"] .nova-processing-widget,
+:root[data-nova-motion="reduced"] .nova-processing-widget .nova-processing-widget__status-mark,
+:root[data-nova-motion="reduced"] .nova-processing-widget .nova-processing-widget__status-spinner,
+:root[data-nova-motion="reduced"] .nova-processing-widget .nova-processing-widget__item--leaving {
+  animation: none;
+}
+
+:root[data-nova-motion="reduced"] .nova-processing-widget .nova-processing-widget__status-progress {
+  transition: none;
+}

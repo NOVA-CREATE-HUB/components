@@ -1,0 +1,86 @@
+.nova-section-header {
+  --nova-section-header-font: var(--nova-font-body);
+  --nova-section-header-title-font: var(--nova-font-header);
+  --nova-section-header-title-size: calc(
+    28px * var(--nova-text-scale, 1)
+  );
+  --nova-section-header-description-size: calc(
+    14px * var(--nova-text-scale, 1)
+  );
+  --nova-section-header-margin-bottom: 24px;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 16px;
+  width: 100%;
+  margin-bottom: var(--nova-section-header-margin-bottom);
+  font-family: var(--nova-section-header-font);
+}
+
+/* Title and description stay on one line and crop with an ellipsis, so the header's height never depends on the width. */
+.nova-section-header__title {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  /* Padding and the matching negative margin keep descenders from being cropped without moving the layout. */
+  padding-block: 0.12em;
+  margin: -0.12em 0;
+  font-family: Matimo, var(--nova-section-header-title-font);
+  font-size: var(--nova-section-header-title-size);
+  font-weight: 500;
+  line-height: 100%;
+  letter-spacing: 0;
+  color: var(--nova-text);
+}
+
+.nova-section-header__description {
+  grid-column: 1;
+  grid-row: 2;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin: 0;
+  font-size: var(--nova-section-header-description-size);
+  color: var(--nova-text-secondary);
+}
+
+.nova-section-header__actions {
+  grid-column: 2;
+  grid-row: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  gap: 12px;
+}
+
+@media (width <= 640px) {
+  .nova-section-header {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nova-section-header__actions {
+    grid-column: 1;
+    grid-row: 3;
+    justify-self: start;
+  }
+
+  /* A phone has no room for a one-line title: it wraps, up to three lines. */
+  .nova-section-header__title,
+  .nova-section-header__description {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .nova-section-header__title {
+    line-height: 1.15;
+  }
+}

@@ -1,0 +1,73 @@
+export const meta = {
+  title: "Checkbox",
+  description: "Accessible checkbox",
+  category: "Components",
+  keywords: ["checkbox", "toggle", "boolean input", "form checkbox"],
+  since: "1.4.0",
+  status: "stable",
+  related: ["radio-group", "form-field"],
+  import: "@nova-create-hub/components",
+};
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { CheckboxPreview } from "../previews/code/CheckboxPreview";
+import checkboxSource from "../previews/examples/checkbox.example.tsx?raw";
+
+# Checkbox
+
+Accessible checkbox built on `@radix-ui/react-checkbox` with NOVA CREATE HUB styling, optional label, and part-level `classNames`.
+
+## Example
+
+<ExampleTabs
+  title="Checkbox states"
+  preview={<CheckboxPreview />}
+  code={checkboxSource}
+/>
+
+## Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `checked` | `boolean \| "indeterminate"` | none | Controlled checked state. `"indeterminate"` draws a dash for a partly chosen group |
+| `defaultChecked` | `boolean` | — | Initial checked state (uncontrolled) |
+| `onCheckedChange` | `(checked: boolean) => void` | — | Called when checked state changes |
+| `label` | `ReactNode` | — | Visible label beside the control |
+| `disabled` | `boolean` | `false` | Disables the checkbox |
+| `required` | `boolean` | — | Marks the field as required in forms |
+| `name` | `string` | — | Form field name |
+| `value` | `string` | — | Form field value when checked |
+| `id` | `string` | — | Control id (auto-generated if omitted) |
+| `aria-label` | `string` | — | Accessible name when `label` is omitted |
+| `classNames` | `CheckboxClassNames` | — | Part-level class overrides |
+| `className` | `string` | — | Merged onto the root wrapper |
+
+## Types
+
+### `CheckboxProps`
+
+Props for `Checkbox`. Supports controlled and uncontrolled usage with an optional visible label.
+
+### `CheckboxClassNames`
+
+Part-level class names merged after base `nova-checkbox*` styles:
+
+| Key | Applied to |
+|-----|------------|
+| `root` | Outer wrapper (`.nova-checkbox`) |
+| `control` | Checkbox control (`.nova-checkbox__control`) |
+| `indicator` | Checked indicator container |
+| `icon` | Phosphor check icon |
+| `label` | Visible label text |
+
+## Design tokens
+
+| Token | Default | Used for |
+|-------|---------|----------|
+| `--nova-checkbox-font` | `var(--nova-font-body)` | Font family override |
+
+## Notes
+
+- Provide `label` or `aria-label` so the checkbox has an accessible name.
+- Checked state shows a Phosphor `CheckIcon` on the primary background.
+- Base `nova-*` classes are always applied; `classNames` and `className` append consumer classes for Tailwind utilities.

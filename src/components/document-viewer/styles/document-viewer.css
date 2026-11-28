@@ -1,0 +1,478 @@
+.nova-document-viewer {
+  --nova-document-viewer-bg: var(--nova-hover);
+  --nova-document-viewer-surface: var(--nova-bg);
+  --nova-document-viewer-border-color: var(--nova-border);
+  --nova-document-viewer-radius: var(--nova-radius-base);
+  --nova-document-viewer-toolbar-height: 48px;
+  --nova-document-viewer-toolbar-padding: 12px 16px;
+  --nova-document-viewer-title-size: var(--nova-text-size-sm);
+  --nova-document-viewer-title-color: var(--nova-text);
+  --nova-document-viewer-muted-color: var(--nova-text-secondary);
+  --nova-document-viewer-page-width: 210mm;
+  --nova-document-viewer-page-min-height: 297mm;
+  --nova-document-viewer-page-padding: 24mm 20mm;
+  --nova-document-viewer-page-shadow: var(--nova-shadow-md);
+  --nova-document-viewer-canvas-min-height: 320px;
+  --nova-document-viewer-font: var(--nova-font-body);
+  --nova-document-viewer-fit-width: 100%;
+  --nova-document-viewer-controls-margin: 16px;
+  --nova-document-viewer-controls-padding: 4px;
+  --nova-document-viewer-controls-gap: 2px;
+  --nova-document-viewer-control-size: 40px;
+  --nova-document-viewer-controls-surface: var(--nova-surface-card);
+  --nova-document-viewer-controls-shadow: var(--nova-shadow-md);
+  --nova-document-viewer-controls-clear-height: calc(
+    var(--nova-document-viewer-control-size) +
+    var(--nova-document-viewer-controls-padding) * 2 +
+    var(--nova-document-viewer-controls-margin) * 2
+  );
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  border: 1px solid var(--nova-document-viewer-border-color);
+  border-radius: var(--nova-document-viewer-radius);
+  background: var(--nova-document-viewer-surface);
+  font-family: var(--nova-document-viewer-font);
+  color: var(--nova-document-viewer-title-color);
+  overflow: hidden;
+}
+
+/* Full screen: the matte fills the screen and a page stays a readable width
+   instead of stretching to the monitor. */
+.nova-document-viewer.nova-document-viewer--fullscreen {
+  --nova-document-viewer-fit-width: min(100%, 64rem);
+
+  border: 0;
+  border-radius: 0;
+  background: var(--nova-document-viewer-bg);
+}
+
+.nova-document-viewer--fullscreen .nova-document-viewer__canvas {
+  padding-block: var(--nova-document-viewer-controls-margin);
+}
+
+.nova-document-viewer__toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+  min-height: var(--nova-document-viewer-toolbar-height);
+  padding: var(--nova-document-viewer-toolbar-padding);
+  border-bottom: 1px solid var(--nova-document-viewer-border-color);
+  background: var(--nova-document-viewer-surface);
+}
+
+.nova-document-viewer__title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--nova-document-viewer-title-size);
+  font-weight: 500;
+  color: var(--nova-document-viewer-title-color);
+}
+
+.nova-document-viewer__nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.nova-document-viewer__nav-status {
+  min-width: 4.5rem;
+  text-align: center;
+  font-size: var(--nova-document-viewer-title-size);
+  color: var(--nova-document-viewer-muted-color);
+  white-space: nowrap;
+}
+
+.nova-document-viewer__nav-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  min-width: 40px;
+  padding: 0;
+  border-radius: var(--nova-document-viewer-radius);
+  border: 1px solid var(--nova-document-viewer-border-color);
+  background: var(--nova-document-viewer-surface);
+  color: var(--nova-document-viewer-title-color);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.nova-document-viewer__nav-button:hover:not(:disabled) {
+  background: var(--nova-document-viewer-bg);
+}
+
+.nova-document-viewer__nav-button:focus-visible {
+  outline: none;
+  border-color: var(--nova-primary);
+  box-shadow: 0 0 0 1px var(--nova-primary);
+}
+
+.nova-document-viewer__nav-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.nova-document-viewer__download {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  min-width: 40px;
+  padding: 0 12px;
+  border-radius: var(--nova-document-viewer-radius);
+  border: 1px solid var(--nova-document-viewer-border-color);
+  background: var(--nova-document-viewer-surface);
+  color: var(--nova-document-viewer-title-color);
+  font-size: var(--nova-document-viewer-title-size);
+  font-family: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.nova-document-viewer__download:hover {
+  background: var(--nova-document-viewer-bg);
+}
+
+.nova-document-viewer__download:focus-visible {
+  outline: none;
+  border-color: var(--nova-primary);
+  box-shadow: 0 0 0 1px var(--nova-primary);
+}
+
+.nova-document-viewer__canvas {
+  flex: 1;
+  min-height: var(--nova-document-viewer-canvas-min-height);
+  display: flex;
+  align-items: stretch;
+
+  /* The frame centres itself with auto margins, so a zoomed page that
+     overflows stays scrollable to its left edge. */
+  justify-content: flex-start;
+  overflow: auto;
+  background: var(--nova-document-viewer-bg);
+}
+
+/* A file scrolls inside the viewer's own height, so a short viewer keeps its
+   zoom controls and the end of the document in reach. */
+.nova-document-viewer--file .nova-document-viewer__canvas {
+  min-height: 0;
+}
+
+/* Padding here, not on the frame: the frame's height is a percentage, and fixed
+   padding inside it would make the shown size drift from the zoom reading. */
+.nova-document-viewer__canvas:has(> .nova-document-viewer__frame--image) {
+  padding: 16px;
+}
+
+.nova-document-viewer--controls .nova-document-viewer__canvas:has(> .nova-document-viewer__frame--image) {
+  padding-block-end: var(--nova-document-viewer-controls-clear-height);
+}
+
+.nova-document-viewer__frame {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  width: calc(var(--nova-document-viewer-fit-width) * var(--nova-document-viewer-zoom, 1));
+  height: 100%;
+  margin-inline: auto;
+}
+
+.nova-document-viewer__frame--image {
+  --nova-document-viewer-fit-width: 100%;
+
+  align-items: center;
+  justify-content: center;
+  height: calc(100% * var(--nova-document-viewer-zoom, 1));
+
+  /* The canvas padding can leave a very short viewer no room; the image then scrolls. */
+  min-height: calc(var(--nova-document-viewer-control-size) * 3);
+}
+
+.nova-document-viewer__controls {
+  position: absolute;
+  inset-block-end: var(--nova-document-viewer-controls-margin);
+  inset-inline-start: 50%;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--nova-document-viewer-controls-gap);
+  padding: var(--nova-document-viewer-controls-padding);
+  border-radius: calc(var(--nova-document-viewer-radius) + var(--nova-document-viewer-controls-padding));
+  background: var(--nova-document-viewer-controls-surface);
+  box-shadow: var(--nova-document-viewer-controls-shadow);
+  transform: translateX(-50%);
+}
+
+.nova-document-viewer__controls-divider {
+  align-self: stretch;
+  width: 1px;
+  margin-block: 8px;
+  background: var(--nova-document-viewer-border-color);
+}
+
+.nova-document-viewer__control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--nova-document-viewer-control-size);
+  min-height: var(--nova-document-viewer-control-size);
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--nova-document-viewer-radius);
+  background: transparent;
+  color: var(--nova-document-viewer-title-color);
+  font-family: inherit;
+  font-size: var(--nova-document-viewer-title-size);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.nova-document-viewer__control--value {
+  min-width: 4rem;
+}
+
+.nova-document-viewer__control:hover:not(:disabled) {
+  background: var(--nova-document-viewer-bg);
+}
+
+.nova-document-viewer__control:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--nova-primary);
+}
+
+.nova-document-viewer__control:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* At 100% there is nothing to reset, but the reading stays legible. */
+.nova-document-viewer__control--value:disabled {
+  color: var(--nova-document-viewer-muted-color);
+  opacity: 1;
+  cursor: default;
+}
+
+.nova-document-viewer__pdf {
+  position: relative;
+  flex: none;
+  width: 100%;
+  min-height: 100%;
+  background: transparent;
+}
+
+/* The floating controls cover the bottom of the viewport, so the end of the
+   last page scrolls clear of them. */
+.nova-document-viewer--controls .nova-document-viewer__pdf {
+  box-sizing: border-box;
+  padding-block-end: var(--nova-document-viewer-controls-clear-height);
+}
+
+/* Holds the viewer open while the first page loads, in a parent with no height of its own. */
+.nova-document-viewer__pdf[aria-busy="true"] {
+  min-height: var(--nova-document-viewer-canvas-min-height);
+}
+
+.nova-document-viewer__pdf-page {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 210 / 297;
+}
+
+.nova-document-viewer__pdf-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: var(--nova-document-filter);
+}
+
+.nova-document-viewer__pdf-text {
+  /* PDF.js positions text in document units, independent of the UI text scale. */
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+  --min-font-size-inv: calc(1 / var(--min-font-size));
+  --scale-round-x: 1px;
+  --scale-round-y: 1px;
+
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  line-height: 1;
+  letter-spacing: normal;
+  word-spacing: normal;
+  text-size-adjust: none;
+  forced-color-adjust: none;
+  transform-origin: 0 0;
+}
+
+/* PDF.js sizes the layer for the page before its /Rotate, so the layer turns to match the canvas. */
+.nova-document-viewer__pdf-text[data-main-rotation="90"] {
+  transform: rotate(90deg) translateY(-100%);
+}
+
+.nova-document-viewer__pdf-text[data-main-rotation="180"] {
+  transform: rotate(180deg) translate(-100%, -100%);
+}
+
+.nova-document-viewer__pdf-text[data-main-rotation="270"] {
+  transform: rotate(270deg) translateX(-100%);
+}
+
+.nova-document-viewer__pdf-text :is(span, br) {
+  position: absolute;
+  color: transparent;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0 0;
+  user-select: text;
+}
+
+.nova-document-viewer__pdf-text > :not(.markedContent),
+.nova-document-viewer__pdf-text .markedContent span:not(.markedContent) {
+  --font-height: 0;
+  --scale-x: 1;
+  --rotate: 0deg;
+
+  font-size: calc(var(--text-scale-factor) * var(--font-height));
+  transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+}
+
+.nova-document-viewer__pdf-text .markedContent {
+  display: contents;
+}
+
+.nova-document-viewer__pdf-text ::selection {
+  background: color-mix(in srgb, var(--nova-primary) 25%, transparent);
+}
+
+.nova-document-viewer__pdf-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.nova-document-viewer__image {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.nova-document-viewer__pages {
+  --nova-document-viewer-pages-gap: 24px;
+  --nova-document-viewer-pages-padding: 24px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--nova-document-viewer-pages-gap);
+  width: 100%;
+  padding: var(--nova-document-viewer-pages-padding);
+  box-sizing: border-box;
+}
+
+.nova-document-viewer__page {
+  width: min(100%, var(--nova-document-viewer-page-width));
+  min-height: var(--nova-document-viewer-page-min-height);
+  aspect-ratio: 210 / 297;
+  flex-shrink: 0;
+  padding: var(--nova-document-viewer-page-padding);
+  box-sizing: border-box;
+  overflow: auto;
+  background: var(--nova-document-viewer-surface);
+  box-shadow: var(--nova-document-viewer-page-shadow);
+  color: var(--nova-document-viewer-title-color);
+}
+
+.nova-document-viewer__fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: var(--nova-document-viewer-canvas-min-height);
+  margin: 0;
+  padding: 24px;
+  text-align: center;
+  color: var(--nova-document-viewer-muted-color);
+}
+
+.nova-document-viewer--file .nova-document-viewer__fallback {
+  min-height: 100%;
+}
+
+.nova-document-viewer__fallback-icon {
+  color: var(--nova-document-viewer-muted-color);
+}
+
+.nova-document-viewer__fallback-title {
+  font-size: var(--nova-text-size-base);
+  font-weight: 500;
+  color: var(--nova-document-viewer-title-color);
+}
+
+.nova-document-viewer__fallback-body {
+  font-size: var(--nova-text-size-sm);
+  max-width: 28rem;
+}
+
+@media (width <= 768px) {
+  .nova-document-viewer__pages {
+    --nova-document-viewer-pages-gap: 12px;
+    --nova-document-viewer-pages-padding: 12px;
+  }
+
+  .nova-document-viewer__page {
+    width: 100%;
+    aspect-ratio: auto;
+    min-height: min(80vh, var(--nova-document-viewer-page-min-height));
+    padding: 16px;
+  }
+
+  .nova-document-viewer__toolbar {
+    padding: 8px 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-document-viewer,
+  .nova-document-viewer * {
+    transition: none;
+  }
+}
+
+/* A sheet: the worksheet fills the canvas and scrolls its own grid, so its
+   column letters and row numbers stay frozen. The viewer draws the frame. */
+.nova-document-viewer--sheet .nova-document-viewer__canvas {
+  min-height: 0;
+  overflow: hidden;
+  background: var(--nova-document-viewer-surface);
+}
+
+.nova-document-viewer__worksheet.nova-worksheet {
+  flex: 1;
+  border: 0;
+  border-radius: 0;
+}
+
+.nova-document-viewer__worksheet .nova-worksheet__scroll {
+  max-height: none;
+}

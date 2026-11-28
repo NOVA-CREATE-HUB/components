@@ -1,0 +1,176 @@
+
+
+/*  Scale-aware text sizes for this component. Declared on :root so a
+   novaTheme() override at the component selector still wins, and so
+   portaled parts inherit them.  */
+
+:root {
+  --nova-country-selector-option-flag-text-size: calc(18px * var(--nova-text-scale, 1));
+}
+
+.nova-country-selector {
+  --nova-country-selector-font: var(--nova-font-body);
+
+  position: relative;
+  display: block;
+  font-family: var(--nova-country-selector-font);
+  font-size: var(--nova-text-size-base);
+  width: 100%;
+}
+
+.nova-country-selector--disabled {
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.nova-country-selector__trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 10px 0 12px;
+  border: 1px solid var(--nova-input-border);
+  border-radius: 10px;
+  background: var(--nova-input-bg);
+  box-shadow: var(--nova-input-shadow);
+  color: var(--nova-input-text);
+  font-family: inherit;
+  font-size: var(--nova-text-size-base);
+  font-feature-settings: "calt" off, "liga" off;
+  letter-spacing: -0.006em;
+  line-height: 20px;
+  cursor: pointer;
+  min-width: 120px;
+  width: 100%;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.nova-country-selector__trigger:hover:not(:focus-visible) {
+  background: var(--nova-input-bg-hover);
+  box-shadow: none;
+  color: var(--nova-input-text-hover);
+}
+
+.nova-country-selector__trigger:focus-visible {
+  outline: none;
+  border-color: var(--nova-input-border-focus);
+  box-shadow:
+    0 0 0 2px var(--nova-bg),
+    0 0 0 4px var(--nova-input-ring);
+}
+
+.nova-country-selector--invalid .nova-country-selector__trigger {
+  border-color: var(--nova-input-error);
+}
+
+.nova-country-selector--invalid .nova-country-selector__trigger:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--nova-bg),
+    0 0 0 4px var(--nova-input-ring-error);
+}
+
+.nova-country-selector--disabled .nova-country-selector__trigger {
+  border-color: transparent;
+  background: var(--nova-input-disabled-bg);
+  box-shadow: none;
+  color: var(--nova-input-disabled);
+}
+
+.nova-country-selector__chevron {
+  margin-left: auto;
+  flex-shrink: 0;
+  color: var(--nova-input-icon);
+}
+
+.nova-country-selector__flag {
+  font-size: var(--nova-text-size-lg);
+  line-height: 1;
+}
+
+.nova-country-selector__name {
+  color: var(--nova-text);
+}
+
+.nova-country-selector__placeholder {
+  color: var(--nova-text-muted);
+}
+
+.nova-country-selector__menu {
+  z-index: var(--nova-z-dropdown);
+  min-width: 260px;
+  max-height: 320px;
+  border: 1px solid var(--nova-border);
+  border-radius: var(--nova-radius-base);
+  background: var(--nova-bg);
+  box-shadow: var(--nova-shadow-md);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.nova-country-selector__search {
+  padding: 8px;
+  border-bottom: 1px solid var(--nova-border);
+}
+
+.nova-country-selector__search-input {
+  width: 100%;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--nova-border);
+  border-radius: calc(var(--nova-radius-base) - 2px);
+  background: var(--nova-bg);
+  color: var(--nova-text);
+  font-family: inherit;
+  font-size: var(--nova-text-size-sm);
+  outline: none;
+  box-sizing: border-box;
+}
+
+.nova-country-selector__search-input:focus {
+  border-color: var(--nova-primary);
+  box-shadow: 0 0 0 1px var(--nova-primary);
+}
+
+.nova-country-selector__list {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.nova-country-selector__option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 12px;
+  border: none;
+  background: transparent;
+  color: var(--nova-text);
+  font-family: inherit;
+  font-size: var(--nova-text-size-base);
+  cursor: pointer;
+  text-align: left;
+}
+
+.nova-country-selector__option:hover,
+.nova-country-selector__option--selected {
+  background: var(--nova-hover);
+}
+
+.nova-country-selector__option-flag {
+  font-size: var(--nova-country-selector-option-flag-text-size);
+  line-height: 1;
+}
+
+.nova-country-selector__option-name {
+  color: var(--nova-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-country-selector__menu {
+    transition: none;
+  }
+}

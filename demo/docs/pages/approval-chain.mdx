@@ -1,0 +1,56 @@
+export const meta = {
+  title: "ApprovalChain",
+  description: "The approvers a request passes through, in order, and where each one stands",
+  category: "Components",
+  keywords: ["approval", "approvals", "approval chain", "approval route", "workflow", "sign off", "access request"],
+  since: "2.5.0",
+  status: "stable",
+  related: ["signature", "timeline", "official-document"],
+  import: "@nova-create-hub/components",
+};
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { ApprovalChainPreview } from "../previews/code/ApprovalChainPreview";
+import approvalChainSource from "../previews/examples/approval-chain.example.tsx?raw";
+
+# ApprovalChain
+
+Who has to approve a request, in order, and where each of them stands: approved, rejected, returned for changes, skipped, or still pending. The first pending step is marked **Awaiting decision**, and nothing waits once a step rejects.
+
+It is built on `Timeline`, so it sits beside an audit history without looking different from it.
+
+## Example
+
+<ExampleTabs
+  title="Returned, then waiting again"
+  preview={<ApprovalChainPreview />}
+  code={approvalChainSource}
+/>
+
+## Approval or sign-off
+
+An approval grants something, such as access to a record. A sign-off puts a name on a document. When a step is both, give it the `signature` it was approved with and the chain draws the mark under the decision. To put signatures on the document itself, see [Signature](/docs/signature).
+
+## Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `steps` | `ApprovalStep[]` | required | The route, in order |
+| `statusLabels` | `Partial<Record<ApprovalStatus, string>>` | English | Badge words |
+| `currentLabel` | `string` | `"Awaiting decision"` | The badge on the step waiting now |
+| `locale` | `string` | `"en-GB"` | Date format |
+
+### `ApprovalStep`
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `name` | `string` | The approver, or who the step waits for |
+| `role` | `string` | Their role |
+| `status` | `"pending" \| "approved" \| "rejected" \| "returned" \| "skipped"` | |
+| `decidedAt` | `string` | ISO 8601 |
+| `note` | `ReactNode` | A reason or a condition |
+| `signature` | `SignatureSource` | Shown on an approved step |
+
+## Decision timestamps
+
+Decision instants use `Africa/Accra` and the `h23` clock by default, including when the viewer uses another browser time zone. Optional `timeZone` and `hourCycle` override those defaults; `locale` still controls date language and order.

@@ -1,0 +1,114 @@
+export const meta = {
+  title: "BulkImportModal",
+  description: "Spreadsheet import wizard",
+  category: "Components",
+  keywords: ["bulk import", "csv upload", "xlsx import", "spreadsheet import", "batch import"],
+  since: "0.4.0",
+  status: "stable",
+  related: ["popup", "upload-field", "dropdown"],
+  import: "@nova-create-hub/components",
+};
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { BulkImportPreview } from "../previews/code/BulkImportPreview";
+import bulkImportSource from "../previews/examples/bulk-import.example.tsx?raw";
+
+# BulkImportModal
+
+Four-step Modal workspace for importing spreadsheet data (`.xlsx`, `.csv`). It uses `size="max"` by default, keeping a fixed frame across steps with a scrolling body. Parsing and validation run in the browser. Datasets over 1000 rows are processed in chunks with a progress overlay to avoid main-thread freezes. The shared ModalHeader displays `title`, followed by the library Stepper with visible labels and its standard state styling. Closing after an upload opens a Modal confirmation and preserves progress when cancelled.
+
+## Example
+
+<ExampleTabs
+  title="Open import wizard"
+  preview={<BulkImportPreview />}
+  code={bulkImportSource}
+/>
+
+Click **Open bulk import** to launch the multi-step import modal with sample data.
+
+## Steps
+
+1. **Upload Document** — preview expected columns, then upload `.xlsx` or `.csv`
+2. **Select header row** — choose the header row with radio buttons
+3. **Match Columns**: the fields you expect across the top, and under each a picker for the column of the uploaded file that fills it. Choosing a column shows its first values under the picker, so the match can be checked before going on. Every required field needs a column; columns no field takes are named as not imported and left out
+4. **Validate data** — review editable rows with error checking, discard rows, or reset discarded rows, then **Confirm**
+
+## Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `open` | `boolean` | — | Controlled open state |
+| `size` | `"default" \| "max"` | `"max"` | Shared Modal sizing |
+| `onOpenChange` | `(open: boolean) => void` | — | Open state callback |
+| `fields` | `BulkImportField[]` | — | Target field schema for column matching |
+| `onComplete` | `(result: BulkImportResult) => void` | — | Called with mapped rows on import |
+| `title` | `string` | `Bulk import` | Visible shared Modal header title |
+| `maxFileSizeBytes` | `number` | `5242880` | Maximum upload size (5 MB) |
+| `allowImportWithWarnings` | `boolean` | `false` | Allow import when only warnings exist |
+| `defaultState` | `BulkImportFlowDefaultState` | — | Seed initial flow state for progress preservation across open/close cycles |
+| `keepOpenOnComplete` | `boolean` | `false` | Leave the modal open after Confirm. The caller closes it through `onOpenChange`. |
+| `validateResult` | `(result: BulkImportResult) => string \| null` | none | Run when Confirm is pressed. A returned message blocks `onComplete` and is shown beside Confirm. |
+
+A field with `type: "file"` takes these members:
+
+| Member | Type | Description |
+|--------|------|-------------|
+| `accept` | `string` | File types the row's upload takes. A file of another type is refused when it is picked or dropped. |
+| `maxFileSizeBytes` | `number` | Largest file the row takes, in bytes. |
+| `multiple` | `boolean` | Take several files per row. They are listed in `result.fileLists`. |
+
+## Design tokens
+
+| Token | Default | Used for |
+|-------|---------|----------|
+| `--nova-bulk-import-primary` | `--nova-primary` | Primary accent color (buttons, dropzone border, checkbox/radio accents, switch track, focus outlines) |
+| `--nova-bulk-import-primary-light` | `--nova-primary-light` | Selected row background, outline button hover background |
+| `--nova-bulk-import-success` | `--nova-success` | Mapping status "complete" badge |
+| `--nova-bulk-import-warning` | `--nova-warning` | Mapping status "pending" badge border |
+| `--nova-bulk-import-error-bg` | `--nova-error-bg` | Validate step cell error background |
+| `--nova-bulk-import-gutter` | `24px` (`16px` on mobile) | Modal inset from the viewport edges |
+| `--nova-radius-base` | `12px` | Import content corners; Modal owns frame corners |
+| `--nova-bulk-import-font` | `--nova-font-body` | Uploaded file name text; Modal owns the frame font |
+
+## Performance and worker delivery
+
+The existing component props, callback shapes, validation rules and file-field integration are unchanged. Mapping and validation yield between batches. Edits, file changes and changed validation rules still invalidate the affected validation state; caching never skips changed input.
+
+The component package includes its Excel parser worker and fallback parser asset. Install or update the same component package as usual. No additional worker package, worker registration or application build configuration is required. Existing CSV parsing still uses the optional `papaparse` peer. When a browser or its content security policy prevents worker startup, the parser falls back automatically; parsing on that fallback can occupy the main thread. Allow same-origin workers with `worker-src 'self'` to use the packaged worker.
+
+Very large tables remain subject to browser scroll-height limits. Million-row end-to-end scrolling is not supported by this candidate; a separate follow-up will correct that limitation. File-size limits remain controlled by the existing `maxFileSizeBytes` prop.
+
+## Notes
+
+- The header and step indicator compose ModalHeader, ModalTitle, Stepper, Step and StepLabel. They use the shared components' styles directly, including the mobile labels and completed-state animation. Frame spacing and close placement come from Modal.
+- Parsing needs the optional peers `papaparse` (CSV) and `read-excel-file` (Excel): `npm install papaparse read-excel-file`. Legacy `.xls` files are refused with a re-save-as-`.xlsx` hint.
+- Also exported: `useBulkImportFlow`, step components, and spreadsheet utilities.
+- Discarded rows are excluded from `onComplete`. Use reset discarded rows button to restore them.
+- A field with `type: "file"` has no spreadsheet column and is never offered in Match columns. Each row attaches its own file in the Validate step (`accept` and `maxFileSizeBytes` go to the row's `UploadField`), a `required` file field blocks Confirm until every row has one, and the files arrive on `result.fileLists`, keyed by index into `result.rows`, then by field key, with the first file of each list also on `result.files`.
+- The validate data table is virtualized for performance with large spreadsheets.
+- The modal uses `useConfirmBeforeUnload` to warn on page refresh/close when a file has been uploaded but not confirmed.
+- The example uses `useModalSearchParam("bulk-import")` for URL-driven open state (`?modal=bulk-import`). See [Modal URL state](/docs/modal#url-state).
+
+### Custom validator identity
+
+Custom `validate` callbacks should keep the same function reference while their rules are unchanged. Define fixed callbacks outside render, or use `useCallback` with every rule dependency. Supply a new callback when captured rule values change; changing only the outer fields array does not signal a callback behavior change. Equivalent RegExp patterns are compared by source and flags, so rebuilding a fields array with the same rules does not cancel validation already in progress. Edits, changed callbacks and changed rule values still trigger validation.
+
+
+## Multi-million-row scrolling
+
+The validation grid maps the full row range onto a bounded physical scroll area. Browsers cap
+layout height, so using one spacer equal to `rowCount * rowHeight` makes the final records of a
+large import unreachable. Only the visible fixed-height rows and nearby overscan are rendered;
+no measurement object is allocated for every imported record.
+
+The scrollbar still addresses the entire dataset. Wheel movement keeps its pixel distance,
+text-size changes preserve the focused row, and filtered views keep valid row positions. Native
+horizontal scrolling, nested scroll areas, input caret keys and zoom gestures are preserved.
+This applies automatically when updating the component package. There is no new package, worker
+registration, import prop or validation callback to configure.
+
+Excel itself permits 1,048,576 worksheet rows including the header, so a header-first file holds
+at most 1,048,575 records. CSV has no worksheet row cap. Practical import capacity still depends
+on file-size settings and browser memory; bounded scrolling does not remove parsing/validation
+memory costs. Parsing, validation and edits keep the existing component contracts.

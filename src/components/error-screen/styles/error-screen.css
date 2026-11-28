@@ -1,0 +1,477 @@
+/* Reflow against the component's available width, including a docs preview. */
+.nova-error-screen {
+  --nova-error-screen-gutter: 120px;
+  --nova-error-screen-ink: var(--nova-text);
+  --nova-error-screen-text: var(--nova-text-secondary);
+  --nova-error-screen-muted: var(--nova-text-muted);
+  --nova-error-screen-accent: var(--nova-primary-text);
+  --nova-error-screen-action: var(--nova-primary);
+  --nova-error-screen-panel: var(--nova-surface-dark);
+  --nova-error-screen-rule: var(--nova-border);
+  --nova-error-screen-title-text-size: calc(52px * var(--nova-text-scale));
+  --nova-error-screen-description-text-size: calc(18px * var(--nova-text-scale));
+  --nova-error-screen-mobile-art-height: clamp(120px, calc(100dvh - 520px), 272px);
+  --nova-error-screen-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  container: nova-error-screen / inline-size;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  overflow: auto;
+  background: var(--nova-bg);
+  color: var(--nova-error-screen-text);
+  font-family: var(--nova-font-body);
+}
+
+.nova-error-screen *,
+.nova-error-screen *::before,
+.nova-error-screen *::after {
+  box-sizing: border-box;
+}
+
+/* Header */
+
+.nova-error-screen__header {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 96px;
+  padding: 12px var(--nova-error-screen-gutter);
+  border-bottom: 1px solid var(--nova-error-screen-rule);
+}
+
+.nova-error-screen__logo-link {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  color: var(--nova-error-screen-ink);
+  text-decoration: none;
+}
+
+.nova-error-screen__logo {
+  display: block;
+  width: auto;
+  max-width: 160px;
+  height: 54px;
+  object-fit: contain;
+}
+
+/* The built-in seal: navy on a light page, gold on a dark one. */
+.nova-error-screen__logo--dark {
+  display: none;
+}
+
+:is(:root[data-nova-theme="dark"], :root[data-nova-theme="dark"], .dark, .nova-theme[data-nova-theme="dark"], .nova-theme[data-nova-theme="dark"]) .nova-error-screen__logo--dark {
+  display: block;
+}
+
+:is(:root[data-nova-theme="dark"], :root[data-nova-theme="dark"], .dark, .nova-theme[data-nova-theme="dark"], .nova-theme[data-nova-theme="dark"]) .nova-error-screen__logo--light {
+  display: none;
+}
+
+.nova-error-screen__wordmark {
+  font-family: var(--nova-font-header);
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  overflow-wrap: anywhere;
+}
+
+.nova-error-screen__nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px 36px;
+  min-width: 0;
+  max-width: 70%;
+}
+
+.nova-error-screen__nav-link,
+.nova-error-screen__menu-link {
+  color: var(--nova-error-screen-text);
+  font-size: var(--nova-text-size-base);
+  font-weight: 500;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.nova-error-screen__nav-link:hover,
+.nova-error-screen__menu-link:hover {
+  color: var(--nova-error-screen-accent);
+}
+
+.nova-error-screen__menu-button {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-right: -8px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--nova-error-screen-ink);
+  cursor: pointer;
+}
+
+.nova-error-screen__menu {
+  width: min(320px, calc(100cqw - 48px));
+  max-height: var(--radix-popover-content-available-height);
+  overflow: auto;
+  padding: 8px;
+}
+
+.nova-error-screen__menu-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.nova-error-screen__menu-link {
+  padding: 12px;
+  border-radius: var(--nova-radius-base);
+  overflow-wrap: anywhere;
+}
+
+.nova-error-screen__menu-link:hover {
+  background: var(--nova-error-screen-panel);
+}
+
+/* Body */
+
+.nova-error-screen__body {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 72px;
+  min-height: min-content;
+  padding: 24px var(--nova-error-screen-gutter);
+}
+
+.nova-error-screen__message {
+  display: flex;
+  flex: 0 1 540px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 24px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  animation: nova-error-screen-rise 520ms var(--nova-error-screen-ease) both;
+}
+
+.nova-error-screen__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--nova-error-screen-panel);
+  color: var(--nova-error-screen-accent);
+  font-size: var(--nova-text-size-xs);
+  font-weight: 500;
+  line-height: 1.33;
+}
+
+.nova-error-screen__title {
+  margin: 0;
+  color: var(--nova-error-screen-ink);
+  font-size: var(--nova-error-screen-title-text-size);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  outline: none;
+}
+
+/* The heading takes focus only so a screen reader announces the error; it is
+   not a control, so it shows no ring. Two classes' weight, so an app's global
+   `:focus-visible` style does not draw one on it. */
+.nova-error-screen .nova-error-screen__title:focus,
+.nova-error-screen .nova-error-screen__title:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.nova-error-screen__description {
+  margin: 0;
+  font-size: var(--nova-error-screen-description-text-size);
+  line-height: 1.5;
+}
+
+.nova-error-screen__detail {
+  margin: 0;
+  padding: 12px 22px;
+  border-radius: 8px;
+  background: var(--nova-error-screen-panel);
+  color: var(--nova-error-screen-ink);
+  max-width: 100%;
+  font-size: var(--nova-text-size-base);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.nova-error-screen__detail--note {
+  background: var(--nova-surface-subtle);
+}
+
+.nova-error-screen__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.nova-error-screen__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  max-width: 100%;
+  padding: 14px 28px;
+  border: 1px solid var(--nova-error-screen-action);
+  border-radius: 8px;
+  font: inherit;
+  font-size: var(--nova-text-size-md);
+  line-height: 1.25;
+  text-decoration: none;
+  text-align: center;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    transform 150ms ease;
+}
+
+.nova-error-screen__button--primary {
+  background: var(--nova-error-screen-action);
+  color: var(--nova-on-primary);
+  font-weight: 700;
+}
+
+.nova-error-screen__button--primary:hover {
+  filter: brightness(0.95);
+}
+
+.nova-error-screen__button--secondary {
+  border-radius: 12px;
+  background: transparent;
+  color: var(--nova-error-screen-accent);
+  font-weight: 600;
+}
+
+.nova-error-screen__button--secondary:hover {
+  background: color-mix(in srgb, var(--nova-error-screen-action) 6%, transparent);
+}
+
+.nova-error-screen__button:active {
+  transform: scale(0.98);
+}
+
+.nova-error-screen__button:focus-visible,
+.nova-error-screen__nav-link:focus-visible,
+.nova-error-screen__menu-link:focus-visible,
+.nova-error-screen__menu-button:focus-visible,
+.nova-error-screen__help-link:focus-visible,
+.nova-error-screen__logo-link:focus-visible {
+  outline: 2px solid var(--nova-error-screen-accent);
+  outline-offset: 3px;
+}
+
+/* The illustration panel is square, as large as the screen allows up to 600px. */
+.nova-error-screen__illustration {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: min(600px, 42cqw, max(120px, calc(100dvh - 216px)));
+  aspect-ratio: 1;
+  border-radius: 32px;
+  background: var(--nova-error-screen-panel);
+  animation: nova-error-screen-rise 620ms 80ms var(--nova-error-screen-ease) both;
+}
+
+.nova-error-screen__art {
+  display: block;
+  width: 93.33%;
+  max-height: 80%;
+  object-fit: contain;
+}
+
+/* Footer */
+
+.nova-error-screen__footer {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 72px;
+  padding: 16px var(--nova-error-screen-gutter);
+  border-top: 1px solid var(--nova-error-screen-rule);
+  color: var(--nova-error-screen-muted);
+  font-size: var(--nova-text-size-sm);
+  line-height: 1.4;
+}
+
+.nova-error-screen__copyright,
+.nova-error-screen__help {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.nova-error-screen__help {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.nova-error-screen__help-link {
+  color: var(--nova-error-screen-accent);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+@keyframes nova-error-screen-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* Tablet: the same layout with smaller gutters. */
+@container nova-error-screen (width > 1440px) {
+  .nova-error-screen > * {
+    --nova-error-screen-gutter: max(120px, calc((100cqw - 1200px) / 2));
+  }
+}
+
+@container nova-error-screen (width <= 1100px) {
+  .nova-error-screen > * {
+    --nova-error-screen-gutter: 48px;
+  }
+
+  .nova-error-screen__body {
+    gap: 40px;
+  }
+
+  .nova-error-screen__message {
+    --nova-error-screen-title-text-size: calc(44px * var(--nova-text-scale));
+  }
+}
+
+@container nova-error-screen (width <= 900px) {
+  .nova-error-screen__nav {
+    display: none;
+  }
+
+  .nova-error-screen__menu-button {
+    display: inline-flex;
+  }
+}
+
+/* Phone: illustration on top, message below, full-width buttons, centred footer. */
+@container nova-error-screen (width <= 768px) {
+  .nova-error-screen > * {
+    --nova-error-screen-gutter: 24px;
+  }
+
+  .nova-error-screen__header {
+    min-height: 64px;
+    padding-block: 8px;
+  }
+
+  .nova-error-screen__logo {
+    height: 34px;
+  }
+
+  .nova-error-screen__wordmark {
+    font-size: 26px;
+  }
+
+  .nova-error-screen__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(120px, var(--nova-error-screen-mobile-art-height)) max-content;
+    align-items: stretch;
+    align-content: start;
+    gap: 28px;
+    padding: 24px var(--nova-error-screen-gutter);
+  }
+
+  /* The illustration gives way first, so the message and buttons always fit. */
+  .nova-error-screen__illustration {
+    contain: size;
+    grid-row: 1;
+    justify-self: center;
+    width: 100%;
+    max-width: 480px;
+    height: 100%;
+    min-height: 120px;
+    aspect-ratio: auto;
+    border-radius: 24px;
+  }
+
+  .nova-error-screen__art {
+    width: auto;
+    max-width: 95%;
+    height: 100%;
+    max-height: 100%;
+  }
+
+  .nova-error-screen__message {
+    --nova-error-screen-title-text-size: calc(32px * var(--nova-text-scale));
+    --nova-error-screen-description-text-size: var(--nova-text-size-md);
+    grid-row: 2;
+    gap: 16px;
+  }
+
+  .nova-error-screen__actions {
+    flex-direction: column;
+    align-self: stretch;
+  }
+
+  .nova-error-screen__button {
+    width: 100%;
+  }
+
+  .nova-error-screen__footer {
+    flex-direction: column-reverse;
+    justify-content: center;
+    gap: 4px;
+    min-height: 0;
+    padding: 16px var(--nova-error-screen-gutter) 20px;
+    text-align: center;
+  }
+
+  .nova-error-screen__copyright {
+    font-size: var(--nova-text-size-xs);
+    line-height: 1.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-error-screen__message,
+  .nova-error-screen__illustration {
+    animation: none;
+  }
+
+  .nova-error-screen__button {
+    transition: none;
+  }
+}
+
+.nova-error-screen[data-nova-no-animate] .nova-error-screen__message,
+.nova-error-screen[data-nova-no-animate] .nova-error-screen__illustration {
+  animation: none;
+}
+
+.nova-error-screen[data-nova-no-animate] .nova-error-screen__button {
+  transition: none;
+}

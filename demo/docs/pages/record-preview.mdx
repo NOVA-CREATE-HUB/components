@@ -1,0 +1,90 @@
+export const meta = { title: "RecordPreview", description: "Record attachments with waveforms and timed transcripts", category: "platform-tools", keywords: ["record", "preview", "audio", "video", "waveform", "transcript"], since: "2.5.0", status: "stable", related: ["popup", "document-viewer"], import: "@nova-create-hub/components" };
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { RecordPreviewPreview } from "../previews/code/RecordPreviewPreview";
+import source from "../previews/examples/record-preview.example.tsx?raw";
+
+# RecordPreview
+
+A Modal for a record's attachments. The header keeps the record name and ID visible, with attachment selection and previous/next arrows when there are multiple attachments. Attachment selection, arrows and Download share the header row. Download is an icon beside Close; its shared Tooltip shows the label on hover or focus, and hovering animates the SVG arrow. Its Popover offers the current document or a ZIP containing every accessible attachment. PDF and image views reuse DocumentViewer without its toolbar. SVG images fill the frame width without inset padding and preserve their proportions. Spreadsheets use theme foreground colours and visible row and column grid lines. Video, audio, spreadsheets, Word documents and text each have their own view.
+
+## Example
+
+The fixture contains generated tones and timed annotations, not a speech transcription. Its stereo frequency bars use the actual decoded sound at the current playback position.
+
+<ExampleTabs title="Record attachments" preview={<RecordPreviewPreview />} code={source} />
+
+## Props
+
+`processing` displays a centred static SVG and the default message "This record is being processed." Supply `processingLabel` to edit that message. Processing takes precedence over loading/error and hides attachment selection, content and downloads, including when items are supplied. Pass an empty item list until ingestion finishes. Loading still means an available attachment is being loaded for preview.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| recordName | string | required | Record name shown in the header. |
+| recordId | string | required | Record reference shown beside the name. |
+| items | readonly RecordPreviewItem[] | required | Attachments in display order. |
+| open / defaultOpen | boolean | false | Controlled or initial Modal visibility. |
+| size | "default" or "max" | "max" | Shared fixed frame bounded by the viewport, or compact preview. |
+| onOpenChange | (open: boolean) => void | | Modal visibility changes. |
+| trigger | ReactNode | | Element that opens the Modal. |
+| index / defaultIndex | number | 0 | Controlled or initial attachment index. |
+| onIndexChange | (index: number) => void | | Attachment changes. |
+| loading / error | boolean | false | Application-owned file loading and failure state. |
+| onRetry | () => void | | Retry application-owned file loading. |
+| download | boolean | true | Show the download menu. |
+| onRequestAccess | `({ recordId, item, reason }) => Promise<void>` | | Submit a request from the built-in reason Modal. Reject to show retryable failure. |
+| decode | (file, item, signal) => Promise&lt;RecordPreviewContent&gt; | built in | Custom local office decoder. |
+| onTimeChange | (seconds, item) => void | | Playback and seek position. |
+| renderTranscriptHeader | (item: RecordPreviewItem) => ReactNode | | Extra controls for the transcript panel's header, such as a version picker. Audio and video only. Rendered before Follow playback. |
+| className / classNames | string / RecordPreviewClassNames | | Style overrides. |
+
+## Types
+
+### RecordPreviewProps
+
+The props above. Visibility and attachment selection can each be controlled independently.
+
+### RecordPreviewItem
+
+`id` and `name` are required. `access="denied"` renders the shared EmptyState without loading the source or including it in downloads. Supply `onRequestAccess` to enable the built-in Request access action; the application owns authorization and submission. Supply `src` or a `file` Blob, optional `mimeType`, and `kind` to override inference. `file` takes precedence over `src`; object URLs are revoked on replacement and unmount. `transcript`, `transcriptStatus`, `transcriptText`, `transcriptMessage`, `peaks`, `content` and `captionsSrc` are optional. `transcriptText` holds words with no timings and is shown as plain text, line breaks kept, when there are no timed lines. `transcriptMessage` replaces the built-in message for the transcript's status, and heads `transcriptText` when both are set. Use a new item object when its content changes.
+
+### RecordPreviewKind
+
+`pdf | image | video | audio | sheet | word | text | unsupported`. The item also accepts `auto`.
+
+### RecordTranscriptLine
+
+`id`, `start`, `end`, `text`, and optional `speaker` metadata. Each sentence displays its start time followed by extra-small text. Hover underlines the sentence without changing its background. Times are finite seconds from the original recording; `end` is exclusive. IDs must be unique; lines must be sorted and non-overlapping. Invalid times remain readable but cannot seek. Only the current line is highlighted, including when follow mode is off. During a gap no line is highlighted. Click a sentence to seek without changing whether playback is paused. A line with a `speaker` shows the name above its text when the speaker changes, and the seek button's accessible name includes the speaker.
+
+### RecordTranscriptStatus
+
+`ready | loading | processing | failed | unavailable`. Omitted status is `ready` when timed lines or `transcriptText` are supplied and `unavailable` otherwise. An empty ready transcript means no speech segments. Transcript failure is independent of media failure.
+
+### RecordPreviewContent
+
+`text?: string`, `sheets?: RecordPreviewSheet[]` and `workbook?: Workbook`. Supply decoded content for application-owned decoders. Text is rendered safely without injecting HTML. `workbook` supplies typed Worksheet cells; the legacy string `sheets` shape remains supported. Built-in XLSX decoding retains native finite numbers in `workbook` while retaining the string rows in `sheets`.
+
+### RecordPreviewSheet
+
+`name: string`, `rows: string[][]`, `totalRows: number`. Worksheet tabs switch between sheets. The view caps each sheet at 500 rows and states the full count. Rows are data, with no assumed header row or inferred numeric conversion.
+
+### RecordPreviewClassNames
+
+`root`, `header`, `body`, `media`, `transcript`, `controls`. The root is the Modal surface.
+
+## Notes
+
+- No third-party preview service receives document bytes. Built-in decoders support DOCX, XLSX-family workbooks, CSV, TSV and text. XLS, XLSB and ODS need `decode` or predecoded `content`; decoding failure is shown honestly. `read-excel-file` and `papaparse` are existing optional peers and must be installed to use their respective workbook and delimited-text branches.
+- Local office decoding has a 16 MiB input limit. Pass predecoded content or a custom decoder for larger files. DOCX extraction reads paragraph text only, not page layout, images or tracked-change semantics. PDF pages use DocumentViewer's theme-aware renderer; media codec support depends on the browser.
+- The stereo visualizer uses two banks of 20 SVG bars, with theme colours fixed internally. Frequency-band levels are measured in decibels from the recording at the current media time. Each bar combines its frequency band with a central envelope driven by the current channel energy, so pure tones still animate the complete visualizer. Silence remains still. Mono recordings mirror their real channel. CSS smooths bar heights while a playback-bound sampler updates SVG geometry at most 30 times per second, without Canvas or per-frame React renders. Sampling stops while paused, buffering, seeking, hidden or in reduced motion; seeks still refresh the static view. The legacy `peaks` prop no longer drives this view. Decoding is capped at 64 MiB; playback still works when the visualizer cannot be decoded. Remote sources require CORS for audio and text/office fetches.
+- Mount the library `Toaster` once inside the application's `ToastProvider` for download-request notifications. A request notification acknowledges the click; it does not claim that the browser has completed the download. The preview itself can render without a toast provider.
+- Loading previews show a file-type SVG illustration with CSS motion while the attachment loads or decodes. Reduced motion shows the same illustration without animation. Image loaders clear when the image loads; PDF loaders clear after the first page renders. Video waits for its first frame and audio for metadata and waveform decoding.
+- Back 10 seconds and Forward 10 seconds sit on either side of Play and are disabled until the media is ready.
+- On the seek bar, Left and Right arrows move 5 seconds, Page Up and Page Down move 30 seconds, and Home and End go to the start and the end. Pointer dragging keeps fine steps.
+- The player controls come before the transcript in keyboard order, so a long transcript never stands between a keyboard user and Play. They still show below the media on screen.
+- The transcript scrolls independently on the right. The seek icon toggles follow playback and centres the active line; wheel or touch browsing disables follow. Reduced motion removes animated scrolling and continuous waveform updates.
+- Attachment navigation occupies half the available header-action width on larger screens and fits the mobile row. Long selected filenames truncate their stem with an ellipsis, keeping the extension visible; the searchable list retains the full name.
+- Below 768px the media and transcript stack with independent transcript scrolling. At 320px attachment selection and transport controls wrap without horizontal overflow. Modal keeps its focus trap, Escape close and focus restoration.
+- ZIP downloads preserve the original file bytes, normalize path separators, disambiguate duplicate names and exclude denied attachments. The built-in archive limits downloads to 256 MiB. Remote sources must allow CORS; failures never save a partial ZIP.
+- Denied wording, the reason form, SVG bars and theme colours are built in. Consumers supply record identity, sources, timed sentences, access flags and `onRequestAccess`; the callback resolves after successful submission.
+- `DocumentViewer` remains available for A4 composition and its existing gallery API.

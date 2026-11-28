@@ -1,0 +1,530 @@
+/* ── Root (dropzone) ── */
+
+.nova-upload-field {
+  --nova-upload-field-font: var(--nova-font-body);
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 32px;
+  gap: 8px;
+  border: 1px dashed var(--nova-border);
+  border-radius: var(--nova-radius-base);
+  background: var(--nova-bg);
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
+  outline: none;
+}
+
+/* The focus ring belongs to the dropzone even though the input owns focus. */
+.nova-upload-field:focus-within {
+  outline: 2px solid var(--nova-focus);
+  outline-offset: 2px;
+}
+
+.nova-upload-field:focus-visible {
+  border-color: var(--nova-primary);
+  box-shadow: 0 0 0 2px var(--nova-primary-light);
+}
+
+.nova-upload-field:hover {
+  border-color: var(--nova-primary);
+}
+
+.nova-upload-field--drag-over {
+  border-color: var(--nova-primary);
+  background: var(--nova-primary-light);
+}
+
+.nova-upload-field--has-files {
+  background: var(--nova-primary-light);
+}
+
+/* Visually hidden but still focusable and still clickable. display:none would
+   take the control out of the tab order, which is what forced the old
+   role="button" wrapper that DS-07 flagged. */
+.nova-upload-field__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── Invalid ── */
+
+.nova-upload-field--invalid {
+  border-color: var(--nova-error);
+}
+
+.nova-upload-field--invalid:focus-visible {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--nova-error) 25%, transparent);
+}
+
+/* ── Disabled ── */
+
+.nova-upload-field--disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ── Icon ── */
+
+.nova-upload-field__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  background: var(--nova-surface-subtle);
+  color: var(--nova-text-secondary);
+  flex-shrink: 0;
+}
+
+.nova-upload-field--has-files .nova-upload-field__icon {
+  background: var(--nova-main-bg);
+  box-shadow: var(--nova-shadow-md);
+}
+
+/* ── Title ── */
+
+.nova-upload-field__title {
+  margin: 0;
+  font-family: var(--nova-upload-field-font);
+  font-weight: 500;
+  font-size: var(--nova-text-size-md);
+  line-height: 1.5;
+  text-align: center;
+  color: var(--nova-text);
+}
+
+/* ── Subtitle ── */
+
+.nova-upload-field__subtitle {
+  margin: 0;
+  font-family: var(--nova-upload-field-font);
+  font-weight: 400;
+  font-size: var(--nova-text-size-base);
+  line-height: 1.43;
+  text-align: center;
+  color: var(--nova-text-secondary);
+  margin-bottom: 16px;
+}
+
+/* ── Inline variant: compact horizontal row ── */
+
+.nova-upload-field--inline {
+  flex-flow: row wrap;
+  justify-content: flex-start;
+  align-items: center;
+  padding: 12px 16px;
+  text-align: left;
+}
+
+.nova-upload-field--inline .nova-upload-field__icon {
+  width: 32px;
+  height: 32px;
+}
+
+.nova-upload-field__text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 120px;
+  gap: 2px;
+}
+
+.nova-upload-field--inline .nova-upload-field__title,
+.nova-upload-field--inline .nova-upload-field__subtitle {
+  text-align: left;
+  margin: 0;
+}
+
+.nova-upload-field--inline .nova-upload-field__files {
+  flex: 1 1 160px;
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+/* Plain attachments scroll within the compact row; status messages keep their full height. */
+.nova-upload-field--inline .nova-upload-field__files:not(:has(.nova-upload-field__file-state)) {
+  max-height: max(50px, calc(var(--nova-text-size-base) * 1.43 + 10px));
+  overflow: auto;
+}
+
+.nova-upload-field--inline .nova-upload-field__action {
+  margin-left: auto;
+  flex-shrink: 0;
+  width: 40px;
+  padding: 0;
+}
+
+/* With files the row stays a row: the file card carries the name, so the
+   prompt text steps aside instead of stacking the card below it. */
+.nova-upload-field--inline.nova-upload-field--has-files .nova-upload-field__text {
+  display: none;
+}
+
+.nova-upload-field--inline .nova-upload-field__file-card {
+  padding: 4px 8px;
+  min-height: 36px;
+  align-items: center;
+}
+
+/* Inline cards read as one line (name truncated by CSS, size beside it) so the
+   card matches the action button height. */
+.nova-upload-field--inline .nova-upload-field__file-card-info {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.nova-upload-field--inline .nova-upload-field__file-card-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.nova-upload-field--inline .nova-upload-field__file-card-size,
+.nova-upload-field--inline .nova-upload-field__file-card-status {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.nova-upload-field--inline .nova-upload-field__file-card-progress {
+  flex: 1;
+  min-width: 60px;
+}
+
+/* ── File cards ── */
+
+.nova-upload-field__files {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.nova-upload-field__file-card {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 6px 12px;
+  gap: 8px;
+  background: var(--nova-bg);
+  border: 1px solid transparent;
+  border-radius: var(--nova-radius-base);
+}
+
+.nova-upload-field__file-card--failed {
+  border-color: var(--nova-error);
+  background: color-mix(in srgb, var(--nova-error) 6%, var(--nova-bg));
+}
+
+.nova-upload-field__file-main {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  column-gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.nova-upload-field__replace-tooltip {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+}
+
+.nova-upload-field__file-card-identity.nova-button {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  height: auto;
+  padding: 0;
+  background: transparent;
+  text-align: left;
+}
+
+.nova-upload-field__file-card-identity.nova-button:hover:not(:disabled) {
+  background: transparent;
+}
+
+.nova-upload-field__file-card-identity.nova-button:disabled {
+  opacity: 1;
+}
+
+.nova-upload-field__file-card-identity .nova-button__label {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  text-align: left;
+}
+
+.nova-upload-field__file-state {
+  grid-column: 2;
+  min-width: 0;
+}
+
+.nova-upload-field__file-card-status.nova-upload-field__file-state {
+  flex-wrap: wrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.nova-upload-field__file-card-actions {
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.nova-upload-field__file-card-actions .nova-button {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
+}
+
+.nova-upload-field__file-card-retry.nova-button {
+  min-height: 40px;
+  padding: 0;
+}
+
+.nova-upload-field__file-card-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--nova-text-secondary);
+}
+
+.nova-upload-field__file-card-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.nova-upload-field__file-card-name {
+  font-family: var(--nova-upload-field-font);
+  font-weight: 400;
+  font-size: var(--nova-text-size-base);
+  line-height: 1.43;
+  color: var(--nova-primary-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nova-upload-field__file-card-size {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--nova-upload-field-font);
+  font-weight: 400;
+  font-size: var(--nova-text-size-xs);
+  line-height: 1.33;
+  color: var(--nova-text-secondary);
+}
+
+.nova-upload-field__file-card-completed-icon {
+  color: var(--nova-success-text);
+  flex-shrink: 0;
+}
+
+.nova-upload-field__file-card-progress {
+  margin-top: 2px;
+}
+
+.nova-upload-field__file-card-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--nova-upload-field-font);
+  font-size: var(--nova-text-size-xs);
+  line-height: 1.33;
+  color: var(--nova-error-text);
+}
+
+.nova-upload-field__file-card-status-dot {
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--nova-error);
+}
+
+.nova-upload-field__file-card-retry {
+  border: none;
+  padding: 0;
+  background: transparent;
+  color: var(--nova-error-text);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.nova-upload-field__file-card-cancel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--nova-text-secondary);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.nova-upload-field__file-card-cancel:hover {
+  background: var(--nova-hover);
+  color: var(--nova-text);
+}
+
+.nova-upload-field__file-card-remove {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--nova-text-secondary);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.nova-upload-field__file-card-remove:hover {
+  background: color-mix(in srgb, var(--nova-error) 10%, transparent);
+  color: var(--nova-error-text);
+}
+
+/* ── Action button ── */
+
+.nova-upload-field__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: none;
+  border-radius: var(--nova-radius-base);
+  font-family: var(--nova-upload-field-font);
+  font-weight: 500;
+  font-size: var(--nova-text-size-base);
+  line-height: 1.43;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.nova-upload-field__action:not(.nova-button--ghost) {
+  background: var(--nova-primary);
+  color: var(--nova-on-primary);
+}
+
+.nova-upload-field__action:not(.nova-button--ghost):hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.nova-upload-field__action:focus-visible {
+  outline: 2px solid var(--nova-primary);
+  outline-offset: 2px;
+}
+
+.nova-upload-field__action:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.nova-upload-field--invalid .nova-upload-field__action:not(.nova-button--ghost) {
+  /* The button keeps its primary variant but swaps the fill, so it must swap
+     the ink too: on-primary is white, and the dark theme's error hue is light. */
+  background: var(--nova-error);
+  color: var(--nova-on-error);
+}
+
+/* ── Error card ── */
+
+.nova-upload-field__action--ghost {
+  background: transparent;
+  color: var(--nova-text-secondary);
+}
+
+.nova-upload-field__action--ghost:hover:not(:disabled) {
+  background: var(--nova-hover);
+  opacity: 1;
+}
+
+/* ── Error dialog ── */
+
+.nova-upload-field__dialog-refusal {
+  display: block;
+}
+
+.nova-upload-field__dialog-refusal + .nova-upload-field__dialog-refusal {
+  margin-top: 12px;
+}
+
+/* A file name is often one unbroken word ("Quarterly_compliance_..._2026.exe");
+   it breaks anywhere rather than run past the dialog's edge on a phone. */
+.nova-upload-field__dialog-filename {
+  display: block;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+  color: var(--nova-text);
+  margin-bottom: 4px;
+}
+
+/* The actions keep equal shares while both labels fit; on a phone "Choose
+   another file" keeps its one line and Cancel takes the rest. Where even that
+   cannot fit, the two stack. */
+.nova-upload-field__dialog-footer .nova-button-list {
+  flex-wrap: wrap;
+}
+
+.nova-upload-field__dialog-footer .nova-button-list__item {
+  min-width: max-content;
+}
+
+/* ── Reduced motion ── */
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-upload-field {
+    transition: none;
+  }
+
+  .nova-upload-field__action,
+  .nova-upload-field__action--ghost {
+    transition: none;
+  }
+}
+
+.nova-upload-field__file-card-identity--static {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  text-align: left;
+}

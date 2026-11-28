@@ -1,0 +1,273 @@
+/* NotificationDock: a fixed row at the bottom of the shell that grows upward
+   into a scrolling panel. Height is animated on the root; the content fades. */
+.nova-notification-dock {
+  --nova-notification-dock-font: var(--nova-font-body);
+  --nova-notification-dock-padding: var(
+    --nova-app-layout-padding,
+    var(--nova-app-layout-padding, 2rem)
+  );
+  --nova-notification-dock-padding-inline: 12px;
+  --nova-notification-dock-row-height: 56px;
+  --nova-notification-dock-height: calc(
+    100dvh - (var(--nova-notification-dock-padding) * 2)
+  );
+
+  box-sizing: border-box;
+  position: fixed;
+  right: var(--nova-notification-dock-padding);
+  bottom: var(--nova-notification-dock-padding);
+  left: var(--nova-notification-dock-padding);
+  z-index: var(--nova-z-header);
+  display: flex;
+  flex-direction: column-reverse;
+  height: var(--nova-notification-dock-row-height);
+  min-height: var(--nova-notification-dock-row-height);
+  overflow: hidden;
+  border-radius: var(--nova-radius-xl);
+  background: var(--nova-bg);
+  box-shadow: var(--nova-shadow-lg);
+  color: var(--nova-text);
+  font-family: var(--nova-notification-dock-font);
+  transition: height 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nova-notification-dock--expanded {
+  height: var(--nova-notification-dock-height);
+}
+
+/* The row sits last in the flow so the panel opens above it, not below. */
+.nova-notification-dock__bar {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  height: var(--nova-notification-dock-row-height);
+  padding: 0 var(--nova-notification-dock-padding-inline);
+  background: var(--nova-bg);
+}
+
+/* Scrolls under the row: the fade blends the last line into it. */
+.nova-notification-dock__bar::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  height: 16px;
+  background: linear-gradient(
+    to top,
+    var(--nova-bg),
+    transparent
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+}
+
+.nova-notification-dock--expanded .nova-notification-dock__bar::before {
+  opacity: 1;
+}
+
+.nova-notification-dock__bell,
+.nova-notification-dock__toggle {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--nova-text-secondary);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.nova-notification-dock__bell:hover,
+.nova-notification-dock__toggle:hover {
+  background: var(--nova-hover);
+  color: var(--nova-text);
+}
+
+.nova-notification-dock__bell:focus-visible,
+.nova-notification-dock__toggle:focus-visible {
+  outline: 2px solid var(--nova-focus);
+  outline-offset: 2px;
+}
+
+/* With no onActivate the bell is a mark, not a control. */
+.nova-notification-dock__bell--static {
+  cursor: default;
+}
+
+.nova-notification-dock__bell--static:hover {
+  background: transparent;
+  color: var(--nova-text-secondary);
+}
+
+.nova-notification-dock__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--nova-text);
+  font-size: var(--nova-text-size-sm);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The count slides in and out of the row instead of appearing in place. */
+.nova-notification-dock__badge {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: scale(0.85);
+  transition:
+    max-width 200ms ease,
+    opacity 160ms ease,
+    transform 200ms ease;
+}
+
+.nova-notification-dock__badge--visible {
+  max-width: 80px;
+  opacity: 1;
+  transform: none;
+}
+
+.nova-notification-dock__chevrons {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+}
+
+.nova-notification-dock__chevron {
+  position: absolute;
+  transition:
+    opacity 180ms ease,
+    transform 220ms ease;
+}
+
+.nova-notification-dock__chevron--expand {
+  opacity: 1;
+  transform: none;
+}
+
+.nova-notification-dock__chevron--collapse {
+  opacity: 0;
+  transform: translateY(2px) scale(0.85);
+}
+
+.nova-notification-dock--expanded .nova-notification-dock__chevron--expand {
+  opacity: 0;
+  transform: translateY(-2px) scale(0.85);
+}
+
+.nova-notification-dock--expanded .nova-notification-dock__chevron--collapse {
+  opacity: 1;
+  transform: none;
+}
+
+.nova-notification-dock__content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: 8px 12px 4px;
+  overflow: hidden auto;
+  opacity: 0;
+  visibility: hidden;
+  scrollbar-width: thin;
+  transition:
+    opacity 180ms ease,
+    visibility 0s linear 180ms;
+}
+
+.nova-notification-dock--expanded .nova-notification-dock__content {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 240ms ease 60ms,
+    visibility 0s linear 0s;
+}
+
+/* The list takes focus on every open. The dock clips at its rounded edge, so the ring is drawn inside the list. */
+.nova-notification-dock__content:focus-visible {
+  outline: 2px solid var(--nova-focus);
+  outline-offset: -2px;
+}
+
+/* Strong focus draws its ring and halo outside a control, which the dock's edge would crop: inside the dock they are
+   drawn inside the list instead, as in the sidebar. */
+html[data-nova-focus="strong"] body .nova-notification-dock__content:focus-visible {
+  outline-offset: -3px !important;
+  box-shadow: inset 0 0 0 6px color-mix(in srgb, var(--nova-primary) 28%, transparent) !important;
+}
+
+.nova-notification-dock__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (width <= 768px) {
+  .nova-notification-dock {
+    --nova-notification-dock-padding: var(
+      --nova-app-layout-padding,
+      var(--nova-app-layout-padding, 1rem)
+    );
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-notification-dock,
+  .nova-notification-dock__bar::before,
+  .nova-notification-dock__badge,
+  .nova-notification-dock__chevron,
+  .nova-notification-dock__content {
+    transition: none;
+  }
+}
+
+/* Forced colours drop the surface, so the dock draws the system boundary instead. */
+@media (forced-colors: active) {
+  .nova-notification-dock {
+    border: 1px solid CanvasText;
+  }
+}
+
+/* Inside AppLayout the dock is the content column's last child: it sticks to the bottom of the column, as wide as the
+   column, so the sidebar never covers it, and it takes its own room in the flow, so the end of the page scrolls clear
+   of it instead of sitting under it. */
+:is(.nova-app-layout__body, .nova-app-layout__main) > .nova-notification-dock {
+  /* Open, it is as tall as its column, not the window: the stacked layout's column is shorter by the header. */
+  --nova-notification-dock-height: calc(100% - (var(--nova-notification-dock-padding) * 2));
+
+  position: sticky;
+  right: auto;
+  bottom: var(--nova-notification-dock-padding);
+  left: auto;
+  flex-shrink: 0;
+  margin: 0 var(--nova-notification-dock-padding) var(--nova-notification-dock-padding);
+}
+
+/* The stacked layout insets its content by the layout gap, not the page padding: the dock lines up with it. */
+.nova-app-layout--stacked .nova-app-layout__main > .nova-notification-dock {
+  --nova-notification-dock-padding: var(--nova-app-layout-gap, 1rem);
+}

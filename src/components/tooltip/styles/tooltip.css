@@ -1,0 +1,67 @@
+
+
+/*  Scale-aware text sizes for this component. Declared on :root so a
+   novaTheme() override at the component selector still wins, and so
+   portaled parts inherit them.  */
+
+:root {
+  --nova-tooltip-content-text-size: calc(11px * var(--nova-text-scale, 1));
+}
+
+@keyframes nova-tooltip-enter {
+  from {
+    opacity: 0;
+  }
+}
+
+.nova-tooltip__content {
+  --nova-tooltip-font: var(--nova-font-body);
+
+  z-index: var(--nova-z-tooltip, var(--nova-z-popover));
+  width: max-content;
+  max-width: min(240px, 90vw);
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--nova-text);
+  color: var(--nova-bg);
+  font-family: var(--nova-tooltip-font);
+  font-size: var(--nova-tooltip-content-text-size);
+  line-height: 1.35;
+  text-align: center;
+  white-space: normal;
+  filter: drop-shadow(0 2px 6px rgb(0 0 0 / 25%));
+  opacity: 0;
+  pointer-events: none;
+}
+
+.nova-tooltip__content--open {
+  animation: nova-tooltip-enter 150ms ease;
+  opacity: 1;
+}
+
+.nova-tooltip__arrow {
+  fill: var(--nova-text);
+}
+
+@media (forced-colors: active) {
+  .nova-tooltip__content {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+    forced-color-adjust: none;
+  }
+
+  .nova-tooltip__arrow {
+    fill: Canvas;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-tooltip {
+    display: inline-flex;
+  }
+
+  .nova-tooltip__content--open {
+    animation: none;
+  }
+}

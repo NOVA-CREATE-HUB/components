@@ -1,0 +1,33 @@
+export const meta = { title: "ScoreMeter", description: "A score read as a position on a banded scale", category: "platform-tools", since: "2.5.1", keywords: ["score", "meter", "risk", "severity", "bands", "progress"], related: ["progress-bar"], import: "@nova-create-hub/components" };
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { ScoreMeterPreview } from "../previews/code/ScoreMeterPreview";
+import source from "../previews/examples/score-meter.example.tsx?raw";
+
+# ScoreMeter
+
+A platform tool for scored records such as risks. Shows a score as a position on a track, names the band it falls in, and paints the governed bands faintly behind it so the next threshold is visible. Without bands the track shows no divisions.
+
+## Example
+
+<ExampleTabs title="Score meters" preview={<ScoreMeterPreview />} code={source} />
+
+## Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `score` | `number` | - | The score being read, on `1..max` |
+| `max` | `number` | - | Highest score the scheme can reach |
+| `label` | `string` | - | What is scored |
+| `bands` | `ScoreMeterBand[]` | - | Governed bands: `rank`, `label`, `threshold` (inclusive upper bound) |
+| `bandColour` | `(rank: number, count: number) => string` | status ramp | Colour of each band; the default runs success, warning, error |
+| `invalid` | `boolean` | `false` | Paints the reading in the error colour and marks it invalid |
+| `className` | `string` | - | Merged onto the root |
+
+## Design tokens
+
+| Token | Default | Used for |
+|-------|---------|----------|
+| `--nova-score-meter-height` | `10px` | Track height |
+| `--nova-score-meter-track-bg` | `--nova-surface-subtle` | Track background |
+| `--nova-score-meter-band-opacity` | `0.2` | Opacity of the band regions |

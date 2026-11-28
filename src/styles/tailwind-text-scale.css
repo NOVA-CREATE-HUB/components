@@ -1,0 +1,22 @@
+/* Text size for Tailwind apps. The accessibility panel's text size scales the
+   library's own type through --nova-text-scale; this file scales Tailwind's
+   type steps (text-xs to text-9xl) by the same multiplier, so an app's own
+   utilities grow with it. Import it once, after Tailwind:
+   @import "@nova-create-hub/components/tailwind-text-scale.css";
+   The values are Tailwind 4's defaults; an app that changed a step sets its
+   own value here instead. */
+:root {
+  --text-xs: calc(0.75rem * var(--nova-text-scale, 1));
+  --text-sm: calc(0.875rem * var(--nova-text-scale, 1));
+  --text-base: calc(1rem * var(--nova-text-scale, 1));
+  --text-lg: calc(1.125rem * var(--nova-text-scale, 1));
+  --text-xl: calc(1.25rem * var(--nova-text-scale, 1));
+  --text-2xl: calc(1.5rem * var(--nova-text-scale, 1));
+  --text-3xl: calc(1.875rem * var(--nova-text-scale, 1));
+  --text-4xl: calc(2.25rem * var(--nova-text-scale, 1));
+  --text-5xl: calc(3rem * var(--nova-text-scale, 1));
+  --text-6xl: calc(3.75rem * var(--nova-text-scale, 1));
+  --text-7xl: calc(4.5rem * var(--nova-text-scale, 1));
+  --text-8xl: calc(6rem * var(--nova-text-scale, 1));
+  --text-9xl: calc(8rem * var(--nova-text-scale, 1));
+}

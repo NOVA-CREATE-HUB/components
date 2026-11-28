@@ -1,0 +1,73 @@
+export const meta = {
+  title: "Banner",
+  description: "Page-level persistent notice with status variants",
+  category: "Components",
+  keywords: ["banner", "notice", "page notice", "dismissible", "alert"],
+  since: "2.4.0",
+  status: "stable",
+  related: ["notice", "toast"],
+  import: "@nova-create-hub/components",
+};
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { BannerPreview } from "../previews/code/BannerPreview";
+import bannerSource from "../previews/examples/banner.example.tsx?raw";
+
+# Banner
+
+Page-level notification that requires acknowledgement and persists until dismissed. Full width, sits at the top of a page or under a section heading. Carries no gradient and no decoration: the accent bar and the background tint say the same status, so colour meaning is never carried alone. Use for something the user did not trigger themselves (e.g. a licence status change); use Toast for something the user just did.
+
+Replaces `Notice`, which was removed in 2.4.8; `npx novaui migrate` rewrites it to `Banner`.
+
+## Example
+
+<ExampleTabs
+  title="Dismissible info banner"
+  preview={<BannerPreview />}
+  code={bannerSource}
+/>
+
+## Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `variant` | `"info" \| "success" \| "warning" \| "danger"` | `"info"` | Colour meaning. |
+| `subtext` | `string` | - | The message. Capped at two lines (max height, not fixed), then "Read more". |
+| `heading` | `string` | - | Optional title line. **Almost never use it**: omit it and put the message in `subtext`. |
+| `onClose` | `() => void` | - | Dismiss handler. The ✕ button renders only when provided. |
+| `closeLabel` | `string` | `"Dismiss"` | Accessible label for the close button. |
+| `actions` | `ReactNode` | - | One or more `Button`s that act on the message, at the right of the banner, primary last. They move under the text on a narrow banner. |
+| `classNames` | `BannerClassNames` | - | `root`, `accent`, `content`, `heading`, `subtext`, `more`, `actions`, `close` overrides. |
+| `className` | `string` | - | Merged onto the root. |
+
+## Types
+
+### BannerProps
+
+Text props, an optional `actions` slot and a dismiss handler. It takes no children. `danger` renders `role="alert"`, other variants `role="status"`. Forwards `ref` and spreads `...props` onto the root.
+
+### BannerVariant
+
+`"info" | "success" | "warning" | "danger"`.
+
+### BannerClassNames
+
+| Key | Applied to |
+|-----|------------|
+| `root` | Outer banner |
+| `accent` | 4px status bar |
+| `content` | Heading + subtext stack |
+| `heading` | Heading line |
+| `subtext` | Supporting line |
+| `more` | "Read more" toggle |
+| `actions` | Row holding the `actions` buttons and the ✕ |
+| `close` | ✕ button |
+
+## Notes
+
+- **Text and actions.** `heading` and `subtext` are plain strings. When the message asks the reader to act ("GHS 30,000 application fee due"), put the buttons in `actions`: one primary `Button` for the main step and `secondary` ones beside it, primary last.
+
+- The ✕ is its own button with its own action (`onClose`), typically dismissal. Omit `onClose` for a persistent banner with no close affordance.
+- **Leave `heading` out.** A banner is one short message, and the message goes in `subtext`, which then reads as the main line at body size. A heading on top of a sentence just says the same thing twice. Reach for it only when there is a distinct title above a longer explanation, which is rare.
+- Height is a cap, not a fixed value: one line of text makes a one-line banner, two lines make a two-line banner, and anything longer clamps at two with a "Read more" toggle.
+- Keep the message short; the banner is a signal, not a paragraph.

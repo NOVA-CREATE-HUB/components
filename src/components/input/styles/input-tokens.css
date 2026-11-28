@@ -1,0 +1,42 @@
+/* Shared by every text-entry control: Input, Textarea, Dropdown, Combobox,
+   the date and time selectors, the country selector and the phone input. */
+
+:root,
+.nova-theme[data-nova-theme="light"] {
+  --nova-input-bg: #fafafa;
+  --nova-input-bg-hover: #f6f8fa;
+  --nova-input-border: var(--nova-border-strong);
+  --nova-input-border-focus: var(--nova-primary);
+  --nova-input-ring: var(--nova-primary);
+  --nova-input-ring-error: var(--nova-error);
+  --nova-input-text: #18181b;
+  --nova-input-text-hover: #71717a;
+  --nova-input-placeholder: var(--nova-text-secondary);
+  --nova-input-icon: var(--nova-text-secondary);
+  --nova-input-icon-active: #71717a;
+  --nova-input-disabled-bg: #f6f8fa;
+  --nova-input-disabled: #d4d4d8;
+  --nova-input-error: #ef4444;
+  --nova-input-shadow: 0 1px 2px rgb(228 229 231 / 24%);
+}
+
+:root[data-nova-theme="dark"],
+.dark,
+.nova-theme[data-nova-theme="dark"],
+.nova-theme.dark {
+  --nova-input-bg: var(--nova-surface-subtle);
+  --nova-input-bg-hover: var(--nova-hover);
+  --nova-input-border: var(--nova-border-strong);
+  --nova-input-border-focus: var(--nova-primary);
+  --nova-input-ring: var(--nova-primary);
+  --nova-input-ring-error: var(--nova-error);
+  --nova-input-text: var(--nova-text);
+  --nova-input-text-hover: var(--nova-text-secondary);
+  --nova-input-placeholder: var(--nova-text-secondary);
+  --nova-input-icon: var(--nova-text-secondary);
+  --nova-input-icon-active: var(--nova-text);
+  --nova-input-disabled-bg: var(--nova-hover);
+  --nova-input-disabled: var(--nova-text-muted);
+  --nova-input-error: var(--nova-error);
+  --nova-input-shadow: none;
+}

@@ -1,0 +1,31 @@
+# Tree shaking in @nova-create-hub/components
+
+The library builds root ESM/CJS, Next.js and per-component ESM entries. All three targets externalize package imports so the consumer's bundler owns dependencies and shared contexts. `vite.config.ts` is authoritative. Preserve those outputs and contracts.
+
+For the smallest component import in a Vite application:
+
+```tsx
+import { Button } from '@nova-create-hub/components/button';
+import '@nova-create-hub/components/style.css';
+```
+
+Router-aware per-component imports also need `import '@nova-create-hub/components/react-router'` once in a React Router app. That installs the adapter intentionally. Next.js uses the supported Next entry or RouterAdapter; never import the React Router adapter into Next.js.
+
+Root named imports remain supported, but their CSS and asset references are broader. The package is not CSS-tree-shaken: style.css includes fonts and components. components.css and fonts.css allow separate explicit loading. Do not claim that a Button-only import downloads no library CSS.
+
+Keep per-component entry modules free of registration or other top-level effects. Export named symbols from their own modules. Retain package.json's CSS and react-router registration sideEffects exceptions. Do not set the entire package to sideEffects: false, because that can discard styles or adapter setup.
+
+The modules build discovers every `src/components/<slug>/index.ts`, externalizes package dependencies, and preserves module boundaries. Add each component to src/index.ts and src/next-index.ts and emit declarations through tsconfig.build.json. Do not force unrelated modules into a manual chunk. Keep framework contexts external so applications share one React/router/form context.
+
+Load heavy parsers or renderers only inside the action or branch that needs them. Avoid base64 assets and eager imports that pull media, spreadsheet parsing or platform artwork into every control. Use relative emitted asset URLs that the consumer's bundler can resolve.
+
+After changes to exports, assets or build configuration:
+
+```sh
+pnpm build
+pnpm check:treeshake
+```
+
+The check builds real consumer-style Button-only Vite fixtures for the root and per-component entries. It checks budgets and absence of unrelated component/heavy-import markers. The fixture externalizes dependencies, so its byte budgets measure library code, not the application's complete transitive dependency graph. Inspect a consumer production build before making full bundle-size claims.
+
+Application build guidance: use named or per-component imports, keep dependency optimization as a development concern, and let Vite perform production ESM tree shaking. Do not use wildcard component namespace imports with dynamic property lookup. Preserve CSS imports and the intentional router registration effect.

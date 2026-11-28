@@ -1,0 +1,446 @@
+
+
+/*  Scale-aware text sizes for this component. Declared on :root so a
+   novaTheme() override at the component selector still wins, and so
+   portaled parts inherit them.  */
+
+:root {
+  --nova-profile-popover-trigger-email-text-size: calc(11px * var(--nova-text-scale, 1));
+  --nova-profile-popover-user-role-text-size: calc(11px * var(--nova-text-scale, 1));
+  /* The widest the role runs on one line before it wraps. */
+  --nova-profile-popover-user-role-max-width: calc(200px * var(--nova-text-scale, 1));
+  /* 2.4: profile avatars drop the generated gradient for the primary colour.
+     The 2.3 pin resets this to `initial` so the gradient fallback returns. */
+  --nova-profile-avatar-bg: var(--nova-primary);
+  --nova-profile-avatar-color: var(--nova-on-primary);
+}
+
+.nova-profile-menu__trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px;
+  border: none;
+  border-radius: var(--nova-radius-base);
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.nova-profile-menu__trigger:hover {
+  background: var(--nova-hover);
+}
+
+.nova-profile-menu__trigger:focus-visible {
+  outline: 2px solid var(--nova-focus);
+  outline-offset: 2px;
+}
+
+/* 2.4: the profile avatar is two discs. The outer one (the avatar root) is
+   the secondary colour; the inner one (the initials or photo) is primary,
+   ringed in the page colour and inset from the edge, so the secondary shows
+   as a thin halo behind a set-off disc. Same treatment on the trigger and
+   inside the popover header. */
+.nova-profile-menu__trigger .nova-avatar,
+.nova-app-header__profile .nova-avatar,
+.nova-profile-menu__header .nova-avatar {
+  --nova-avatar-color: var(--nova-profile-avatar-color);
+
+  box-sizing: border-box;
+  padding: 3px;
+  background: var(--nova-secondary);
+}
+
+.nova-profile-menu__trigger .nova-avatar__initials,
+.nova-profile-menu__trigger .nova-avatar__image,
+.nova-app-header__profile .nova-avatar__initials,
+.nova-app-header__profile .nova-avatar__image,
+.nova-profile-menu__header .nova-avatar__initials,
+.nova-profile-menu__header .nova-avatar__image {
+  box-sizing: border-box;
+  border: 2px solid var(--nova-bg);
+}
+
+@media (forced-colors: active) {
+  .nova-profile-menu__trigger .nova-avatar__initials,
+  .nova-app-header__profile .nova-avatar__initials,
+  .nova-profile-menu__header .nova-avatar__initials {
+    /* System colours must override Avatar's inline background in this mode. */
+    background: Canvas !important;
+    color: CanvasText;
+    border-color: CanvasText;
+    forced-color-adjust: none;
+  }
+}
+
+.nova-profile-menu__trigger-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.nova-profile-menu__trigger-name {
+  overflow: hidden;
+  font-size: var(--nova-text-size-sm);
+  font-weight: 600;
+  color: var(--nova-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nova-profile-menu__trigger-email {
+  overflow: hidden;
+  font-size: var(--nova-profile-popover-trigger-email-text-size);
+  color: var(--nova-text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── Header-style trigger (used when `user` is passed, e.g. in AppHeader) ── */
+
+/* Now a <button>, so it needs the native chrome reset. */
+.nova-app-header__profile {
+  display: flex;
+  align-items: center;
+  /* 2.4: no padding around the trigger; the avatar is bigger instead
+     (40px, the 2.3 pin keeps 32px and its 8px padding). */
+  --nova-avatar-size: 40px;
+  --nova-avatar-initials-size: calc(15px * var(--nova-text-scale, 1));
+
+  gap: 10px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  /* Sized by the name and the role, neither of which is cut. */
+  flex-shrink: 0;
+}
+
+.nova-app-header__profile:focus-visible {
+  outline: 2px solid var(--nova-focus);
+  outline-offset: 2px;
+}
+
+/* Hover leaves the trigger itself alone: the name is underlined and the avatar
+   disc shifts a shade darker. */
+.nova-app-header__profile:hover,
+.nova-app-header__profile:focus-visible {
+  --nova-profile-avatar-bg: color-mix(
+    in srgb,
+    var(--nova-primary) 78%,
+    #000
+  );
+}
+
+.nova-app-header__profile:hover .nova-app-header__user-name,
+.nova-app-header__profile:focus-visible .nova-app-header__user-name {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+.nova-app-header__profile .nova-avatar__initials {
+  transition: background-color 0.15s ease;
+}
+
+/* Avatar-only variant: just the avatar, popover opens on click */
+.nova-app-header__profile--avatar {
+  gap: 0;
+  padding: 0;
+}
+
+/* Below the sidebar breakpoint variant="full" folds to the avatar shape rather
+   than push a name and email off the edge. Presentational only: the popover
+   still carries the full identity once opened. */
+@media (width <= 768px) {
+  .nova-app-header__profile {
+    gap: 0;
+    padding: 0;
+  }
+
+  /* Hidden from sight, not from assistive technology: the avatar beside it is
+     aria-hidden, so this text is what names the trigger at every width. */
+  .nova-app-header .nova-profile-menu__trigger-info,
+  .nova-app-header__profile .nova-app-header__user-info {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .nova-app-header__profile .nova-app-header__profile-chevron {
+    display: none;
+  }
+}
+
+.nova-app-header__user-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.nova-app-header__profile-chevron {
+  flex-shrink: 0;
+}
+
+.nova-app-header__user-name {
+  font-size: var(--nova-text-size-sm);
+  font-weight: 600;
+  color: var(--nova-text);
+  white-space: nowrap;
+}
+
+/* The role reads whole: it widens the column past the name when it needs to,
+   up to a cap, and past the cap it wraps onto a second line. Only a role longer
+   than two lines at the cap is clipped, and its full text is in the title. */
+.nova-app-header__user-role {
+  display: -webkit-box;
+  max-width: var(--nova-profile-popover-user-role-max-width);
+  overflow: hidden;
+  font-size: var(--nova-profile-popover-user-role-text-size);
+  color: var(--nova-text-muted);
+  overflow-wrap: break-word;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.nova-app-header__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.nova-app-header__skeleton-avatar {
+  width: var(--nova-avatar-size, 32px);
+  height: var(--nova-avatar-size, 32px);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.nova-app-header__user-info--loading {
+  gap: 6px;
+}
+
+.nova-app-header__skeleton-name {
+  width: 84px;
+  height: 12px;
+  border-radius: 4px;
+}
+
+.nova-app-header__skeleton-role {
+  width: 60px;
+  height: 11px;
+  border-radius: 4px;
+}
+
+/* ── Popover panel ── */
+
+/* As wide as the name needs, never under 320px; the email truncates and
+   never widens it. */
+.nova-profile-menu {
+  width: max-content;
+  min-width: min(320px, calc(100vw - 16px));
+  max-width: calc(100vw - 16px);
+  /* Taller than the screen (a short phone): the menu scrolls inside itself
+     instead of running off the bottom. */
+  max-height: var(--radix-popover-content-available-height, calc(100dvh - 16px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0;
+  background: var(--nova-bg);
+  border-radius: var(--nova-radius-xl);
+  box-shadow: var(--nova-shadow-md);
+  border: 1px solid var(--nova-border);
+  outline: none;
+  z-index: var(--nova-z-popover);
+}
+
+
+.nova-profile-menu__header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 20px;
+}
+
+.nova-profile-menu__header-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+/* Never truncated: wraps only when the panel hits the screen edge. */
+.nova-profile-menu__name {
+  font-size: var(--nova-text-size-base);
+  font-weight: 600;
+  color: var(--nova-text);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.nova-profile-menu__email {
+  contain: inline-size;
+  overflow: hidden;
+  font-size: var(--nova-text-size-xs);
+  color: var(--nova-text-secondary);
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nova-profile-menu__divider {
+  height: 1px;
+  background: var(--nova-border);
+}
+
+.nova-profile-menu__items {
+  display: flex;
+  flex-direction: column;
+  padding: 0 10px;
+}
+
+.nova-profile-menu__items--signout {
+  padding-block: 8px;
+}
+
+.nova-profile-menu__content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-block: 16px;
+}
+
+.nova-profile-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  border-radius: var(--nova-radius-base);
+  background: transparent;
+  color: var(--nova-text);
+  font-family: inherit;
+  font-size: var(--nova-text-size-base);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.nova-profile-menu__item > svg {
+  flex-shrink: 0;
+}
+
+.nova-profile-menu__item > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nova-profile-menu__item:hover {
+  background: var(--nova-hover);
+}
+
+.nova-profile-menu__item:focus-visible {
+  outline: 2px solid var(--nova-focus);
+  outline-offset: -2px;
+}
+
+.nova-profile-menu__item--danger {
+  color: var(--nova-error-text);
+}
+
+/* Touch screens: every row is a full 44px target. */
+@media (pointer: coarse) {
+  .nova-profile-menu__item {
+    min-height: 44px;
+  }
+}
+
+.nova-profile-menu__item--danger:hover {
+  background: var(--nova-error-bg);
+}
+
+/* ── Loading shimmer ────────────────────────────────────── */
+
+.nova-profile-menu__skeleton-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.nova-profile-menu__skeleton-avatar--lg {
+  width: 48px;
+  height: 48px;
+}
+
+.nova-profile-menu__trigger-info--loading,
+.nova-profile-menu__header-info--loading {
+  gap: 6px;
+}
+
+.nova-profile-menu__skeleton-name {
+  width: 60%;
+  height: 13px;
+  border-radius: 4px;
+}
+
+.nova-profile-menu__skeleton-email {
+  width: 80%;
+  height: 11px;
+  border-radius: 4px;
+}
+
+.nova-profile-menu__skeleton-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+}
+
+.nova-profile-menu__skeleton-item-icon {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.nova-profile-menu__skeleton-item-label {
+  width: 50%;
+  height: 13px;
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-profile-menu__trigger,
+  .nova-profile-menu__item {
+    transition: none;
+  }
+}

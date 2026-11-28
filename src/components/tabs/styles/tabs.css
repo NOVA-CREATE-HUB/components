@@ -1,0 +1,368 @@
+.nova-tabs {
+  --nova-tabs-font: var(--nova-font-body);
+  --nova-tabs-trigger-gap: 8px;
+
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  font-family: var(--nova-tabs-font);
+  color: var(--nova-text);
+  /* The bar and its content sit one section gap apart, the same value
+     PageSection uses between sections, with or without an AppLayout. */
+  gap: var(--nova-app-layout-body-gap, 24px);
+}
+
+.nova-tabs[data-orientation="vertical"] {
+  flex-direction: row;
+  align-items: flex-start;
+}
+
+.nova-tabs__list {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  gap: 4px;
+  flex-shrink: 0;
+  padding-bottom: 16px;
+}
+
+.nova-tabs__list[data-orientation="horizontal"] {
+  overflow: auto hidden;
+}
+
+.nova-tabs__list[data-orientation="horizontal"] .nova-tabs__trigger {
+  flex-shrink: 0;
+}
+
+/* A strip wider than its space fades the edge that has tabs past it. */
+.nova-tabs__list[data-orientation="horizontal"][data-overflow-end] {
+  mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+}
+.nova-tabs__list[data-orientation="horizontal"][data-overflow-start] {
+  mask-image: linear-gradient(to left, #000 calc(100% - 32px), transparent);
+}
+.nova-tabs__list[data-orientation="horizontal"][data-overflow-start][data-overflow-end] {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 32px,
+    #000 calc(100% - 32px),
+    transparent
+  );
+}
+
+.nova-tabs__list--default {
+  padding: 8px 12px 0;
+  border-bottom: 1px solid var(--nova-border);
+  background: var(--nova-surface-card);
+}
+
+.nova-tabs__list--line {
+  position: relative;
+  gap: 0;
+  padding: 0 4px;
+  border-bottom: 1px solid var(--nova-border);
+  background: transparent;
+}
+
+.nova-tabs[data-orientation="vertical"] .nova-tabs__list {
+  flex-direction: column;
+  padding: 12px 0;
+  border-bottom: none;
+  border-right: 1px solid var(--nova-border);
+}
+
+.nova-tabs--pill .nova-tabs__trigger {
+  border-radius: var(
+    --nova-tabs-pill-radius,
+    var(--nova-tabs-pill-radius, 9999px)
+  );
+}
+.nova-tabs--pill .nova-tabs__trigger[data-state="active"] {
+  color: var(--nova-on-primary);
+  z-index: 1;
+}
+
+.nova-tabs--pill .nova-tabs__trigger[data-state="active"]:hover {
+  background: transparent;
+  color: var(--nova-on-primary);
+}
+.nova-tabs__trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--nova-tabs-trigger-gap);
+  white-space: nowrap;
+  padding: 8px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--nova-radius-base)
+    var(--nova-radius-base) 0 0;
+  background: transparent;
+  color: var(--nova-text-secondary);
+  font-family: var(--nova-tabs-font);
+  font-size: var(--nova-text-size-sm);
+  font-weight: 500;
+  line-height: 1.4;
+  cursor: pointer;
+  transition:
+    color 150ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.nova-tabs__trigger:hover:not(:disabled) {
+  color: var(--nova-text);
+  background: var(--nova-hover);
+}
+.nova-tabs__trigger:focus-visible {
+  outline: 2px solid var(--nova-focus);
+  outline-offset: 2px;
+}
+
+.nova-tabs__trigger:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.nova-tabs--default .nova-tabs__trigger[data-state="active"] {
+  margin-bottom: -1px;
+  border-color: var(--nova-border);
+  border-bottom-color: var(--nova-bg);
+  background: var(--nova-bg);
+  color: var(--nova-primary-text);
+}
+
+.nova-tabs--line .nova-tabs__trigger {
+  margin-bottom: -1px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+
+.nova-tabs--line .nova-tabs__trigger[data-state="active"] {
+  color: var(--nova-primary-text);
+  background: transparent;
+}
+
+.nova-tabs__indicator {
+  position: absolute;
+  pointer-events: none;
+  background: var(--nova-primary);
+  transition:
+    transform 150ms ease,
+    width 150ms ease,
+    height 150ms ease,
+    top 150ms ease,
+    left 150ms ease;
+}
+.nova-tabs--pill .nova-tabs__list {
+  --nova-tabs-pill-gap: 6px;
+  gap: var(--nova-tabs-pill-gap);
+
+  /* No margin-bottom: `.nova-tabs` is a flex column with its own row gap, so a
+     margin here stacks on top of it and the panel sits ~31px down instead of
+     the intended 15px. */
+  position: relative;
+  background: var(--nova-surface-subtle);
+  padding: var(--nova-tabs-pill-gap);
+  border-radius: var(
+    --nova-tabs-pill-radius,
+    var(--nova-tabs-pill-radius, 999px)
+  );
+  width: fit-content;
+}
+.nova-tabs--pill .nova-tabs__indicator {
+  background: var(--nova-primary);
+  top: var(
+    --nova-tabs-indicator-cross-offset,
+    var(--nova-tabs-indicator-cross-offset, 0)
+  );
+  left: var(--nova-tabs-indicator-offset, 0);
+  width: var(--nova-tabs-indicator-size, 0);
+  height: var(
+    --nova-tabs-indicator-cross-size,
+    var(--nova-tabs-indicator-cross-size, 0)
+  );
+
+  border-radius: var(
+    --nova-tabs-pill-radius,
+    var(--nova-tabs-pill-radius, 9999px)
+  );
+}
+/* Bar sits inside a Card (16px corners), so it is less round than the card:
+   14px. The pills sit 6px in, so they get the standard 8px control corner
+   and stay concentric with the bar. */
+.nova-tabs--flat,
+.nova-tabs--flat-primary {
+  --nova-tabs-flat-radius: var(
+    --nova-tabs-flat-radius,
+    calc(var(--nova-radius-base) + 6px)
+  );
+}
+
+/* ── Flat and flat-primary variants: soft bar with a sliding active pill ──
+   Subtle container (6px inset), no dividers. Flat's pill is white;
+   flat-primary's is the primary colour with on-primary text. Both carry the
+   lightest shadow in the scale (`--nova-shadow-soft`) and share the sliding
+   indicator behind the triggers. */
+.nova-tabs--flat .nova-tabs__list,
+.nova-tabs--flat-primary .nova-tabs__list {
+  gap: 4px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 6px;
+  border: none;
+  border-radius: var(--nova-tabs-flat-radius);
+  background: var(--nova-surface-subtle);
+  position: relative;
+}
+
+.nova-tabs--flat .nova-tabs__trigger,
+.nova-tabs--flat-primary .nova-tabs__trigger {
+  margin-bottom: 0;
+  border: none;
+  border-radius: calc(var(--nova-tabs-flat-radius) - 6px);
+  background: transparent;
+  color: var(--nova-text);
+}
+
+.nova-tabs--flat .nova-tabs__trigger:hover:not(:disabled),
+.nova-tabs--flat-primary .nova-tabs__trigger:hover:not(:disabled) {
+  background: transparent;
+  color: var(--nova-text);
+}
+
+.nova-tabs--flat .nova-tabs__trigger[data-state="active"],
+.nova-tabs--flat-primary .nova-tabs__trigger[data-state="active"] {
+  color: var(--nova-text);
+  z-index: 1;
+}
+
+/* Hover never tints the active pill: triggers stay transparent, the sliding
+   indicator behind them carries the white. */
+.nova-tabs--flat .nova-tabs__trigger[data-state="active"]:hover:not(:disabled),
+.nova-tabs--flat-primary .nova-tabs__trigger[data-state="active"]:hover:not(:disabled) {
+  background: transparent;
+  color: var(--nova-text);
+}
+
+/* Sliding pill: follows the active trigger's size and position. Flat is
+   white; flat-primary's colour is overridden below. */
+.nova-tabs--flat .nova-tabs__indicator,
+.nova-tabs--flat-primary .nova-tabs__indicator {
+  background: var(--nova-bg);
+  top: var(
+    --nova-tabs-indicator-cross-offset,
+    var(--nova-tabs-indicator-cross-offset, 0)
+  );
+  left: var(--nova-tabs-indicator-offset, 0);
+  width: var(--nova-tabs-indicator-size, 0);
+  height: var(
+    --nova-tabs-indicator-cross-size,
+    var(--nova-tabs-indicator-cross-size, 0)
+  );
+  border-radius: calc(var(--nova-tabs-flat-radius) - 6px);
+}
+/* Every sliding active background (pill, flat, flat-primary) carries the
+   same lift. --nova-tabs-flat-shadow is kept as an older override. */
+.nova-tabs--pill .nova-tabs__indicator,
+.nova-tabs--flat .nova-tabs__indicator,
+.nova-tabs--flat-primary .nova-tabs__indicator {
+  box-shadow: var(
+    --nova-tabs-active-shadow,
+    var(--nova-tabs-flat-shadow, var(--nova-shadow-sm))
+  );
+}
+
+/* Flat-primary: primary pill, on-primary label. Hover never tints it. */
+.nova-tabs--flat-primary .nova-tabs__indicator {
+  background: var(--nova-primary);
+}
+
+.nova-tabs--flat-primary .nova-tabs__trigger[data-state="active"],
+.nova-tabs--flat-primary .nova-tabs__trigger[data-state="active"]:hover:not(:disabled) {
+  color: var(--nova-on-primary);
+}
+
+/* A Badge inside the active tab turns light with primary text, so a count
+   stays readable on the primary pill whatever variant it was given. */
+.nova-tabs--flat-primary .nova-tabs__trigger[data-state="active"] .nova-badge {
+  border-color: transparent;
+  background: var(--nova-bg);
+  color: var(--nova-primary);
+}
+
+.nova-tabs__list--line[data-orientation="horizontal"] .nova-tabs__indicator {
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  transform: translateX(
+    var(--nova-tabs-indicator-offset, 0)
+  );
+  width: var(--nova-tabs-indicator-size, 0);
+}
+
+.nova-tabs__list--line[data-orientation="vertical"] .nova-tabs__indicator {
+  top: 0;
+  right: 0;
+  width: 2px;
+  transform: translateY(
+    var(--nova-tabs-indicator-offset, 0)
+  );
+  height: var(--nova-tabs-indicator-size, 0);
+}
+
+.nova-tabs[data-orientation="vertical"] .nova-tabs__trigger {
+  width: 100%;
+  justify-content: flex-start;
+  border-radius: var(--nova-radius-base);
+  margin-bottom: 0;
+  text-align: left;
+}
+
+.nova-tabs[data-orientation="vertical"]
+  .nova-tabs__trigger[data-state="active"] {
+  border-color: transparent;
+  background: var(--nova-hover);
+}
+
+.nova-tabs__content {
+  background: transparent;
+  outline: none;
+}
+
+.nova-tabs__content[data-state="active"] {
+  animation: nova-tabs-content-in 150ms ease forwards;
+}
+
+@keyframes nova-tabs-content-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.nova-tabs__content:focus-visible {
+  outline: 2px solid var(--nova-focus);
+  outline-offset: -2px;
+}
+
+.nova-tabs[data-orientation="vertical"] .nova-tabs__content {
+  flex: 1;
+  min-width: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-tabs__content[data-state="active"] {
+    animation: none;
+  }
+
+  .nova-tabs__indicator {
+    transition: none;
+  }
+}

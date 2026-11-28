@@ -1,0 +1,33 @@
+export {
+  Popup,
+  PopupAnchor,
+  PopupBody,
+  PopupClose,
+  PopupContent,
+  PopupDescription,
+  PopupFooter,
+  PopupHeader,
+  PopupPortal,
+  PopupTitle,
+  PopupTrigger,
+} from "./Popup";
+
+export type {
+  PopupAction,
+  PopupBodyClassNames,
+  PopupBodyProps,
+  PopupClassNames,
+  PopupContentClassNames,
+  PopupContentProps,
+  PopupDeprecatedPlacement,
+  PopupDescriptionClassNames,
+  PopupDescriptionProps,
+  PopupFooterClassNames,
+  PopupFooterProps,
+  PopupHeaderClassNames,
+  PopupHeaderProps,
+  PopupProps,
+  PopupSize,
+  PopupTitleClassNames,
+  PopupTitleProps,
+} from "../../types/popup";

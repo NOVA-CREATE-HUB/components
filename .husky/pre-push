@@ -1,0 +1,84 @@
+# Every gate CI runs, on a clean export of HEAD and never on the working tree.
+# A gate that reads the working tree passes on uncommitted edits that CI never
+# sees, then fails in CI on a name or file the commits do not contain.
+set -e
+
+dirty=$(git status --short)
+
+if [ -n "$dirty" ]; then
+  echo "[pre-push] The working tree has uncommitted changes:"
+  echo "$dirty"
+  echo "[pre-push] They are not part of this push. Read each diff: commit what belongs to the push."
+  echo "[pre-push] The gates below run on a clean copy of HEAD."
+fi
+
+check_dir=$(mktemp -d)
+trap 'rm -rf "$check_dir"' EXIT
+
+git archive HEAD | tar -x -C "$check_dir"
+
+git_environment=$(git rev-parse --local-env-vars)
+
+# A copy-on-write clone where the filesystem has one (APFS), a plain copy elsewhere.
+# Never a symlink: Vite refuses files whose real path is outside the project.
+clone() {
+  cp -cR "$1" "$2" 2>/dev/null || cp -R "$1" "$2"
+}
+
+clone "$PWD/node_modules" "$check_dir/node_modules"
+[ -d "$PWD/mcp/node_modules" ] && clone "$PWD/mcp/node_modules" "$check_dir/mcp/node_modules"
+
+cd "$check_dir"
+
+# Foreign Git fixtures must not inherit the repository exported by this hook.
+unset $git_environment
+
+# The copy's node_modules was cloned from this checkout; pnpm must not try to
+# verify or reinstall it.
+export pnpm_config_verify_deps_before_run=false
+
+# The Security scan, as CI runs it: semgrep and Trivy over the source, pnpm audit over the lockfile,
+# judged by the vendored gate with the accepted advisories from .github/workflows/security.yml.
+# Trivy skips the cloned node_modules: the lockfile carries every dependency it judges.
+scan_dir=$(mktemp -d)
+trap 'rm -rf "$check_dir" "$scan_dir"' EXIT
+
+echo "[pre-push] Security scan: semgrep, Trivy and pnpm audit"
+status=0
+uvx --quiet --from semgrep==1.176.1 semgrep scan --config p/owasp-top-ten --config p/security-audit \
+  --metrics=off --quiet --json-output="$scan_dir/semgrep.json" > /dev/null 2>&1 || status=$?
+echo "$status" > "$scan_dir/semgrep.status"
+
+if command -v trivy > /dev/null 2>&1; then
+  trivy fs --quiet --skip-dirs node_modules,mcp/node_modules --scanners vuln,secret,misconfig --format json --output "$scan_dir/trivy.json" .
+else
+  docker run --rm -v "$check_dir":/src:ro -v "$scan_dir":/out aquasec/trivy:latest \
+    fs --quiet --skip-dirs /src/node_modules,/src/mcp/node_modules --scanners vuln,secret,misconfig \
+    --format json --output /out/trivy.json /src
+fi
+
+status=0
+pnpm audit --json > "$scan_dir/pnpm-audit.json" 2> /dev/null || status=$?
+echo "$status" > "$scan_dir/pnpm-audit.status"
+
+accepted=$(node -e '
+const text = require("node:fs").readFileSync(".github/workflows/security.yml", "utf8");
+const block = text.split("ACCEPTED_VULNERABILITIES: |")[1] ?? "";
+const lines = block.split("\n").slice(1);
+const indented = lines.slice(0, lines.findIndex((line) => !/^\s{8,}\S/.test(line)));
+console.log(indented.map((line) => line.trim()).join("\n"));
+')
+
+RESULTS_DIR="$scan_dir" BLOCKING=true EXTRA_TOOLS=pnpm-audit ACCEPTED="$accepted" \
+  bash .github/scripts/security-gate.sh > "$scan_dir/gate.log" 2>&1 \
+  || { grep -E "::error::|::warning::" "$scan_dir/gate.log" | sed "s/^/[pre-push] /"; exit 1; }
+
+pnpm run generate:tokens \
+  && pnpm run lint:css \
+  && pnpm run lint \
+  && pnpm run typecheck \
+  && pnpm run rules:check \
+  && pnpm run test \
+  && pnpm run test:types \
+  && pnpm run check:a11y \
+  && pnpm run build

@@ -1,0 +1,123 @@
+@theme {
+  --color-background: var(--nova-main-bg);
+  --color-foreground: var(--nova-text);
+
+  --color-primary: var(--nova-primary);
+  --color-primary-foreground: var(--nova-on-primary);
+  --color-primary-surface-foreground: var(--nova-on-primary-surface);
+  --color-brand-gold-foreground: var(--nova-on-secondary);
+  --color-primary-light: var(--nova-primary-light);
+
+  /* Brand chrome. Equal to --color-primary in light, deepened in dark. */
+  --color-primary-surface: var(--nova-primary-surface);
+
+  /* NOTE: --color-secondary intentionally maps to the neutral surface-dark tone
+     (existing Tailwind convention in this repo), NOT to the gold brand token
+     --nova-secondary. The gold brand color is exposed separately below as
+     --color-brand-gold so both remain reachable without changing --color-secondary's
+     existing meaning for consumers already using bg-secondary/text-secondary. */
+  --color-secondary: var(--nova-surface-dark);
+  --color-secondary-foreground: var(
+    --nova-text-secondary,
+    var(--nova-text-secondary)
+  );
+  --color-primary-text: var(--nova-primary-text);
+  --color-brand-gold: var(--nova-secondary);
+  --color-brand-gold-text: var(--nova-secondary-text);
+
+  --color-muted: var(--nova-surface-subtle);
+  --color-muted-foreground: var(
+    --nova-text-secondary,
+    var(--nova-text-secondary)
+  );
+  --color-text-muted: var(--nova-text-muted);
+
+  --color-accent: var(--nova-hover);
+  --color-accent-foreground: var(--nova-text);
+
+  --color-destructive: var(--nova-error);
+  --color-error: var(--nova-error);
+  --color-destructive-foreground: var(--nova-error-text);
+  --color-destructive-bg: var(--nova-error-bg);
+
+  /* -text is the ON-TINT reading colour: the status hue darkened (light) or
+     lightened (dark) until it clears 4.5:1 against its own color-mix tint on
+     every surface. The bare hue is for fills, borders and icons, never for
+     text on a tint. Enforced by contrast-tokens.test.ts. */
+  --color-error-text: var(--nova-error-text);
+  --color-error-foreground: var(--nova-on-error);
+
+  --color-success: var(--nova-success);
+  --color-success-foreground: var(--nova-on-success);
+  --color-success-text: var(--nova-success-text);
+
+  /* The "you are here" blue. Deliberately not --nova-primary. */
+  --color-info: var(--nova-info);
+  --color-info-foreground: var(--nova-on-info);
+  --color-info-text: var(--nova-info-text);
+
+  --color-warning: var(--nova-warning);
+  --color-warning-foreground: var(--nova-on-warning);
+  --color-warning-text: var(--nova-warning-text);
+
+  --color-card: var(--nova-bg);
+  --color-card-foreground: var(--nova-text);
+
+  --color-popover: var(--nova-bg);
+  --color-popover-foreground: var(--nova-text);
+
+  --color-panel: var(--nova-surface-panel);
+
+  --color-border: var(--nova-border);
+  --color-border-strong: var(--nova-border-strong);
+  --color-border-subtle: var(--nova-border-subtle);
+  --color-input: var(--nova-border-strong);
+  --color-ring: var(--nova-focus);
+
+  --radius: var(--nova-radius-base);
+  --radius-xl: var(--nova-radius-xl);
+  --radius-2xl: var(--nova-radius-2xl);
+
+  --font-family-sans: var(--nova-font);
+  --font-family-header: var(--nova-font-header);
+  --font-family-body: var(--nova-font-body);
+
+  --text-xs: var(--nova-text-size-xs);
+  --text-sm: var(--nova-text-size-sm);
+  --text-base: var(--nova-text-size-base);
+  --text-md: var(--nova-text-size-md);
+  --text-lg: var(--nova-text-size-lg);
+  --text-xl: var(--nova-text-size-xl);
+
+  --shadow-sm: var(--nova-shadow-sm);
+  --shadow-md: var(--nova-shadow-md);
+  --shadow-lg: var(--nova-shadow-lg);
+  --shadow-soft: var(--nova-shadow-soft);
+}
+
+/* ── Global token → Tailwind coverage checklist ──
+   Every --nova-* global token (src/styles/theme/{base,light,dark}.css) is either
+   mapped above or intentionally skipped here, so `npm run generate:tokens` +
+   this file together give full coverage. Component-scoped tokens
+   (--nova-<slug>-*) are NOT mapped here by design — see AGENTS.md.
+
+   Intentionally NOT mapped (not a fit for Tailwind's utility surface; consumed
+   directly via var(--nova-*) in component CSS instead):
+   - --nova-z-header, --nova-z-popover, --nova-z-overlay, --nova-z-modal,
+     --nova-z-select, --nova-z-alert, --nova-z-alert-content, --nova-z-dropdown,
+     --nova-z-toast, --nova-z-lock, --nova-z-lock-content
+     (z-index isn't a themeable Tailwind v4 @theme namespace; each component
+     already reads its z-index token straight from CSS)
+   - --nova-overlay, --nova-overlay-blur, --nova-shimmer-highlight (compositing
+     values used only inline by Modal/skeleton CSS, not general-purpose colors)
+   - --nova-surface-card (already equal to --nova-bg / --color-card)
+   - --nova-document-filter (PDF canvas compositing, consumed by DocumentViewer)
+   - --nova-text-scale (a unitless multiplier, not a length; it is already baked
+     into every --nova-text-size-* above, so the --text-* utilities scale with it
+     and a separate utility would be meaningless)
+   No --nova-success-bg or --nova-warning-bg tokens exist yet (unlike error, which
+   has a -bg companion) - new variants needing a tinted success/warning
+   background should use color-mix(in srgb, var(--nova-success) N%, transparent)
+   (see Badge/Notice) rather than inventing new global tokens for a single use.
+   Every status hue DOES have a -text companion; use it for any glyph drawn on
+   one of those tints. */

@@ -1,0 +1,138 @@
+export const meta = {
+  title: "RadioGroup",
+  description: "Radio group component",
+  category: "Components",
+  keywords: ["radio group", "radio button", "choice cards", "single select", "option list"],
+  since: "1.5.0",
+  status: "stable",
+  related: ["form-field", "checkbox"],
+  import: "@nova-create-hub/components",
+};
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { RadioGroupPreview } from "../previews/code/RadioGroupPreview";
+import { RadioGroupCardPreview } from "../previews/code/RadioGroupCardPreview";
+import { RadioDecisionFormPreview } from "../previews/code/RadioDecisionFormPreview";
+import radioGroupSource from "../previews/examples/radio-group.example.tsx?raw";
+import radioGroupCardSource from "../previews/examples/radio-group-card.example.tsx?raw";
+import radioDecisionFormSource from "../previews/examples/radio-decision-form.example.tsx?raw";
+
+# RadioGroup
+
+Accessible single-choice radio group built on `@radix-ui/react-radio-group`. Compose a `RadioGroup` root with `Radio` items; each item supports an optional label, optional description, and part-level `classNames`. Use `variant="card"` for bordered choice cards.
+
+## Example
+
+<ExampleTabs
+  title="Contact method"
+  preview={<RadioGroupPreview />}
+  code={radioGroupSource}
+/>
+
+## Choice cards
+
+Use `variant="card"` on `RadioGroup` to render each option as a bordered card with the control on the left and label plus description stacked beside it.
+
+<ExampleTabs
+  title="Plan selection"
+  preview={<RadioGroupCardPreview />}
+  code={radioGroupCardSource}
+/>
+
+## Decision form with a conditional field
+
+`RadioGroup` driving a verdict choice, with a `Textarea` reason field that's only required (via
+zod `superRefine`) when the verdict isn't the "approve" path — shown conditionally via
+`form.watch("verdict")`.
+
+<ExampleTabs
+  title="Verdict form with conditional reason field"
+  preview={<RadioDecisionFormPreview />}
+  code={radioDecisionFormSource}
+/>
+
+## Components
+
+### `RadioGroup`
+
+Root wrapper for a set of mutually exclusive options.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `id` | `string` | none | Id of the radiogroup root; forwarded by FieldControl |
+| `invalid` | `boolean` | Field's state, otherwise false | Marks the group invalid |
+| `aria-invalid` | `AriaAttributes["aria-invalid"]` | derived from invalid | Explicit accessible validation state |
+| `aria-describedby` | `string` | Field's description and error ids | Additional descriptions, merged with Field's descriptions |
+| `aria-label` | `string` | none | An explicit group name when no visible label is linked |
+| `aria-labelledby` | `string` | FieldLabel's id | Id of the visible group label |
+| `value` | `string` | — | Controlled selected value |
+| `defaultValue` | `string` | — | Initial selected value (uncontrolled) |
+| `onValueChange` | `(value: string) => void` | — | Called when selection changes |
+| `name` | `string` | — | Form field name shared by radios |
+| `disabled` | `boolean` | `false` | Disables all radios in the group |
+| `required` | `boolean` | — | Marks the group as required in forms |
+| `orientation` | `"horizontal" \| "vertical"` | `"vertical"` | Layout direction |
+| `variant` | `RadioGroupVariant` | `"default"` | `"default"` list or `"card"` choice cards |
+| `classNames` | `RadioGroupClassNames` | — | Part-level class overrides |
+| `className` | `string` | — | Merged onto the group root |
+| `children` | `ReactNode` | — | `Radio` items |
+
+### `Radio`
+
+Individual radio option. Must be rendered inside `RadioGroup`.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `value` | `string` | — | Option value (required) |
+| `label` | `ReactNode` | — | Visible label beside the control |
+| `description` | `ReactNode` | — | Secondary text under the label |
+| `disabled` | `boolean` | `false` | Disables this option |
+| `id` | `string` | — | Control id (auto-generated if omitted) |
+| `aria-label` | `string` | — | Accessible name when `label` is omitted |
+| `classNames` | `RadioClassNames` | — | Part-level class overrides |
+| `className` | `string` | — | Merged onto the radio wrapper |
+
+## Types
+
+### `RadioGroupProps`
+
+Props for `RadioGroup`. Supports controlled and uncontrolled selection.
+
+### `RadioProps`
+
+Props for `Radio`. Requires `value`; supports optional `label`, `description`, and styling hooks.
+
+### `RadioGroupVariant`
+
+`"default" | "card"` — layout style for the group and its options.
+
+### `RadioGroupClassNames`
+
+| Key | Applied to |
+|-----|------------|
+| `root` | Group root (`.nova-radio-group`) |
+
+### `RadioClassNames`
+
+| Key | Applied to |
+|-----|------------|
+| `root` | Outer wrapper (`.nova-radio`) |
+| `control` | Radio control (`.nova-radio__control`) |
+| `indicator` | Checked dot (`.nova-radio__indicator`) |
+| `content` | Label and description stack (`.nova-radio__content`) |
+| `label` | Visible label text |
+| `description` | Secondary description text |
+
+## Design tokens
+
+| Token | Default | Used for |
+|-------|---------|----------|
+| `--nova-radio-group-font` | `var(--nova-font-body)` | Font family override |
+
+## Notes
+
+- Provide `label` or `aria-label` on each `Radio` so options have accessible names.
+- When `description` is set, it is linked to the control via `aria-describedby`.
+- Checked state shows a primary-colored dot inside the circular control.
+- Card variant highlights the selected option with a primary border and light background.
+- Base `nova-*` classes are always applied; `classNames` and `className` append consumer classes for Tailwind utilities.

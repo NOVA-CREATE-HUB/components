@@ -1,0 +1,47 @@
+export const meta = {
+  title: "CalendarDisplay",
+  description: "Just the calendar unit: header, weekdays and day grid",
+  category: "Components",
+  keywords: ["calendar", "month grid", "day picker", "calendar display", "date grid"],
+  since: "2.5.0",
+  status: "stable",
+  related: ["date-selector", "date-range-selector", "calendar-view"],
+  import: "@nova-create-hub/components",
+};
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { CalendarDisplayPreview } from "../previews/code/CalendarDisplayPreview";
+import calendarDisplaySource from "../previews/examples/calendar-display.example.tsx?raw";
+
+# CalendarDisplay
+
+The calendar unit on its own: a header with arrows and **month and year dropdowns**, the weekday labels, and the day grid. It holds no selection logic and no popover. `DateSelector` and `DateRangeSelector` put it in a popover and decide what a press means; use it directly when you need a calendar on the page.
+
+It is controlled: you give it the month on show (`view`) and it asks for changes through `onViewChange`. A range picker shows two of them, each with its own `view`, the left with only a previous arrow (`showNext={false}`) and the right with only a next arrow (`showPrev={false}`).
+
+## Example
+
+<ExampleTabs
+  title="Single day"
+  preview={<CalendarDisplayPreview />}
+  code={calendarDisplaySource}
+/>
+
+## Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `view` | `{ year: number; month: number }` | required | The month on show (`month` is 0 to 11) |
+| `onViewChange` | `(view) => void` | required | Called by the arrows and the dropdowns |
+| `selected` | `Date \| null` | None | One chosen day, drawn solid |
+| `range` | `{ start: Date \| null; end: Date \| null }` | None | A chosen span: both ends solid, the days between tinted and joined |
+| `onSelect` | `(day: Date) => void` | None | A day was pressed |
+| `today` | `Date` | now | Where the dot goes |
+| `min` / `max` | `Date` | None | Days outside are not pressable |
+| `minYear` / `maxYear` | `number` | 1980 / this year + 10 | Bounds of the year dropdown |
+| `locale` | `string` | `"en-GB"` | Month and day names; weeks start on Monday |
+| `showPrev` / `showNext` | `boolean` | `true` | Each arrow, independently |
+| `disabled` | `boolean` | `false` | Disables the whole calendar |
+| `classNames` | `CalendarDisplayClassNames` | None | `root`, `header`, `nav`, `title`, `weekdays`, `weekday`, `grid`, `day` |
+
+The colours are their own set of tokens (`--nova-calendar-*`), apart from the form controls, so the picker can be themed on its own.

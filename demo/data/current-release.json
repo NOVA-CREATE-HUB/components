@@ -1,0 +1,149 @@
+{
+  "version": "2.8.1",
+  "series": "2.8",
+  "baseline": "2.7.2",
+  "baselineCommit": "d6fe9c127e42489453522d3fa45c54d41210e8a0",
+  "baselinePublishedAt": "2026-11-13T17:27:30Z",
+  "entries": [
+    {
+      "id": "skip-link",
+      "group": "new",
+      "title": "Landmarks and a skip link",
+      "description": "AppBody renders the page's one main landmark and AppHeader a header. The first Tab press shows Skip to main content, which moves focus into the page. Apps remove any main element of their own inside AppBody.",
+      "docs": "app-layout"
+    },
+    {
+      "id": "launchpad-arrange-menu",
+      "group": "new",
+      "title": "Arrange the Launchpad without dragging",
+      "description": "Every tile under All has an arrange menu that moves it a place left or right or into a folder, one press per step. Open it from the round button on the tile, or with Shift+F10 or the Menu key. Moves are announced to screen readers.",
+      "docs": "launchpad"
+    },
+    {
+      "id": "reveal-id",
+      "group": "new",
+      "title": "Identifiers on request",
+      "description": "RevealId keeps a record id, event id or hash off the page until asked for, then shows it as selectable text with a copy button. It replaces a read-only field. The second row starts revealed.",
+      "docs": "reveal-id",
+      "preview": "reveal-id"
+    },
+    {
+      "id": "breadcrumb-back",
+      "group": "new",
+      "title": "Back control in a breadcrumb",
+      "description": "BreadcrumbBack puts a compact Back control and a dot at the start of a trail. Breadcrumb tone=\"on-photo\" makes the trail read light over a dark photograph, so apps no longer restyle Button or the breadcrumb's parts.",
+      "docs": "breadcrumb",
+      "preview": "breadcrumb-back"
+    },
+    {
+      "id": "notification-dock",
+      "group": "new",
+      "title": "Notifications docked at the bottom",
+      "description": "NotificationDock is a notifications row at the bottom edge of the page that grows upward into a panel. The bell calls onActivate, the chevron opens the panel, and Escape closes it and returns focus to the chevron. Open the chevron to see it.",
+      "docs": "app-header",
+      "preview": "notification-dock",
+      "wide": true
+    },
+    {
+      "id": "nova-logo",
+      "group": "new",
+      "title": "The NOVA CREATE HUB seal from the library",
+      "description": "NovaLogo draws the NOVA CREATE HUB seal and lockup in the variant that reads on a light page, a dark page or a photograph. Apps use it in place of their own logo file.",
+      "docs": "nova-logo",
+      "preview": "nova-logo"
+    },
+    {
+      "id": "logo-intro",
+      "group": "new",
+      "title": "Seal intro for a full-screen wait",
+      "description": "LogoIntro draws the NOVA CREATE HUB seal as a portal opens, then holds it with an orbiting arc. Press Replay to draw it again.",
+      "docs": "logo-intro",
+      "preview": "logo-intro"
+    },
+    {
+      "id": "launchpad-directorates",
+      "group": "new",
+      "title": "Launchpad by directorate",
+      "description": "Tabs filter the systems by directorate. Tiles are moved by press and hold or Alt with the arrow keys, carry a count of waiting items and a New marker, and can be dropped onto one another to make folders. The layout is saved per reader and shared across apps on the same parent domain.",
+      "docs": "launchpad"
+    },
+    {
+      "id": "british-dates",
+      "group": "changed",
+      "title": "British dates",
+      "description": "DateSelector, DateRangeSelector and CalendarDisplay read 30 Nov 2026 by default, and a range reads 1 Jun 2026 to 18 Jun 2026. On a short window or a phone the calendar stays inside the screen and scrolls.",
+      "docs": "date-selector"
+    },
+    {
+      "id": "popup-scrolling",
+      "group": "changed",
+      "title": "Popups keep their actions in view",
+      "description": "Modal and Popup scroll their body at every size, with the header and actions always in view, so a long popup no longer carries Save and Cancel off screen.",
+      "docs": "popup"
+    },
+    {
+      "id": "login-seal",
+      "group": "changed",
+      "title": "Current NOVA CREATE HUB seal on sign-in and errors",
+      "description": "LoginScreen, ErrorScreen and the brand Sidebar carry the current seal, each in the variant with the strongest contrast on its surface.",
+      "docs": "login-screen",
+      "preview": "login-screen"
+    },
+    {
+      "id": "notification-icons",
+      "group": "changed",
+      "title": "Notification rows carry an icon",
+      "description": "AppHeaderNotificationItem and AppHeaderNotificationGroup take an icon and draw the bell when none is given. The time uses the secondary text colour, which meets WCAG AA on unread rows.",
+      "docs": "app-header",
+      "preview": "notifications-view-all"
+    },
+    {
+      "id": "phone-placeholder",
+      "group": "changed",
+      "title": "Phone number placeholder",
+      "description": "The empty number box shows an example number of the selected country and changes with it. Pick another country to see it. placeholder=\"\" shows none.",
+      "docs": "phone-number-input",
+      "preview": "phone-number-input"
+    },
+    {
+      "id": "combobox-multi-labels",
+      "group": "changed",
+      "title": "Multi-select names its choices",
+      "description": "The trigger lists the chosen options, and the ones past its width collapse into +N. Tick more options to see it.",
+      "docs": "combobox",
+      "preview": "combobox-multi"
+    },
+    {
+      "id": "table-clear-filters",
+      "group": "changed",
+      "title": "Clear filters",
+      "description": "The filter reset is a small secondary button reading Clear filters. Pick a role to see it.",
+      "docs": "table",
+      "preview": "table-filter-spread",
+      "wide": true
+    },
+    {
+      "id": "quick-actions-phone",
+      "group": "changed",
+      "title": "Quick actions on phones",
+      "description": "On a screen 640px wide or less the tiles fill the row, two across or one where two do not fit.",
+      "docs": "quick-actions",
+      "preview": "quick-actions"
+    },
+    {
+      "id": "sortable-handle-row",
+      "group": "changed",
+      "title": "Sortable rows keep their buttons",
+      "description": "A row with a handle is no longer itself a button. The handle carries the drag control, so edit and remove buttons in the row stay reachable.",
+      "docs": "sortable",
+      "preview": "sortable"
+    },
+    {
+      "id": "focus-ring-whole",
+      "group": "changed",
+      "title": "Focus rings stay whole",
+      "description": "Focus rings are no longer cropped where a scroll box sits flush against a control: the first and last control of a TableFilter popover, and Sidebar links and group headings in a scrolling rail.",
+      "docs": "table"
+    }
+  ]
+}

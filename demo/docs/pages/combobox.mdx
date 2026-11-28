@@ -1,0 +1,154 @@
+export const meta = {
+  title: "Combobox",
+  description: "Searchable single- and multi-select popover list",
+  category: "Components",
+  keywords: ["combobox", "multi select", "searchable select", "autocomplete", "typeahead"],
+  since: "2.1.0",
+  status: "stable",
+  related: ["dropdown", "command"],
+  import: "@nova-create-hub/components",
+};
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { ComboboxPreview } from "../previews/code/ComboboxPreview";
+import { ComboboxMultiPreview } from "../previews/code/ComboboxMultiPreview";
+import { ComboboxIconsPreview } from "../previews/code/ComboboxIconsPreview";
+import { ComboboxLongPreview } from "../previews/code/ComboboxLongPreview";
+import { ComboboxInModalPreview } from "../previews/code/ComboboxInModalPreview";
+import comboboxSingleSource from "../previews/examples/combobox-single.example.tsx?raw";
+import comboboxMultiSource from "../previews/examples/combobox-multi.example.tsx?raw";
+import comboboxIconsSource from "../previews/examples/combobox-icons.example.tsx?raw";
+import comboboxLongSource from "../previews/examples/combobox-long.example.tsx?raw";
+import comboboxInModalSource from "../previews/examples/combobox-in-modal.example.tsx?raw";
+
+# Combobox
+
+Searchable option list built on `cmdk`, opened from a trigger button (unlike `Dropdown`, which is Radix `Select`-based and has no search). Supports single selection, multi-selection with checkboxes, and a per-option leading icon adornment.
+
+## Example
+
+<ExampleTabs
+  title="Single select with search"
+  preview={<ComboboxPreview />}
+  code={comboboxSingleSource}
+/>
+
+<ExampleTabs
+  title="Multi-select with checkboxes"
+  preview={<ComboboxMultiPreview />}
+  code={comboboxMultiSource}
+/>
+
+<ExampleTabs
+  title="Per-option leading icon"
+  preview={<ComboboxIconsPreview />}
+  code={comboboxIconsSource}
+/>
+
+<ExampleTabs
+  title="Long list (scrolls past 320px)"
+  preview={<ComboboxLongPreview />}
+  code={comboboxLongSource}
+/>
+
+<ExampleTabs
+  title="Inside a modal (scroll, pick, Escape order)"
+  preview={<ComboboxInModalPreview />}
+  code={comboboxInModalSource}
+/>
+
+## Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `options` | `ComboboxOption[]` | none | The option list |
+| `multiple` | `boolean` | `false` | Enables multi-select mode; changes `value`/`onValueChange` to arrays |
+| `value` | `string \| null` (single) or `string[]` (multi) | none | Controlled selection |
+| `onValueChange` | `(value) => void` | none | Fires on selection change |
+| `placeholder` | `string` | `"Select"` | Trigger text when nothing is selected |
+| `selectedLabel` | `(selected: ComboboxOption[]) => ReactNode` | Selected label (single), selection count (multi) | Formats trigger content in either selection mode; full option labels remain searchable |
+| `searchPlaceholder` | `string` | `"Search..."` | Search input placeholder |
+| `disabled` | `boolean` | `false` | Disables the trigger |
+| `invalid` | `boolean` | `false` | Error styling + `aria-invalid` |
+| `clearable` | `boolean` | `false` | Shows a clear control when a selection exists |
+| `emptyMessage` | `ReactNode` | `"No results"` | Shown and announced when search matches nothing |
+| `onSearchChange` | `(term: string) => void` | none | Searches on the server: called with each typed term (and `""` when the list closes); `options` are shown as passed, unfiltered |
+| `loading` | `boolean` | `false` | Shows the loading state in place of the list; the search box keeps its focus and term, so it may be set during each server search |
+| `loadingLabel` | `string` | `"Loading options"` | Text shown and announced while `loading` |
+| `aria-label` | `string` | none | Accessible name for the trigger button, the open popup and its list |
+| `classNames` | `ComboboxClassNames` | none | Part-level class overrides |
+| `className` | `string` | none | Merged onto the root wrapper |
+| `name` | `string` | none | Renders a hidden input for native form submission (comma-joined in multi mode) |
+| `hasMore` | `boolean` | `false` | More options exist than the ones passed; an [`InfiniteCursor`](/docs/infinite-scroll#infinitecursor) loads the next page within 200px of the list viewport |
+| `onLoadMore` | `() => void` | none | Fetch the next page of options and pass them in `options` (TanStack Query: `fetchNextPage`) |
+| `loadingMore` | `boolean` | `false` | A page is being fetched; `onLoadMore` waits until it clears (`isFetchingNextPage`) |
+| `loadingMoreLabel` | `string` | `"Loading more options"` | Announced while the next page loads |
+| `noAnimate` | `boolean` | `false` | Opens and closes the list without motion |
+
+### Long and server-backed lists
+
+A Combobox whose options come from the API should load them a page at a time rather than all at once. Wire it to the `useInfiniteQueryEndpoint` hook from the [Infinite scroll guide](/docs/infinite-scroll#wiring-it-to-the-api-client):
+
+```tsx
+const people = useInfiniteQueryEndpoint(peopleEndpoints.list);
+
+<Combobox
+  aria-label="Assignee"
+  options={people.items.map((p) => ({ value: p.id, label: p.name }))}
+  value={assignee}
+  onValueChange={setAssignee}
+  hasMore={!!people.hasNextPage}
+  onLoadMore={people.fetchNextPage}
+  loadingMore={people.isFetchingNextPage}
+/>
+```
+
+## Types
+
+### `ComboboxProps`
+
+A discriminated union on `multiple`: when `multiple: true`, `value`/`onValueChange` are typed as `string[]`; otherwise `string | null`.
+
+### `ComboboxOption`
+
+| Key | Type | Description |
+|-----|------|--------------|
+| `value` | `string` | Unique option value |
+| `label` | `string` | Display label; also used for search matching |
+| `disabled` | `boolean?` | Excludes the option from selection |
+| `icon` | `ReactNode?` | Leading adornment (e.g. a star icon) |
+
+### `ComboboxClassNames`
+
+Part-level class names merged after base `nova-combobox*` styles:
+
+| Key | Applied to |
+|-----|------------|
+| `root` | Outer wrapper `<span>` |
+| `trigger` | Trigger `<button>` |
+| `content` | Popover content |
+| `input` | Search `<input>` |
+| `list` | Option list |
+| `item` | Each option row |
+| `itemIcon` | Leading icon wrapper |
+| `itemCheck` | Trailing check/checkbox indicator |
+| `empty` | "No results" message |
+
+## Design tokens
+
+| Token | Default | Used for |
+|-------|---------|----------|
+| `--nova-combobox-trigger-height` | `40px` | Trigger button height |
+| `--nova-combobox-radius` | `var(--nova-radius-base)` | Trigger and popover corner radius |
+| `--nova-combobox-font` | `var(--nova-font-body)` | Font family |
+| `--nova-combobox-label-size` | `var(--nova-text-size-base)` | Trigger/search/item font size |
+| `--nova-combobox-menu-max-height` | `320px` | Max height of the scrollable option list |
+
+## Notes
+
+- Queried options use Combobox; reserve Dropdown for a small fixed list. Strongly recommend the integrated cursor for paginated options: pass `hasMore`, `onLoadMore` and `loadingMore`, with optional `loadingMoreLabel`. The component owns observation and suppresses duplicate loads while fetching. Pagination remains optional for bounded lists. Keep selected options and their real labels in `options` across page updates.
+- Single-select closes the popover on selection; multi-select keeps it open so several options can be toggled in one pass, matching the checkbox-row pattern.
+- Search matches against each option's `label` via cmdk's `keywords`, while `value` stays the stable identifier passed to `onValueChange`: labels don't need to be unique for selection to work correctly.
+- The multi-select checkbox visual reuses the same checked-state colors as `Checkbox` (`--nova-primary` background, white check); single-select shows a plain check mark instead of a checkbox box.
+- The internal search input already carries the ARIA `combobox` role (from `cmdk`); the trigger button intentionally uses `aria-haspopup="listbox"` instead, to avoid two conflicting `combobox` roles being present at once when open.
+- The open popup and its list take the control's name (`aria-label` or `aria-labelledby`). The loading, empty and loading-more states are announced from a status region beside the list, never inside it, since a listbox may own only options; an empty list is hidden rather than left as an empty listbox.

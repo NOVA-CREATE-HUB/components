@@ -1,0 +1,42 @@
+export const meta = {
+  title: "DotsLoader",
+  description: "Three dots that swell in a continuous wave, sized and coloured by props",
+  category: "Components",
+  keywords: ["loader", "loading", "dots", "spinner", "progress"],
+  since: "2.4.4",
+  status: "stable",
+  related: ["button", "login-screen"],
+  import: "@nova-create-hub/components",
+};
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { DotsLoaderPreview } from "../previews/code/DotsLoaderPreview";
+import dotsLoaderSource from "../previews/examples/dots-loader.example.tsx?raw";
+
+# DotsLoader
+
+Three dots that swell one after another in a continuous wave. Each dot runs the same sine-eased loop, offset by an eighth of the cycle, and only transform and opacity animate, so the motion stays smooth. It inherits the surrounding text colour, so it works on any surface.
+
+## Example
+
+<ExampleTabs
+  title="Sizes and colour"
+  preview={<DotsLoaderPreview />}
+  code={dotsLoaderSource}
+/>
+
+## Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `color` | `string` | text colour | Any CSS colour for the dots. |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | Dot size: 6px, 8px or 12px. |
+| `label` | `string` | `"Loading"` | Text announced to screen readers. |
+| `classNames` | `DotsLoaderClassNames` | none | `root` and `dot` overrides. |
+| `className` | `string` | none | Merged onto the root. |
+
+## Notes
+
+- The root has `role="status"` with a visually hidden label; the dots are hidden from assistive tech.
+- Pass `color` for a fixed colour or leave it to inherit, for example white inside a filled button.
+- Motion is replaced by static dots under `prefers-reduced-motion`.

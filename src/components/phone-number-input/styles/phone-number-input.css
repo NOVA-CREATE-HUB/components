@@ -1,0 +1,242 @@
+.nova-phone-number-input {
+  --nova-phone-number-input-font: var(--nova-font-body);
+  --nova-phone-number-input-height: 40px;
+
+  display: flex;
+  align-items: stretch;
+  position: relative;
+  min-height: var(--nova-phone-number-input-height);
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 1px solid var(--nova-input-border);
+  border-radius: 10px;
+  background: var(--nova-input-bg);
+  box-shadow: var(--nova-input-shadow);
+  color: var(--nova-input-text);
+  font-size: var(--nova-text-size-base);
+  font-feature-settings: "calt" off, "liga" off;
+  letter-spacing: -0.006em;
+  line-height: 20px;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s,
+    box-shadow 0.15s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-phone-number-input {
+    transition: none;
+  }
+}
+
+.nova-phone-number-input:hover:not(.nova-phone-number-input--disabled, :focus-within) {
+  background: var(--nova-input-bg-hover);
+  box-shadow: none;
+  color: var(--nova-input-text-hover);
+}
+
+.nova-phone-number-input:focus-within {
+  border-color: var(--nova-input-border-focus);
+  box-shadow:
+    0 0 0 2px var(--nova-bg),
+    0 0 0 4px var(--nova-input-ring);
+}
+
+.nova-phone-number-input--invalid {
+  border-color: var(--nova-input-error);
+}
+
+.nova-phone-number-input--invalid:focus-within {
+  border-color: var(--nova-input-error);
+  box-shadow:
+    0 0 0 2px var(--nova-bg),
+    0 0 0 4px var(--nova-input-ring-error);
+}
+
+.nova-phone-number-input--disabled {
+  border-color: transparent;
+  background: var(--nova-input-disabled-bg);
+  box-shadow: none;
+  color: var(--nova-input-disabled);
+  cursor: not-allowed;
+}
+
+.nova-phone-number-input--disabled .nova-phone-number-input__input,
+.nova-phone-number-input--disabled .nova-phone-number-input__input::placeholder,
+.nova-phone-number-input--disabled .nova-phone-number-input__prefix {
+  color: var(--nova-input-disabled);
+  cursor: not-allowed;
+}
+
+/* The country picker is the whole left segment of the field: full height,
+   divided from the number by a line, rounded only where the field is. */
+.nova-phone-number-input__prefix {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px 0 12px;
+  border: none;
+  border-right: 1px solid var(--nova-input-border);
+  background: transparent;
+  color: inherit;
+  font-size: var(--nova-text-size-base);
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  outline: none;
+  border-radius: calc(var(--nova-radius-base) - 1px) 0 0
+    calc(var(--nova-radius-base) - 1px);
+  transition: background-color 0.15s;
+}
+
+.nova-phone-number-input--disabled .nova-phone-number-input__prefix {
+  cursor: not-allowed;
+}
+
+.nova-phone-number-input__prefix:hover:not(:disabled),
+.nova-phone-number-input__prefix:focus-visible,
+.nova-phone-number-input__prefix[data-state="open"] {
+  background: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-phone-number-input__prefix {
+    transition: none;
+  }
+}
+
+.nova-phone-number-input__flag {
+  display: block;
+  width: 20px;
+  height: 14px;
+  flex-shrink: 0;
+  border-radius: 2px;
+  object-fit: cover;
+}
+
+.nova-phone-number-input__dial {
+  font-size: var(--nova-text-size-base);
+  font-weight: 500;
+}
+
+.nova-phone-number-input__chevron {
+  color: var(--nova-input-icon);
+  transition: transform 0.2s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-phone-number-input__chevron {
+    transition: none;
+  }
+}
+
+.nova-phone-number-input__chevron--open {
+  transform: rotate(180deg);
+}
+
+.nova-phone-number-input__input {
+  flex: 1;
+  padding: 10px 10px 10px 12px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: var(--nova-text-size-base);
+  font-family: var(--nova-phone-number-input-font);
+  outline: none;
+  min-width: 0;
+}
+
+.nova-phone-number-input__input::placeholder {
+  color: var(--nova-input-placeholder);
+}
+
+.nova-phone-number-input__dropdown {
+  --nova-phone-number-input-dropdown-font: var(--nova-font-body);
+  --nova-phone-number-input-dropdown-width: 320px;
+  --nova-phone-number-input-dropdown-max-height: 300px;
+
+  z-index: var(--nova-z-select, 50);
+  width: var(--nova-phone-number-input-dropdown-width);
+  max-height: var(--nova-phone-number-input-dropdown-max-height);
+  border-radius: var(--nova-radius-base);
+  border: 1px solid var(--nova-border);
+  background: var(--nova-bg);
+  box-shadow: var(--nova-shadow-lg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.nova-phone-number-input__search {
+  padding: 8px;
+  border-bottom: 1px solid var(--nova-border);
+}
+
+.nova-phone-number-input__search-input {
+  width: 100%;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--nova-border);
+  border-radius: var(--nova-radius-base);
+  background: var(--nova-bg);
+  color: var(--nova-text);
+  font-size: var(--nova-text-size-base);
+  font-family: var(--nova-phone-number-input-dropdown-font);
+  outline: none;
+  box-sizing: border-box;
+}
+
+.nova-phone-number-input__search-input:focus {
+  border-color: var(--nova-primary);
+  box-shadow: 0 0 0 1px var(--nova-primary);
+}
+
+.nova-phone-number-input__list {
+  overflow-y: scroll;
+  flex: 1;
+}
+
+.nova-phone-number-input__option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 12px;
+  border: none;
+  background: transparent;
+  color: var(--nova-text);
+  font-size: var(--nova-text-size-base);
+  font-family: var(--nova-phone-number-input-dropdown-font);
+  cursor: pointer;
+  text-align: left;
+}
+
+.nova-phone-number-input__option:hover {
+  background: var(--nova-hover);
+}
+
+.nova-phone-number-input__option--selected {
+  background: var(--nova-primary-light);
+}
+
+.nova-phone-number-input__option-flag {
+  display: block;
+  width: 20px;
+  height: 14px;
+  flex-shrink: 0;
+  border-radius: 2px;
+  object-fit: cover;
+}
+
+.nova-phone-number-input__option-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nova-phone-number-input__option-dial {
+  color: var(--nova-text-secondary);
+  flex-shrink: 0;
+}

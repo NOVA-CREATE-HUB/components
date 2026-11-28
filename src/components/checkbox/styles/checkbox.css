@@ -1,0 +1,72 @@
+.nova-checkbox {
+  --nova-checkbox-font: var(--nova-font-body);
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-family: var(--nova-checkbox-font);
+  font-size: var(--nova-text-size-base);
+  line-height: 1.4;
+  color: var(--nova-text);
+  cursor: pointer;
+  user-select: none;
+}
+
+.nova-checkbox--disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.nova-checkbox__control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  border: 1px solid var(--nova-border-strong);
+  border-radius: calc(var(--nova-radius-base) - 2px);
+  background: var(--nova-bg);
+  cursor: inherit;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.nova-checkbox__control[data-state="checked"],
+.nova-checkbox__control[data-state="indeterminate"] {
+  border-color: var(--nova-primary);
+  background: var(--nova-primary);
+  color: var(--nova-on-primary);
+}
+
+.nova-checkbox__control:focus-visible {
+  outline: 2px solid var(--nova-focus);
+  outline-offset: 2px;
+}
+
+.nova-checkbox__control:disabled {
+  cursor: not-allowed;
+}
+
+.nova-checkbox__indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: currentcolor;
+}
+
+.nova-checkbox__icon {
+  width: 14px;
+  height: 14px;
+}
+
+.nova-checkbox__label {
+  line-height: 1.4;
+}
+
+.nova-checkbox__control[data-state="checked"] + .nova-checkbox__label,
+.nova-checkbox:has(.nova-checkbox__control[data-state="checked"]) .nova-checkbox__label {
+  color: var(--nova-text);
+}

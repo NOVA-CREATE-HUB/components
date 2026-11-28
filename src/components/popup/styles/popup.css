@@ -1,0 +1,220 @@
+/* Always centred in the viewport: there is nothing to anchor to. */
+.nova-popup {
+  --nova-popup-font: var(--nova-font-body);
+  --nova-popup-radius: var(--nova-radius-2xl);
+  --nova-popup-padding: 32px;
+  --nova-popup-gap: 24px;
+  --nova-popup-width: 500px;
+  --nova-popup-border-width: 1px;
+  --nova-popup-footer-gap: 16px;
+
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: var(--nova-z-modal);
+  display: flex;
+  width: min(var(--nova-popup-width), calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  flex-direction: column;
+  gap: var(--nova-popup-gap);
+  overflow-y: auto;
+  padding: var(--nova-popup-padding);
+  background: var(--nova-bg);
+  border: var(--nova-popup-border-width) solid var(--nova-border-subtle);
+  border-radius: var(--nova-popup-radius);
+  box-shadow: var(--nova-shadow-lg);
+  font-family: var(--nova-popup-font);
+  font-size: var(--nova-text-size-base);
+  line-height: 1.4;
+  color: var(--nova-text);
+  text-align: left;
+  transform: translate(-50%, -50%);
+}
+
+.nova-popup[data-state="open"] {
+  animation: nova-popup-in 200ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.nova-popup[data-state="closed"] {
+  animation: nova-popup-out 140ms ease forwards;
+}
+
+@keyframes nova-popup-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 8px)) scale(0.98);
+  }
+}
+
+@keyframes nova-popup-out {
+  to {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 4px)) scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-popup[data-state] {
+    animation: none;
+  }
+}
+
+.nova-popup:focus-visible {
+  outline: 2px solid var(--nova-focus);
+  outline-offset: 2px;
+}
+
+/* At every size the body scrolls and the header and actions stay in view: content longer than the window never
+   carries Save and Cancel off screen. A popup built without a body part keeps scrolling as a whole. */
+.nova-popup:has(> .nova-popup__body) {
+  overflow: hidden;
+}
+
+.nova-popup > .nova-popup__body {
+  flex: 1 1 auto;
+  width: auto;
+  min-height: 0;
+  /* Room for the focus rings of fields at the body's edges, which the scroll box would otherwise cut. */
+  margin: -4px;
+  padding: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.nova-popup:has(> .nova-popup__body) > .nova-popup__header,
+.nova-popup:has(> .nova-popup__body) > .nova-popup__footer {
+  flex-shrink: 0;
+}
+
+.nova-popup--max {
+  --nova-popup-max-gutter: 24px;
+
+  width: calc(100vw - 2 * var(--nova-popup-max-gutter));
+  height: calc(100dvh - 2 * var(--nova-popup-max-gutter));
+  max-height: calc(100dvh - 2 * var(--nova-popup-max-gutter));
+  overflow: hidden;
+}
+
+.nova-popup--max > .nova-popup__body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.nova-popup--max > .nova-popup__header,
+.nova-popup--max > .nova-popup__footer {
+  flex-shrink: 0;
+}
+
+.nova-popup__header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px;
+}
+
+/* A long title wraps before the close button instead of running under it. */
+.nova-popup:has(> .nova-popup__close) > .nova-popup__header {
+  padding-right: calc(var(--nova-close-size) + 2px);
+}
+
+.nova-popup__header-actions {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: start;
+}
+
+.nova-popup__header > :not(.nova-popup__title, .nova-popup__header-actions) {
+  grid-column: 1 / -1;
+}
+
+.nova-popup__title {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--nova-text-size-lg);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--nova-text);
+}
+
+.nova-popup__description {
+  margin: 0;
+  font-size: var(--nova-text-size-md);
+  line-height: 1.4285;
+  color: var(--nova-text-secondary);
+}
+
+.nova-popup__body {
+  width: 100%;
+}
+
+/* A rule above the actions, as on the confirmation dialogs. */
+.nova-popup__footer {
+  display: flex;
+  width: 100%;
+  padding-top: 24px;
+  border-top: 1px solid var(--nova-border-subtle);
+  gap: var(--nova-popup-footer-gap);
+}
+
+/* One row, however many actions: ButtonList shares the full width equally. */
+.nova-popup__actions {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* The shared close look (--nova-close-* in the theme). The 32px round target is
+   centred where the 28px square used to be, so the icon does not move. */
+.nova-popup__close {
+  position: absolute;
+  /* Centred on the title's first line and set in from the corner by the padding, so an app or a phone layout that
+     changes the padding moves the close with the title instead of leaving it lower. */
+  top: calc(
+    var(--nova-popup-padding) +
+    (var(--nova-text-size-lg) * 1.4 - var(--nova-close-size)) / 2
+  );
+  right: calc(var(--nova-popup-padding) - 6px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--nova-close-size);
+  height: var(--nova-close-size);
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--nova-text-secondary);
+  cursor: pointer;
+  transition: var(--nova-close-transition);
+}
+
+.nova-popup__close:hover {
+  background: var(--nova-close-hover-bg);
+  color: var(--nova-text);
+}
+
+.nova-popup__close:active {
+  background: var(--nova-close-active-bg);
+  transform: scale(0.94);
+}
+
+.nova-popup__close:focus-visible {
+  outline: 2px solid var(--nova-primary);
+  outline-offset: 2px;
+}
+
+/* Modal rendered as a Popup. `xl` and `2xl` keep the extra room their content
+   was laid out for; every smaller size is the one popup width. */
+.nova-modal-popup--xl {
+  --nova-popup-width: 800px;
+}
+
+.nova-modal-popup--2xl {
+  --nova-popup-width: 1024px;
+}
+
+/* Modal footers hold their own buttons, not `actions`: they share the row
+   equally, the way the Popup footer does. */
+.nova-modal-popup__footer > * {
+  flex: 1 1 0;
+  min-width: 0;
+}

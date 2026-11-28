@@ -1,0 +1,130 @@
+/* Scale-aware text size for the name, declared on :root so a novaTheme()
+   override at the component selector still wins. */
+:root {
+  --nova-hero-banner-name-text-size: calc(26px * var(--nova-text-scale, 1));
+}
+
+/* HeroBanner: edge-to-edge dashboard hero. Gradient runs deep navy into
+   the new #0c4a6e and fades over the preset artwork on the right. */
+.nova-hero-banner {
+  --nova-hero-banner-surface: #051b2c;
+  --nova-hero-banner-surface-accent: #0c4a6e;
+  --nova-hero-banner-accent: #b8960c;
+  --nova-hero-banner-heading-text: #f2f4f8;
+  --nova-hero-banner-body-text: #e2e8f0;
+
+  position: relative;
+  width: 100%;
+  min-height: 148px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--nova-hero-banner-surface);
+  color: var(
+    --nova-hero-banner-heading-text,
+    var(--nova-hero-banner-heading-text)
+  );
+  display: flex;
+}
+
+.nova-hero-banner__image {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 54%;
+  height: 100%;
+  min-height: 100%;
+  object-fit: cover;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+/* The scrim is laid out 200% wide and scaled to half, so it reads as 100%; it starts unscaled so the colour covers the artwork, then eases back. Only transform animates, so there is no layout work per frame. */
+.nova-hero-banner__scrim {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 200%;
+  transform: scaleX(0.5);
+  transform-origin: left center;
+  will-change: transform;
+  animation: nova-hero-banner-scrim 1.8s cubic-bezier(0.22, 1, 0.36, 1) 0.9s both;
+  background: linear-gradient(
+    88.54deg,
+    var(--nova-hero-banner-surface) 0%,
+    var(--nova-hero-banner-surface) 33%,
+    var(
+        --nova-hero-banner-surface-accent,
+        var(--nova-hero-banner-surface-accent)
+      )
+      55%,
+    transparent 71%
+  );
+  pointer-events: none;
+}
+
+.nova-hero-banner__content {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 24px 32px;
+  min-height: 100%;
+}
+
+.nova-hero-banner__text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+  justify-content: space-between;
+  height: 100%;
+}
+
+.nova-hero-banner__greeting {
+  font-size: var(--nova-text-size-base);
+  line-height: 1.4;
+  color: var(--nova-hero-banner-accent);
+}
+
+.nova-hero-banner__name {
+  font-size: var(
+    --nova-hero-banner-name-text-size,
+    var(--nova-hero-banner-name-text-size)
+  );
+  font-weight: 500;
+  line-height: 1.2;
+  margin-top: auto;
+  color: var(
+    --nova-hero-banner-heading-text,
+    var(--nova-hero-banner-heading-text)
+  );
+}
+
+.nova-hero-banner__date {
+  font-size: var(--nova-text-size-md);
+  line-height: 1.4;
+  color: var(--nova-hero-banner-body-text);
+  opacity: 0.8;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+@keyframes nova-hero-banner-scrim {
+  from {
+    transform: scaleX(1);
+  }
+
+  to {
+    transform: scaleX(0.5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-hero-banner {
+    transition: none;
+  }
+
+  .nova-hero-banner__scrim {
+    animation: none;
+  }
+}

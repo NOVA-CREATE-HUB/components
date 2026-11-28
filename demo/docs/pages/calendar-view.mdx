@@ -1,0 +1,92 @@
+export const meta = {
+  title: "CalendarView",
+  description: "Month grid with events, day selection, keyboard navigation and a +N more list",
+  category: "Components",
+  keywords: ["calendar", "month view", "schedule", "events", "agenda"],
+  since: "2.4.4",
+  status: "stable",
+  related: ["date-selector", "date-range-selector", "timeline"],
+  import: "@nova-create-hub/components",
+};
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { CalendarViewPreview } from "../previews/code/CalendarViewPreview";
+import calendarViewSource from "../previews/examples/calendar-view.example.tsx?raw";
+
+# CalendarView
+
+A month grid for showing events. It always draws six weeks, so the height never jumps between months. Events are tinted chips; a day with more than `maxEventsPerDay` shows the first chips and folds the rest into a "+N more" list. In containers narrower than 640px the chips collapse to coloured dots.
+
+Use it to see what is on, not to pick a date. For a date field use [DateSelector](/docs/date-selector).
+
+## Example
+
+<ExampleTabs
+  title="Month view"
+  preview={<CalendarViewPreview />}
+  code={calendarViewSource}
+/>
+
+## Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `events` | `CalendarViewEvent[]` | `[]` | Events to place on the grid. |
+| `month` | `Date` | none | Visible month (any date in it). Pass with `onMonthChange` to control it. |
+| `defaultMonth` | `Date` | this month | Initial month when uncontrolled. |
+| `onMonthChange` | `(month: Date) => void` | none | Called with the first day of the new month. |
+| `selectedDate` | `Date \| null` | none | Selected day. Pass with `onSelectDate` to control it. |
+| `defaultSelectedDate` | `Date \| null` | `null` | Initial selection when uncontrolled. |
+| `onSelectDate` | `(date: Date) => void` | none | Called when a day is chosen. |
+| `onEventClick` | `(event: CalendarViewEvent) => void` | none | Called when a chip is pressed. Pressing a chip does not select the day. |
+| `weekStartsOn` | `0 \| 1` | `1` | First column: 1 is Monday, 0 is Sunday. |
+| `maxEventsPerDay` | `number` | `2` | Chips shown per day before the "+N more" list. |
+| `minYear` | `number` | 50 years back | Earliest year in the year dropdown. The visible year is always included. |
+| `maxYear` | `number` | 25 years ahead | Latest year in the year dropdown. |
+| `locale` | `string` | `"en-GB"` | Locale for month and weekday names. |
+| `loading` | `boolean` | `false` | Marks the grid busy and shows quiet placeholder bars instead of events. |
+| `headerActions` | `ReactNode` | none | Extra controls on the right of the header. |
+| `classNames` | `CalendarViewClassNames` | none | Slot overrides. |
+| `className` | `string` | none | Merged onto the root. |
+
+## Types
+
+### CalendarViewEvent
+
+| Key | Type | Description |
+|-----|------|-------------|
+| `id` | `string` | Unique key. |
+| `title` | `string` | Chip text, also read by screen readers. |
+| `start` | `Date \| string` | First day. A `"YYYY-MM-DD"` string is read as a local date, never as UTC. |
+| `end` | `Date \| string` | Last day for a multi-day event. The chip shows on every day it covers. |
+| `time` | `string` | Optional label shown before the title, for example `"09:30"`. |
+| `tone` | `"primary" \| "info" \| "success" \| "warning" \| "error" \| "neutral"` | Chip colour. Defaults to `primary`. |
+
+### CalendarViewClassNames
+
+| Key | Applied to |
+|-----|------------|
+| `root` | Outer section |
+| `header` | Title and controls row |
+| `title` | Month heading, visible to screen readers only |
+| `pickers` | Month and year dropdowns |
+| `controls` | Today and paging buttons |
+| `weekdays` | Weekday header row |
+| `grid` | The grid |
+| `day` | Each day cell |
+| `event` | Each event chip |
+| `more` | The "+N more" button |
+
+## Jumping to a month or year
+
+The header holds a month dropdown and a year dropdown. Pick either one to jump straight there, without paging month by month. The Today button and the previous and next arrows sit beside them.
+
+## Keyboard
+
+The grid has one tab stop. Arrow keys move by a day or a week, Home and End jump to the start and end of the week, and Page Up and Page Down change the month. Enter or Space selects the focused day.
+
+## Notes
+
+- Dates use local time throughout; the grid never shifts a day through UTC.
+- Today is filled, the selected day gets a tinted background. Neither uses a border.
+- Fetch events for the visible month in `onMonthChange` and pass `loading` while they arrive.

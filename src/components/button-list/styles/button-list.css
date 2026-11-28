@@ -1,0 +1,52 @@
+:root {
+  --nova-button-list-gap: 12px;
+  --nova-button-list-radius: 10px;
+}
+
+.nova-button-list {
+  display: flex;
+  align-items: center;
+  gap: var(--nova-button-list-gap);
+}
+
+.nova-button-list--divider {
+  padding-top: 16px;
+  border-top: 1px solid var(--nova-border);
+}
+
+/* Every button sits in the same wrapper, so equal shares stay equal: a button's
+   own padding never adds to one share and not another. */
+.nova-button-list__item {
+  display: flex;
+  min-width: 0;
+}
+
+.nova-button-list--fill > .nova-button-list__item {
+  flex: 1 1 0;
+}
+
+.nova-button-list--fill .nova-button-list__button {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+}
+
+.nova-button-list--end {
+  justify-content: flex-end;
+}
+
+.nova-button-list__button.nova-button {
+  border-radius: var(--nova-button-list-radius);
+  font-feature-settings: "cv09" on, "ss11" on, "calt" off, "liga" off;
+  letter-spacing: -0.006em;
+}
+
+.nova-button-list__icon {
+  display: inline-flex;
+  flex: none;
+}
+
+.nova-button-list__icon > svg {
+  width: 20px;
+  height: 20px;
+}

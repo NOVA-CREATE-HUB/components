@@ -1,0 +1,452 @@
+export const meta = {
+  title: "Theme",
+  description: "Theme provider",
+  category: "Guide",
+  keywords: ["theme", "dark mode", "light mode", "theme provider", "design tokens", "tailwind", "novatheme", "runtime theme override", "component tokens", "customize colors", "font size", "text size", "accessibility", "resize text", "wcag"],
+  since: "1.3.0",
+  status: "guide",
+  related: ["getting-started"],
+};
+
+# Theme
+
+All components share CSS design tokens and support light and dark modes through `ThemeProvider`.
+
+## Setup
+
+Wrap your app once near the root:
+
+```tsx title="App.tsx"
+import { ThemeProvider } from "@nova-create-hub/components";
+import "@nova-create-hub/components/style.css";
+
+<ThemeProvider defaultTheme="system">
+  <App />
+</ThemeProvider>
+```
+
+Theme styles load automatically when you import from `@nova-create-hub/components`. You still need `@nova-create-hub/components/style.css` in your app entry for component CSS.
+
+## Browser accessibility checks
+
+Dark mode pairs a lighter primary blue with dark text on filled controls. `onPrimarySurface` is the foreground for the separate dark brand surface. Status badges and banners use semantic theme colours. Higher contrast preserves the theme of normal surfaces and portaled content.
+
+The light primary, gold accent and status colours retain the 2.4.7 palette. The dark primary keeps its original blue hue and becomes lighter for contrast. Success and approval stay green, failure and destructive actions stay red, warning stays amber, and information stays blue. Neutral variants use the text and surface colours. Higher contrast changes text and borders; forced colours follow the user's operating-system palette.
+
+Run `pnpm check:a11y` before pushing changes. The pre-push hook and CI run Playwright with axe-core at 320, 390, 768, 1440 and 2560 pixels in light and dark mode. The matrix covers standard, higher contrast, combined preferences and forced colours, plus icon contrast and keyboard interactions. Reports are written to the temporary `nova-accessibility` directory, or the directory set through `A11Y_OUTPUT`. Automated scans support visual review; they do not certify the whole application.
+
+The same browser gate checks the published palette, the primary hue, all six badge variants, both appearances of every banner tone, and primary, approval and destructive actions. A contrast change must preserve their colour roles.
+
+## Modes
+
+| Value | Behavior |
+|-------|----------|
+| `light` | Always use the light palette |
+| `dark` | Always use the dark palette |
+| `system` | Follow `prefers-color-scheme` (default) |
+
+## Toggle at runtime
+
+```tsx title="App.tsx"
+import { useTheme } from "@nova-create-hub/components";
+
+function ThemeSwitcher() {
+  const { theme, setTheme, resolvedTheme } = useTheme();
+
+  return (
+    <select
+      value={theme}
+      onChange={(event) => setTheme(event.target.value as "light" | "dark" | "system")}
+    >
+      <option value="light">Light</option>
+      <option value="dark">Dark</option>
+      <option value="system">System</option>
+    </select>
+  );
+}
+```
+
+`resolvedTheme` is the palette currently applied (`light` or `dark`).
+
+## Text size (accessibility)
+
+`ThemeProvider` also holds the accessibility text size, so an app that already has the provider gets it with nothing extra to mount. Four steps, `md` being the shipped default:
+
+| Step | Label | Scale | Base text |
+| --- | --- | --- | --- |
+| `sm` | Small | 0.875 | 12.25px |
+| `md` | Normal (default) | 1 | 14px |
+| `lg` | Large | 1.15 | 16.1px |
+| `xl` | Largest | 1.3 | 18.2px |
+
+Drop `AppHeaderFontSize` into your header for a ready-made picker, or drive it yourself:
+
+```tsx title="TextSizeSwitcher.tsx"
+import { useFontSize } from "@nova-create-hub/components";
+
+function TextSizeSwitcher() {
+  const { fontSize, setFontSize } = useFontSize();
+
+  return <button onClick={() => setFontSize("lg")}>Bigger text ({fontSize})</button>;
+}
+```
+
+`useTheme()` returns `fontSize` and `setFontSize` too, so you do not need both hooks.
+
+The step is persisted under `nova-font-size` and written to `document.documentElement` as `data-nova-font-size`, which is what lets portaled surfaces (menus, dialogs, tooltips) scale along with the page. Every `--nova-text-size-*` token multiplies by `--nova-text-scale`, so any component reading those tokens follows automatically.
+
+### Avoid a flash on first paint
+
+Like the theme, the stored step has to be applied before React mounts:
+
+```html title="index.html"
+<script>
+  (function () {
+    var stored = localStorage.getItem("nova-font-size");
+    var size = ["sm", "md", "lg", "xl"].indexOf(stored) === -1 ? "md" : stored;
+    document.documentElement.setAttribute("data-nova-font-size", size);
+  })();
+</script>
+```
+
+### Overriding a text size
+
+A `novaTheme()` override replaces the computed value, so a plain literal opts that token out of scaling. Keep the multiplier to stay scale-aware:
+
+```ts
+novaTheme({ all: { textSizeBase: "calc(15px * var(--nova-text-scale, 1))" } });
+```
+
+## CSS tokens
+
+Tokens are defined in `theme.css` and applied on `.nova-theme` and `document.documentElement` (for portaled overlays such as modals and popovers).
+
+### Colors
+
+| Token | Use |
+|-------|-----|
+| `--nova-bg` | Input, popover, and card backgrounds |
+| `--nova-text` | Body text |
+| `--nova-text-secondary` | Secondary text, icons |
+| `--nova-text-muted` | Muted/placeholder text |
+| `--nova-border` | Borders |
+| `--nova-border-strong` | Hover borders, active borders |
+| `--nova-hover` | Hover backgrounds |
+| `--nova-surface-subtle` | Sidebar, panel backgrounds |
+| `--nova-surface-dark` | Active sidebar states |
+| `--nova-surface-card` | Card component background (defaults to `--nova-bg`) |
+| `--nova-main-bg` | Page/app layout background |
+| `--nova-overlay` | Modal/dialog backdrops |
+
+### Semantic
+
+| Token | Use |
+|-------|-----|
+| `--nova-primary` | Buttons, focus rings, accents, avatar bg |
+| `--nova-primary-light` | Focus ring background, selected backgrounds |
+| `--nova-secondary` | Gold brand accent (e.g. active `SidebarLink`) |
+| `--nova-on-primary` | Text on primary backgrounds |
+| `--nova-focus` | Focus ring color (defaults to `--nova-primary`) |
+| `--nova-error` | Invalid borders, error text, destructive actions |
+| `--nova-error-text` | Error message text |
+| `--nova-error-bg` | Destructive action hover background |
+| `--nova-success` | Success trend, success variant color |
+| `--nova-warning` | Warning trend, warning variant color |
+
+### Radius
+
+| Token | Default | Use |
+|-------|---------|-----|
+| `--nova-radius-base` | `8px` | Default border radius for inputs, menus, cards |
+| `--nova-radius-xl` | `16px` | Pill inputs, header search bar, popovers |
+| `--nova-radius-2xl` | `24px` | Sidebar, app layout panels |
+
+### Shadow
+
+| Token | Use |
+|-------|-----|
+| `--nova-shadow-sm` | Subtle elevation |
+| `--nova-shadow-md` | Medium popovers, dropdowns |
+| `--nova-shadow-lg` | Large popovers, command dialog |
+
+### Z-index
+
+| Token | Value | Use |
+|-------|-------|-----|
+| `--nova-z-popover` | `1000` | Popovers, dropdowns |
+| `--nova-z-overlay` | `1100` | Modal/dialog overlays |
+| `--nova-z-modal` | `1101` | Modal content |
+| `--nova-z-select` | `1200` | Radix select popovers |
+| `--nova-z-alert` | `1200` | Alert dialogs |
+| `--nova-z-alert-content` | `1201` | Alert dialog content |
+| `--nova-z-dropdown` | `1300` | Dropdown menus (highest) |
+
+### Other
+
+| Token | Use |
+|-------|-----|
+| `--nova-font` | Font family stack |
+
+Override any `--nova-*` CSS variable with the `novaTheme()` runtime helper, or
+by hand with plain CSS.
+
+### `novaTheme()` (recommended)
+
+Call once at startup, after importing the library CSS. It injects a
+`<style>` tag with the light/dark overrides — no CSS file, no build
+config:
+
+```ts title="src/main.tsx"
+import "@nova-create-hub/components/style.css";
+import { novaTheme } from "@nova-create-hub/components";
+
+novaTheme({
+  all: {
+    primary: "#1d4ed8", // used by both modes unless a mode below overrides it
+  },
+  light: {
+    primaryLight: "#eff6ff",
+    focus: "#1d4ed8",
+    onPrimary: "#ffffff",
+  },
+  dark: {
+    primary: "#ef4444", // wins over "all" for dark specifically
+    primaryLight: "#3f1515",
+    focus: "#ef4444",
+    onPrimary: "#ffffff",
+  },
+});
+```
+
+Keys are the **camelCase** form of the `--nova-*` token names documented
+above (`--nova-primary` → `primary`, `--nova-radius-base` → `radiusBase`).
+`all`, `light`, and `dark` are all optional:
+
+- `all` applies to both modes, **per token** — set a token in `all` and
+  it's used everywhere unless that specific mode also sets it.
+- A token set in `light`/`dark` always wins over the same token in `all`.
+- Omit a token everywhere to leave the library's own default untouched.
+
+Calling `novaTheme()` again (e.g. on hot reload) replaces the previous
+overrides rather than stacking a new `<style>` tag.
+
+#### Recommended file: `src/nova.theme.ts`
+
+There's no build-time auto-discovery for a theme file (no Vite plugin scans
+for one, unlike e.g. `tailwind.config.ts`) — `novaTheme()` is a plain runtime
+function, so it has to be explicitly imported once. To keep every consumer's
+override in the same predictable place, put the `novaTheme(...)` call in its
+own file named **`src/nova.theme.ts`** and import it for its side effect,
+right after the library CSS, in your entry point:
+
+```ts title="src/nova.theme.ts"
+import { novaTheme } from "@nova-create-hub/components";
+
+novaTheme({
+  all: { primary: "#1d4ed8" },
+  dark: { primary: "#ef4444", primaryLight: "#3f1515" },
+});
+```
+
+```ts title="src/main.tsx"
+import "@nova-create-hub/components/style.css";
+import "./nova.theme"; // side-effect import — runs novaTheme() once at startup
+import { ThemeProvider } from "@nova-create-hub/components";
+```
+
+One file, one canonical name, imported once — not a hard requirement (any
+file/location works, since it's just a function call), but the convention
+every NOVA CREATE HUB project should follow so a theme override is always easy to find.
+
+#### Type safety
+
+`novaTheme()` is fully typed against the library's real token set — both
+the **key** and the **value**:
+
+- Unknown or mistyped keys are a type error (`primry` won't compile, and
+  neither will the raw CSS string `"--nova-primary"` — keys are camelCase).
+- Each token only accepts values shaped like its CSS group:
+
+| Group | Accepts | Example tokens |
+|-------|---------|-----------------|
+| Color | hex, `rgb()`/`rgba()`, `hsl()`/`hsla()`, `oklch()`, or `var(--x)` | `primary`, `bg`, `focus` |
+| Length | `px`/`rem`/`em`/`%`, `"0"`, or `var(--x)` | `radiusBase`, `gap` |
+| Z-index | `number` | `zModal`, `zPopover` |
+| Opacity | `number` or a `%` string | tokens matching `*opacity*` |
+| Shadow / font / misc | any `string` (shadow and font syntax is too varied to constrain further) | `shadowMd`, `font` |
+
+```ts
+novaTheme({
+  light: {
+    zHeader: 20, // ✅ number
+    // zHeader: "20", ❌ type error — z-index tokens are numbers
+    // primary: "blue", ❌ type error — not a hex/rgb/hsl/oklch/var()
+  },
+});
+```
+
+This catches the most common mistakes — misspelled/wrong-cased token
+names and mismatched value shapes — without trying to fully validate CSS
+grammar (e.g. it won't catch `rgb(999 999 999)`, out-of-range channel
+values).
+
+#### Component-scoped overrides
+
+Some components expose their own local tokens (e.g. `AppHeader`'s
+`--nova-app-header-bg`, exposed here as `bg`) in addition to the global
+ones above. Target a component by name under `components`; only that
+component's own tokens are valid there, and each also supports
+`all`/`light`/`dark`:
+
+```ts
+novaTheme({
+  components: {
+    AppHeader: {
+      all: { font: "Inter, sans-serif" },
+      light: { bg: "#111827", color: "#ffffff" },
+      dark: { bg: "#000000" },
+    },
+    Card: {
+      light: { padding: "24px" },
+    },
+  },
+});
+```
+
+`components` keys are the exported component names (`AppHeader`,
+`Card`, `MetricCard`, ...). Passing `padding` (Card's token) under
+`AppHeader` is a type error — each component only accepts the tokens it
+actually declares.
+
+### Manual CSS
+
+You can also override tokens by hand by declaring new values on the
+same selectors the library uses.
+
+**Step 1 — Import the library CSS** so its defaults are loaded:
+
+```ts title="src/main.tsx"
+import "@nova-create-hub/components/style.css";
+```
+
+**Step 2 — Create a theme override file** and import it AFTER the
+library CSS. CSS source order matters: later rules with the same
+specificity win.
+
+```ts title="src/main.tsx"
+import "@nova-create-hub/components/style.css";
+import "./styles/theme.css"; // imported after
+```
+
+**Step 3 — Override the tokens.** The library writes its defaults on
+these selectors:
+
+| Selector | When it matches |
+|----------|-----------------|
+| `:root` | No theme attribute is set (no `ThemeProvider` mounted) |
+| `:root[data-nova-theme="light"]` | Light mode on `<html>` — `ThemeProvider` writes the attribute here |
+| `:root[data-nova-theme="dark"]` | Dark mode on `<html>` |
+| `.nova-theme` | A consumer wrapper `<div class="nova-theme">` |
+| `.nova-theme[data-nova-theme="light"]` | Wrapper + light attribute |
+| `.nova-theme[data-nova-theme="dark"]` | Wrapper + dark attribute |
+
+A bare `:root { ... }` only matches the first row, so the library's
+default keeps winning on rows 2–6 once `ThemeProvider` mounts. To
+cover all of them, list every selector in one rule and hardcode the
+values (don't chain `var(--something)` — just write the color):
+
+```css title="src/styles/theme.css"
+:root,
+:root[data-nova-theme="light"],
+.nova-theme[data-nova-theme="light"],
+:root[data-nova-theme="dark"],
+.nova-theme[data-nova-theme="dark"] {
+  --nova-primary: #1d4ed8;
+  --nova-primary-light: #eff6ff;
+  --nova-focus: #1d4ed8;
+  --nova-on-primary: #ffffff;
+}
+```
+
+That one block overrides the primary color in light mode, dark mode,
+and the unthemed fallback. The same shape works for any other color
+token — list every selector, hardcode the value, using its `--nova-*`
+name (or the equivalent `--nova-*` name — both work). Non-color tokens
+only have a `--nova-*` name.
+
+## Tailwind v4 integration
+
+### Keep your existing app theme
+
+Import `@nova-create-hub/components/components-only.css` when your app keeps its own tokens. It contains namespaced component defaults and rules in `@layer components.nova`, with no `@theme`, bundled fonts or global element resets. Tailwind's utilities layer can override component classes through `className`.
+
+```css
+@import "tailwindcss";
+@import "@nova-create-hub/components/components-only.css";
+```
+
+In Vite or Next.js, you can also import that stylesheet from your application entry or root layout. No `@import ... layer(...)` wrapper is needed. Use per-component imports with it; the root and `next` JavaScript entries retain their automatic full-theme stylesheet imports.
+
+```tsx
+import { Button } from "@nova-create-hub/components/button";
+import "@nova-create-hub/components/components-only.css";
+```
+
+Import `fonts.css` separately only if you have permission to use every bundled font. See `THIRD_PARTY_NOTICES` for verified licences and unresolved assets. Existing `style.css` and `components.css` retain their full-theme behavior.
+
+### Adopt the library theme
+
+All `--nova-*` tokens are registered with Tailwind v4's token system via a `@theme` block shipped in `style.css`. No extra configuration needed.
+
+### Consumer setup
+
+```css title="app/src/index.css"
+@import "tailwindcss";
+@import "@nova-create-hub/components/style.css";
+```
+
+The consumer's Tailwind build processes the `@theme` block and generates utility classes:
+
+| Utility | Resolves to |
+|---------|-------------|
+| `bg-primary` / `text-primary` | `var(--nova-primary)` |
+| `bg-primary-foreground` / `text-primary-foreground` | `var(--nova-on-primary)` |
+| `bg-background` / `text-foreground` | `var(--nova-main-bg)` / `var(--nova-text)` |
+| `bg-secondary` / `text-secondary-foreground` | `var(--nova-surface-dark)` / `var(--nova-text-secondary)` |
+| `bg-muted` / `text-muted-foreground` | `var(--nova-surface-subtle)` / `var(--nova-text-secondary)` |
+| `bg-accent` / `text-accent-foreground` | `var(--nova-hover)` / `var(--nova-text)` |
+| `bg-destructive` / `text-destructive-foreground` | `var(--nova-error)` / `var(--nova-error-text)` |
+| `bg-card` / `text-card-foreground` | `var(--nova-bg)` / `var(--nova-text)` |
+| `bg-popover` / `text-popover-foreground` | `var(--nova-bg)` / `var(--nova-text)` |
+| `border` / `input` / `ring` | `var(--nova-border)` / `var(--nova-border-strong)` / `var(--nova-focus)` |
+| `bg-success` / `bg-warning` | `var(--nova-success)` / `var(--nova-warning)` |
+| `rounded-lg` | `var(--nova-radius-base)` |
+| `shadow-sm` / `shadow-md` / `shadow-lg` | `var(--nova-shadow-sm)` / etc. |
+| `font-sans` | `var(--nova-font)` |
+
+### Dark mode
+
+Both conventions are supported:
+
+| Selector | Convention |
+|----------|-----------|
+| `<html class="dark">` | Tailwind v4 default |
+| `<html data-nova-theme="dark">` | NOVA CREATE HUB native (`ThemeProvider`) |
+
+### Non-Tailwind consumers
+
+No impact. Browsers silently ignore `@theme` as an unknown at-rule. NOVA CREATE HUB components continue to reference `--nova-*` tokens directly.
+
+## Controlled mode
+
+```tsx title="App.tsx"
+const [theme, setTheme] = useState<"light" | "dark" | "system">("system");
+
+<ThemeProvider theme={theme} onThemeChange={setTheme}>
+  <App />
+</ThemeProvider>
+```
+
+When `theme` is passed, the provider is controlled and `setTheme` from `useTheme()` calls `onThemeChange` only.
+
+`fontSize` works the same way: pass `fontSize` plus `onFontSizeChange` to control it, and nothing is written to storage.

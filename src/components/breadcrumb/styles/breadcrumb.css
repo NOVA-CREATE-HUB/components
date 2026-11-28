@@ -1,0 +1,171 @@
+.nova-breadcrumb {
+  --nova-breadcrumb-font: var(--nova-font-body);
+
+  max-width: 100%;
+  font-family: var(--nova-breadcrumb-font);
+  font-size: var(--nova-text-size-base);
+  line-height: 1.4;
+}
+
+.nova-breadcrumb__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nova-breadcrumb__item {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.nova-breadcrumb__link {
+  color: var(--nova-text-secondary);
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.nova-breadcrumb__link:hover {
+  color: var(--nova-primary-text);
+}
+
+.nova-breadcrumb__link:focus-visible {
+  outline: 2px solid var(--nova-focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.nova-breadcrumb__page {
+  overflow: hidden;
+  color: var(--nova-text);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nova-breadcrumb__separator {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  color: var(--nova-text-muted);
+  user-select: none;
+}
+
+.nova-breadcrumb__ellipsis {
+  display: inline-flex;
+  align-items: center;
+  color: var(--nova-text-muted);
+}
+
+.nova-breadcrumb__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* With Back at its start, the trail is one line: Back, a dot, then the crumbs, which wrap inside the rest of it. */
+.nova-breadcrumb:has(> .nova-breadcrumb__back) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.nova-breadcrumb:has(> .nova-breadcrumb__back) > .nova-breadcrumb__list {
+  flex: 1 1 auto;
+}
+
+.nova-breadcrumb__back {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  animation: nova-breadcrumb-back-in 180ms ease-out both;
+}
+
+.nova-breadcrumb__back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: -2px;
+  padding: 2px 6px 2px 2px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--nova-text-secondary);
+  font: inherit;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.nova-breadcrumb__back-button:hover {
+  color: var(--nova-primary-text);
+}
+
+.nova-breadcrumb__back-button:focus-visible {
+  outline: 2px solid var(--nova-focus);
+  outline-offset: 2px;
+}
+
+/* A drawn dot, centred on the line whatever the font's own middle dot looks like. */
+.nova-breadcrumb__dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--nova-text-muted);
+}
+
+/* Over a dark photograph the trail reads light in either theme: the photograph does not change with the theme, so no
+   theme token fits. */
+.nova-breadcrumb--on-photo :is(.nova-breadcrumb__link, .nova-breadcrumb__separator, .nova-breadcrumb__ellipsis, .nova-breadcrumb__back-button) {
+  color: rgb(255 255 255 / 80%);
+}
+
+.nova-breadcrumb--on-photo :is(.nova-breadcrumb__link:hover, .nova-breadcrumb__back-button:hover, .nova-breadcrumb__page) {
+  color: #fff;
+}
+
+.nova-breadcrumb--on-photo .nova-breadcrumb__dot {
+  background: rgb(255 255 255 / 80%);
+}
+
+.nova-breadcrumb--on-photo :is(.nova-breadcrumb__link, .nova-breadcrumb__back-button):focus-visible {
+  outline-color: #fff;
+}
+
+/* Strong focus draws its ring in the dark primary, which is lost on a photograph: the trail keeps a white ring and
+   halo for the readers who asked for a stronger one. */
+html[data-nova-focus="strong"] body .nova-breadcrumb--on-photo :is(.nova-breadcrumb__link, .nova-breadcrumb__back-button):focus-visible {
+  outline-color: #fff !important;
+  box-shadow: 0 0 0 6px rgb(255 255 255 / 28%) !important;
+}
+
+@keyframes nova-breadcrumb-back-in {
+  from {
+    opacity: 0;
+    transform: translateX(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-breadcrumb__back {
+    animation: none;
+  }
+}
+
+html[data-nova-motion="reduce"] .nova-breadcrumb__back {
+  animation: none;
+}

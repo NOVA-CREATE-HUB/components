@@ -1,0 +1,225 @@
+export const meta = {
+  title: "Infinite scroll",
+  description: "Load more rows as the user scrolls: InfiniteCursor, useInView and wiring to the API client",
+  category: "Guide",
+  keywords: ["infinite scroll", "load more", "pagination", "lazy loading", "scroll", "sentinel", "cursor", "useInfiniteScroll", "InfiniteCursor", "useInView", "DotsLoader", "endless list", "useInfiniteQuery"],
+  since: "2.4.4",
+  status: "guide",
+  related: ["hooks", "dots-loader", "list-item", "table"],
+};
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { InfiniteScrollPreview } from "../previews/code/InfiniteScrollPreview";
+import infiniteScrollSource from "../previews/examples/infinite-scroll.example.tsx?raw";
+
+# Infinite scroll
+
+A list that keeps loading as the user scrolls, instead of a "Show more" button or page numbers. The kit gives you three layers; reach for the first one that fits:
+
+- **[`InfiniteCursor`](#infinitecursor)** (recommended): one component you put after the last row. It holds the sentinel and the loader itself; you pass `loadNext` and `enabled`.
+- **[`useInView`](#useinview)**: the hook underneath it, which tells you whether an element is on screen. Use it for your own sentinels and to start animations only when something scrolls into view.
+- **[`useInfiniteScroll`](#useinfinitescroll)**: the older hook that hands you a `sentinelRef`. It still works; new code should use `InfiniteCursor`.
+
+None of them fetch or store data. They only say "the user reached the end, get more". You fetch and add the rows to your own state, or let TanStack Query hold them as below.
+
+## InfiniteCursor
+
+```tsx
+<InfiniteCursor
+  loadNext={fetchNextPage}   // () => void: fetch the next page
+  enabled={hasNextPage}      // boolean: false renders nothing and stops observing
+  loading={isFetchingNextPage}
+/>
+```
+
+### Where it goes
+
+Place it as the **last child inside the element that scrolls**, right under the last row. It watches its nearest scrolling ancestor, so inside a box with `overflow-y: auto` it watches that box, and with no such ancestor it watches the page. Outside the scroller (a sibling after it) it would watch the page instead and fire at the wrong time.
+
+```tsx
+<div style={{ height: 320, overflowY: "auto" }}>
+  {rows.map((row) => <ListItem key={row.id} title={row.name} />)}
+  <InfiniteCursor loadNext={fetchNextPage} enabled={hasNextPage} loading={isFetchingNextPage} />
+</div>
+```
+
+While `enabled`, it shows a `DotsLoader` and calls `loadNext` whenever it is in view and not `loading`. When a page lands and it is still in view (a tall screen, a short page) it calls again, so the list fills the screen without a scroll. When `enabled` turns `false` it disappears.
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `loadNext` | `() => void` | - | Fetch the next page |
+| `enabled` | `boolean` | - | There is a next page. `false` renders nothing |
+| `loading` | `boolean` | `false` | A page is being fetched; `loadNext` waits until it clears |
+| `label` | `string` | `"Loading more"` | Announced to screen readers while the loader shows |
+| `root` | `Element \| null \| "scroll-parent"` | `"scroll-parent"` | What it watches against: its nearest scrolling ancestor by default. Pass an element to override, or `null` for the viewport |
+| `rootMargin` | `string` | `"400px"` | Start loading this far before the cursor is on screen |
+| `classNames` | `{ root?, loader? }` | - | Slot classes |
+| `className` | `string` | - | Merged onto the root |
+
+### Example
+
+Scroll the box. The next page starts loading before the dots enter view. This example simulates an 800ms request and stops after 40 rows.
+
+<ExampleTabs
+  title="Infinite scroll"
+  preview={<InfiniteScrollPreview />}
+  code={infiniteScrollSource}
+/>
+
+## Wiring it to the API client
+
+The starter's API client (`src/core/api-client`) gives you `useQueryEndpoint` for one page and `createService` to call an `EndpointDef`. An infinite list needs TanStack Query's `useInfiniteQuery`, so add a small hook beside `useQueryEndpoint` once and reuse it everywhere. This one reads Django REST Framework pages (`{ count, next, previous, results }`):
+
+```tsx
+// src/core/api-client/useInfiniteQueryEndpoint.ts
+import { useInfiniteQuery } from "@tanstack/react-query";
+import type { EndpointDef } from "./api-methods";
+import { createService } from "./api-service";
+import { useApiClientContext } from "./useApiClientContext";
+
+export interface Page<T> {
+  count: number;
+  next: string | null;
+  previous: string | null;
+  results: T[];
+}
+
+export function useInfiniteQueryEndpoint<TItem, TQuery extends Record<string, unknown> = Record<string, unknown>>(
+  endpoint: EndpointDef<Page<TItem>, never, TQuery & { page?: number }>,
+  args?: { params?: Record<string, string>; query?: TQuery },
+  options?: { enabled?: boolean },
+) {
+  const client = useApiClientContext();
+  if (!client) throw new Error("useInfiniteQueryEndpoint: mount <ApiClientProvider> above this component.");
+  const svc = createService(endpoint, client);
+
+  const query = useInfiniteQuery({
+    queryKey: [...(endpoint.queryKey ?? []), "infinite", args?.params, args?.query],
+    queryFn: ({ pageParam }) =>
+      svc({ params: args?.params, query: { ...(args?.query as TQuery), page: pageParam } }),
+    initialPageParam: 1,
+    // DRF sets `next` to null on the last page.
+    getNextPageParam: (last, all) => (last.next ? all.length + 1 : undefined),
+    enabled: options?.enabled,
+  });
+
+  const items = query.data?.pages.flatMap((page) => page.results) ?? [];
+  return { ...query, items };
+}
+```
+
+Then a list is three lines of wiring:
+
+```tsx
+const cases = useInfiniteQueryEndpoint(casesEndpoints.list, { query: { search } });
+
+return (
+  <>
+    {cases.items.map((item) => <ListItem key={item.id} title={item.title} />)}
+    <InfiniteCursor
+      loadNext={cases.fetchNextPage}
+      enabled={!!cases.hasNextPage}
+      loading={cases.isFetchingNextPage}
+      label="Loading more cases"
+    />
+  </>
+);
+```
+
+A cursor-paginated endpoint (`?cursor=...`) is the same hook with `initialPageParam: null`, `query: { ...args.query, cursor: pageParam }` and `getNextPageParam: (last) => last.next ? new URL(last.next).searchParams.get("cursor") : undefined`.
+
+### Combobox
+
+`Combobox` takes the same three values, so a long server-backed option list loads as the user scrolls it. It is the recommended wiring for any Combobox whose options come from the API:
+
+```tsx
+const people = useInfiniteQueryEndpoint(peopleEndpoints.list);
+
+<Combobox
+  aria-label="Assignee"
+  options={people.items.map((p) => ({ value: p.id, label: p.name }))}
+  value={assignee}
+  onValueChange={setAssignee}
+  hasMore={!!people.hasNextPage}
+  onLoadMore={people.fetchNextPage}
+  loadingMore={people.isFetchingNextPage}
+/>
+```
+
+## useInView
+
+```tsx
+const { ref, inView } = useInView({ rootMargin, threshold, once, root, enabled });
+```
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `root` | `Element \| null \| "scroll-parent"` | viewport | What to watch against: an element, `null` (viewport) or `"scroll-parent"`, the element's nearest scrolling ancestor |
+| `rootMargin` | `string` | `"0px"` | Grow the root's box, for example `"200px"` to fire early |
+| `threshold` | `number` | `0` | How much of the element must show, 0 to 1 |
+| `once` | `boolean` | `false` | Stay `true` after the first sighting, for one-off entrances |
+| `enabled` | `boolean` | `true` | `false` stops observing |
+
+`ref` is a plain ref object: the observer starts in an effect, after React has attached the element. Where `IntersectionObserver` is missing it reports `true`, so gated content still shows.
+
+### Gating an animation
+
+Start an entrance only when the element scrolls into view, not on mount when it may be far below the fold. Put the trigger on a data attribute so the animation stays in CSS and reduced motion turns it off there:
+
+```tsx
+function RevealCard({ children }: { children: React.ReactNode }) {
+  const { ref, inView } = useInView({ once: true, threshold: 0.2 });
+  return (
+    <div ref={ref} className="reveal" data-in-view={inView || undefined}>
+      {children}
+    </div>
+  );
+}
+```
+
+```css
+.reveal {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 400ms ease, transform 400ms ease;
+}
+
+.reveal[data-in-view] {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+```
+
+Kit components that animate on their own also take `noAnimate` to opt out entirely.
+
+## useInfiniteScroll
+
+The lower-level hook `InfiniteCursor` replaced. It gives you a `sentinelRef` to place on your own element:
+
+```tsx
+const { sentinelRef, inView } = useInfiniteScroll({ onLoadMore, hasMore, loading, rootMargin, root });
+```
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `onLoadMore` | `() => void` | - | Called when the sentinel is in view, `hasMore` is true and `loading` is false |
+| `hasMore` | `boolean` | `true` | `false` stops observing and calling |
+| `loading` | `boolean` | `false` | While `true`, `onLoadMore` is not called again |
+| `rootMargin` | `string` | `"400px"` | Start loading this far before the sentinel is on screen |
+| `root` | `Element \| null` | viewport | The scroll container to watch against |
+
+## Notes
+
+- Use it for **lists of rows** (`ListItem`, cards) where order matters less than keeping going. For a table with page numbers, filters that must be shareable and exports, keep `TablePagination`.
+- Reset the list when a search or filter changes. With the hook above that is automatic: the query key includes the query, so a new search starts from page 1.
+- Keep the loader label meaningful ("Loading more users"): it is announced to screen readers.
+- A list that scrolls inside a box needs that box to be keyboard-reachable: give it `tabIndex={0}`, `role="region"` and an `aria-label`, as the example does.
+- The users page in the demo app (`/users`) is a working reference: status tabs, search and filters on a table header, `ListItem` rows and infinite loading.

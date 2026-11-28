@@ -1,0 +1,54 @@
+export const meta = {
+  title: "LogoIntro",
+  description: "The NOVA CREATE HUB seal drawn in front of the reader, then held with an orbiting arc while a portal opens",
+  category: "Components",
+  keywords: ["loader", "loading", "logo", "seal", "intro", "splash", "boot"],
+  since: "2.8.0",
+  status: "stable",
+  related: ["dots-loader", "login-screen"],
+  import: "@nova-create-hub/components",
+};
+
+import { ExampleTabs } from "../components/ExampleTabs";
+import { LogoIntroPreview } from "../previews/code/LogoIntroPreview";
+import logoIntroSource from "../previews/examples/logo-intro.example.tsx?raw";
+
+# LogoIntro
+
+The NOVA CREATE HUB seal, constructed as the portal opens: gold guide circles and axes are drawn, the lettering band sweeps round them, the emblem grows out of the centre, and a gold arc then circles the finished seal for as long as the wait lasts. Use it for a full-screen wait such as sign-in or the first load. `DotsLoader` stays the loader for a button, a panel or a row.
+
+## Example
+
+<ExampleTabs
+  title="Opening a portal"
+  preview={<LogoIntroPreview />}
+  code={logoIntroSource}
+/>
+
+## Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `size` | `number` | `120` | Width and height of the seal, in pixels. |
+| `label` | `string` | `"Loading"` | What is loading. Announced to screen readers. |
+| `showLabel` | `boolean` | `false` | Shows the label under the seal. |
+| `noAnimate` | `boolean` | `false` | Draws the seal complete, with no construction and no orbit. |
+| `classNames` | `LogoIntroClassNames` | none | `root`, `seal` and `label` overrides. |
+| `className` | `string` | none | Merged onto the root. |
+
+## Types
+
+### LogoIntroClassNames
+
+| Key | Applied to |
+|-----|------------|
+| `root` | The wrapper that carries `role="status"` |
+| `seal` | The SVG |
+| `label` | The label |
+
+## Notes
+
+- The seal is the issued artwork revealed through SVG masks, so it is exact at every frame. The construction lines are the only drawn geometry.
+- The construction runs once, in about 1.8 seconds. The orbiting arc repeats until the component unmounts.
+- Under `prefers-reduced-motion` the seal is shown complete, with no construction and no orbit.
+- The guide lines and the arc use `--nova-logo-intro-ink`, which defaults to `--nova-secondary`.

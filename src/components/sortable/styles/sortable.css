@@ -1,0 +1,93 @@
+.nova-sortable {
+  width: 100%;
+  max-width: 100%;
+}
+
+.nova-sortable--disabled {
+  opacity: 0.6;
+}
+
+.nova-sortable__list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.nova-sortable__list--horizontal {
+  flex-flow: row wrap;
+}
+
+.nova-sortable__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--nova-border);
+  border-radius: var(--nova-radius-base);
+  background: var(--nova-bg);
+  box-sizing: border-box;
+}
+
+.nova-sortable__item--dragging {
+  z-index: 1;
+  touch-action: none;
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--nova-text) 12%, transparent);
+}
+
+.nova-sortable__item--draggable {
+  cursor: grab;
+  touch-action: none;
+}
+
+.nova-sortable__item--draggable:active {
+  cursor: grabbing;
+}
+
+.nova-sortable__item--disabled {
+  cursor: not-allowed;
+}
+
+.nova-sortable__handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 8px;
+  border: 0;
+  border-radius: var(--nova-radius-base);
+  background: transparent;
+  color: var(--nova-text-muted);
+  cursor: grab;
+  touch-action: none;
+}
+
+.nova-sortable__handle:hover:not(:disabled) {
+  color: var(--nova-text-secondary);
+  background: var(--nova-hover);
+}
+
+.nova-sortable__handle:focus-visible {
+  outline: 2px solid var(--nova-focus);
+  outline-offset: 2px;
+}
+
+.nova-sortable__handle--dragging,
+.nova-sortable__handle:active:not(:disabled) {
+  cursor: grabbing;
+}
+
+.nova-sortable__handle:disabled {
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-sortable__item {
+    transition: none;
+  }
+}

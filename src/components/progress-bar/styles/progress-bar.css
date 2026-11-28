@@ -1,0 +1,78 @@
+.nova-progress-bar {
+  --nova-progress-bar-font: var(--nova-font-body);
+  width: 100%;
+  max-width: 100%;
+  font-family: var(--nova-progress-bar-font);
+}
+
+.nova-progress-bar--with-value {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nova-progress-bar__track {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--nova-hover);
+}
+
+.nova-progress-bar--sm .nova-progress-bar__track {
+  height: 4px;
+}
+
+.nova-progress-bar--md .nova-progress-bar__track {
+  height: 8px;
+}
+
+.nova-progress-bar__indicator {
+  height: 100%;
+  border-radius: inherit;
+  transition: width 0.2s ease;
+}
+
+.nova-progress-bar--default .nova-progress-bar__indicator {
+  background: var(--nova-primary);
+}
+
+.nova-progress-bar--success .nova-progress-bar__indicator {
+  background: var(--nova-success);
+}
+
+.nova-progress-bar--warning .nova-progress-bar__indicator {
+  background: var(--nova-warning);
+}
+
+.nova-progress-bar--error .nova-progress-bar__indicator {
+  background: var(--nova-error);
+}
+
+.nova-progress-bar__value {
+  color: var(--nova-text-secondary);
+  font-size: var(--nova-text-size-xs);
+  line-height: 1.4;
+}
+
+.nova-progress-bar--indeterminate .nova-progress-bar__indicator {
+  width: 40%;
+  animation: nova-progress-bar-indeterminate 1.2s ease-in-out infinite;
+}
+
+@keyframes nova-progress-bar-indeterminate {
+  0% {
+    transform: translateX(-100%);
+  }
+
+  100% {
+    transform: translateX(350%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-progress-bar--indeterminate .nova-progress-bar__indicator {
+    width: 50%;
+    animation: none;
+    transform: none;
+  }
+}

@@ -1,0 +1,271 @@
+
+
+/*  Scale-aware text sizes for this component. Declared on :root so a
+   novaTheme() override at the component selector still wins, and so
+   portaled parts inherit them.  */
+
+:root {
+  --nova-sheet-title-text-size: calc(20px * var(--nova-text-scale, 1));
+  --nova-sheet-description-text-size: calc(12px * var(--nova-text-scale, 1));
+}
+
+.nova-sheet {
+  --nova-sheet-font: var(--nova-font-body);
+  --nova-sheet-radius: var(--nova-radius-2xl);
+  --nova-sheet-inset: 24px;
+
+  position: fixed;
+  z-index: var(--nova-z-modal);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  overflow: hidden;
+  border: none;
+  border-radius: var(--nova-sheet-radius);
+  background: var(--nova-bg);
+  box-shadow: 0 0 2px 4px rgb(0 0 0 / 4%);
+  font-family: var(--nova-sheet-font);
+  color: var(--nova-text);
+}
+
+/* Left and right sheets float: inset from the viewport edge and rounded on
+   every corner. Top and bottom sheets stay flush and round only the inner edge. */
+.nova-sheet--right {
+  top: var(--nova-sheet-inset);
+  right: var(--nova-sheet-inset);
+  width: min(500px, calc(100vw - 2 * var(--nova-sheet-inset)));
+  height: calc(100dvh - 2 * var(--nova-sheet-inset));
+  max-height: calc(100dvh - 2 * var(--nova-sheet-inset));
+}
+
+.nova-sheet--left {
+  top: var(--nova-sheet-inset);
+  left: var(--nova-sheet-inset);
+  width: min(500px, calc(100vw - 2 * var(--nova-sheet-inset)));
+  height: calc(100dvh - 2 * var(--nova-sheet-inset));
+  max-height: calc(100dvh - 2 * var(--nova-sheet-inset));
+}
+
+.nova-sheet--top {
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: min(50dvh, 100dvh);
+  max-height: 100dvh;
+  border-radius: 0 0 var(--nova-sheet-radius) var(--nova-sheet-radius);
+}
+
+.nova-sheet--bottom {
+  bottom: 0;
+  left: 0;
+  width: 100vw;
+  height: min(50dvh, 100dvh);
+  max-height: 100dvh;
+  border-radius: var(--nova-sheet-radius) var(--nova-sheet-radius) 0 0;
+}
+
+.nova-sheet--right[data-state="open"] {
+  animation: nova-sheet-right-in 220ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.nova-sheet--right[data-state="closed"] {
+  animation: nova-sheet-right-out 180ms ease forwards;
+}
+
+.nova-sheet--left[data-state="open"] {
+  animation: nova-sheet-left-in 220ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.nova-sheet--left[data-state="closed"] {
+  animation: nova-sheet-left-out 180ms ease forwards;
+}
+
+.nova-sheet--top[data-state="open"] {
+  animation: nova-sheet-top-in 220ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.nova-sheet--top[data-state="closed"] {
+  animation: nova-sheet-top-out 180ms ease forwards;
+}
+
+.nova-sheet--bottom[data-state="open"] {
+  animation: nova-sheet-bottom-in 220ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.nova-sheet--bottom[data-state="closed"] {
+  animation: nova-sheet-bottom-out 180ms ease forwards;
+}
+
+/* The shared close look (--nova-close-* in the theme). The 32px target is
+   centred where the 24px one was, so the icon does not move. */
+.nova-sheet__close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--nova-close-size);
+  height: var(--nova-close-size);
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--nova-text-secondary);
+  cursor: pointer;
+  transition: var(--nova-close-transition);
+}
+
+.nova-sheet__close:hover {
+  background: var(--nova-close-hover-bg);
+  color: var(--nova-text);
+}
+
+.nova-sheet__close:active {
+  background: var(--nova-close-active-bg);
+  transform: scale(0.94);
+}
+
+.nova-sheet__close:focus-visible {
+  outline: 2px solid var(--nova-primary);
+  outline-offset: 2px;
+}
+
+.nova-sheet__header {
+  flex-shrink: 0;
+  padding: 0 40px 0 0;
+}
+
+.nova-sheet__title {
+  margin: 0;
+  font-size: var(--nova-sheet-title-text-size);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--nova-text);
+}
+
+.nova-sheet__description {
+  margin: 4px 0 0;
+  font-size: var(--nova-sheet-description-text-size);
+  line-height: 1.34;
+  color: var(--nova-text-secondary);
+}
+
+.nova-sheet__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.nova-sheet__footer {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--nova-border);
+}
+
+@keyframes nova-sheet-right-in {
+  from {
+    transform: translateX(calc(100% + var(--nova-sheet-inset)));
+  }
+
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes nova-sheet-right-out {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(calc(100% + var(--nova-sheet-inset)));
+  }
+}
+
+@keyframes nova-sheet-left-in {
+  from {
+    transform: translateX(calc(-100% - var(--nova-sheet-inset)));
+  }
+
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes nova-sheet-left-out {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(calc(-100% - var(--nova-sheet-inset)));
+  }
+}
+
+@keyframes nova-sheet-top-in {
+  from {
+    transform: translateY(-100%);
+  }
+
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes nova-sheet-top-out {
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(-100%);
+  }
+}
+
+@keyframes nova-sheet-bottom-in {
+  from {
+    transform: translateY(100%);
+  }
+
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes nova-sheet-bottom-out {
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@media (width <= 768px) {
+  .nova-sheet {
+    --nova-sheet-inset: 12px;
+
+    padding: 16px;
+  }
+
+  .nova-sheet__close {
+    top: 12px;
+    right: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-sheet[data-state="open"],
+  .nova-sheet[data-state="closed"] {
+    animation: none;
+  }
+}

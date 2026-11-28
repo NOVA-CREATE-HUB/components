@@ -1,0 +1,369 @@
+
+
+/*  Scale-aware text sizes for this component. Declared on :root so a
+   novaTheme() override at the component selector still wins, and so
+   portaled parts inherit them.  */
+
+:root {
+  --nova-command-group-heading-text-size: calc(11px * var(--nova-text-scale, 1));
+}
+
+.nova-command {
+  --nova-command-font: var(--nova-font-body);
+
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  font-family: var(--nova-command-font);
+  color: var(--nova-text);
+}
+
+.nova-command:not(.nova-command--dialog) {
+  position: relative;
+  gap: 0;
+}
+
+.nova-command:not(.nova-command--dialog):focus-within {
+  /* Popover handles z-index and positioning */
+}
+
+.nova-command--dialog {
+  flex: 1;
+  min-height: 0;
+  gap: 0;
+}
+
+.nova-command-dialog__content {
+  --nova-command-dialog-font: var(--nova-font-body);
+
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: var(--nova-z-modal);
+  display: flex;
+  width: min(560px, calc(100vw - 32px));
+  max-width: 100%;
+  max-height: 85vh;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--nova-border);
+  border-radius: var(--nova-radius-base);
+  background: var(--nova-bg);
+  box-shadow: var(--nova-shadow-lg);
+  font-family: var(--nova-command-dialog-font);
+  color: var(--nova-text);
+  transform: translate(-50%, -50%);
+}
+
+.nova-command-dialog__content[data-state="open"] {
+  animation: nova-command-dialog-in 0.15s ease forwards;
+}
+
+.nova-command-dialog__content[data-state="closed"] {
+  animation: nova-command-dialog-out 0.1s ease forwards;
+}
+
+@keyframes nova-command-dialog-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 8px));
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+}
+
+@keyframes nova-command-dialog-out {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+
+  to {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 8px));
+  }
+}
+
+.nova-command__input-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 10px 14px;
+  background: var(--nova-bg);
+}
+
+/* Inline, the field is an Input box like every other control: the shared
+   tinted fill, border, radius, shadow, hover shade and two-step focus ring. */
+.nova-command:not(.nova-command--dialog) .nova-command__input-wrapper {
+  box-sizing: border-box;
+  height: 40px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--nova-input-border);
+  border-radius: 10px;
+  background-color: var(--nova-input-bg);
+  box-shadow: var(--nova-input-shadow);
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.nova-command:not(.nova-command--dialog) .nova-command__input-wrapper:hover:not(:focus-within) {
+  background-color: var(--nova-input-bg-hover);
+  box-shadow: none;
+}
+
+.nova-command:not(.nova-command--dialog) .nova-command__input::placeholder {
+  color: var(--nova-input-placeholder);
+}
+
+.nova-command:not(.nova-command--dialog) .nova-command__input-icon {
+  color: var(--nova-input-icon);
+}
+
+.nova-command--dialog .nova-command__input-wrapper {
+  border-bottom: 1px solid var(--nova-border);
+  border-radius: var(--nova-radius-base) var(--nova-radius-base) 0 0;
+}
+
+.nova-command__input-icon {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  color: var(--nova-text-secondary);
+}
+
+.nova-command__input-clear {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  color: var(--nova-text-muted);
+  cursor: pointer;
+  border-radius: 4px;
+  transition: color 120ms ease;
+}
+
+.nova-command__input-clear:hover {
+  color: var(--nova-text);
+}
+
+.nova-command__input {
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--nova-text);
+  font-family: inherit;
+  font-size: var(--nova-text-size-base);
+  line-height: 1.4;
+  outline: none;
+}
+
+.nova-command__input::placeholder {
+  color: var(--nova-text-muted);
+}
+
+.nova-command__input:focus-visible {
+  outline: none;
+}
+
+.nova-command__input-wrapper:focus-within {
+  outline: 2px solid var(--nova-focus);
+  outline-offset: -2px;
+}
+
+.nova-command:not(.nova-command--dialog) .nova-command__input-wrapper:focus-within {
+  outline: none;
+  border-color: var(--nova-input-border-focus);
+  box-shadow:
+    0 0 0 2px var(--nova-bg),
+    0 0 0 4px var(--nova-input-ring);
+}
+
+.nova-command__input-shortcut,
+.nova-command__shortcut {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  padding: 4px 8px;
+  border: 1px solid var(--nova-border);
+  border-radius: 6px;
+  background: var(--nova-surface-subtle);
+  font-family: inherit;
+  font-size: var(--nova-text-size-xs);
+  line-height: 1;
+  font-weight: inherit;
+  color: var(--nova-text-secondary);
+}
+
+.nova-command__shortcut {
+  margin-left: auto;
+}
+
+.nova-command__shortcut-key {
+  display: inline;
+}
+
+.nova-command__popover {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: var(--nova-z-select);
+  min-width: var(--radix-popover-trigger-width);
+  border: 1px solid var(--nova-border);
+  border-radius: var(--nova-radius-xl);
+  box-shadow: var(--nova-shadow-lg);
+  background: var(--nova-bg);
+  overflow: hidden;
+}
+
+.nova-command__popover[data-state="closed"] {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* The list stays mounted even with nothing to show, so the input's
+   aria-controls always resolves (DS-05). [hidden] must therefore beat the
+   display rules that follow. */
+.nova-command__list[hidden] {
+  display: none;
+}
+
+.nova-command__list {
+  max-height: min(320px, 50dvh);
+  overflow: hidden auto;
+  padding: 6px;
+  background: var(--nova-bg);
+}
+
+.nova-command:not(.nova-command--dialog) .nova-command__list {
+  margin: 0;
+}
+
+.nova-command--dialog .nova-command__list {
+  flex: 1;
+  min-height: 0;
+  border: none;
+  border-top: none;
+  border-radius: 0;
+}
+
+.nova-command__empty {
+  padding: 24px 12px;
+  font-size: var(--nova-text-size-base);
+  line-height: 1.4;
+  text-align: center;
+  color: var(--nova-text-secondary);
+}
+
+.nova-command__group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 0;
+}
+
+.nova-command__group-loading {
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nova-command__skeleton {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 4px;
+}
+
+.nova-command__skeleton-line {
+  width: 100%;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--nova-hover);
+  animation: nova-command-skeleton-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes nova-command-skeleton-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.nova-command__group [cmdk-group-heading] {
+  margin: 0;
+  padding: 6px 10px 4px;
+  font-size: var(--nova-command-group-heading-text-size);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--nova-text-secondary);
+}
+
+.nova-command__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 10px;
+  border-radius: calc(var(--nova-radius-base) - 2px);
+  font-size: var(--nova-text-size-base);
+  line-height: 1.4;
+  color: var(--nova-text);
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.nova-command__item[data-selected="true"] {
+  background: var(--nova-hover);
+}
+
+.nova-command__item[data-disabled="true"] {
+  color: var(--nova-text-muted);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.nova-command__item:focus-visible {
+  outline: 2px solid var(--nova-focus);
+  outline-offset: -2px;
+}
+
+.nova-command__separator {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--nova-border);
+}
+
+.nova-command__loading {
+  padding: 12px 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-command-dialog__content[data-state="open"],
+  .nova-command-dialog__content[data-state="closed"] {
+    animation: none;
+  }
+
+  .nova-command__skeleton-line {
+    animation: none;
+    opacity: 0.45;
+  }
+}
