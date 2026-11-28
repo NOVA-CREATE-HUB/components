@@ -52,8 +52,11 @@ echo "$status" > "$scan_dir/semgrep.status"
 if command -v trivy > /dev/null 2>&1; then
   trivy fs --quiet --skip-dirs node_modules,mcp/node_modules --scanners vuln,secret,misconfig --format json --output "$scan_dir/trivy.json" .
 else
-  docker run --rm -v "$check_dir":/src:ro -v "$scan_dir":/out aquasec/trivy:latest \
-    fs --quiet --skip-dirs /src/node_modules,/src/mcp/node_modules --scanners vuln,secret,misconfig \
+  # Keep Trivy's vulnerability database between pushes, and fall back to GHCR when the mirror is slow.
+  trivy_cache="${XDG_CACHE_HOME:-$HOME/.cache}/trivy"
+  mkdir -p "$trivy_cache"
+  docker run --rm -v "$check_dir":/src:ro -v "$scan_dir":/out -v "$trivy_cache":/root/.cache/trivy aquasec/trivy:latest \
+    fs --quiet --db-repository mirror.gcr.io/aquasec/trivy-db:2,ghcr.io/aquasecurity/trivy-db:2 --skip-dirs /src/node_modules,/src/mcp/node_modules --scanners vuln,secret,misconfig \
     --format json --output /out/trivy.json /src
 fi
 
