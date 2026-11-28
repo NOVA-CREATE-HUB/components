@@ -67,11 +67,11 @@
   display: none;
 }
 
-:is(:root[data-nova-theme="dark"], :root[data-nova-theme="dark"], .dark, .nova-theme[data-nova-theme="dark"], .nova-theme[data-nova-theme="dark"]) .nova-error-screen__logo--dark {
+:is(:root[data-nova-theme="dark"], .dark, .nova-theme[data-nova-theme="dark"]) .nova-error-screen__logo--dark {
   display: block;
 }
 
-:is(:root[data-nova-theme="dark"], :root[data-nova-theme="dark"], .dark, .nova-theme[data-nova-theme="dark"], .nova-theme[data-nova-theme="dark"]) .nova-error-screen__logo--light {
+:is(:root[data-nova-theme="dark"], .dark, .nova-theme[data-nova-theme="dark"]) .nova-error-screen__logo--light {
   display: none;
 }
 

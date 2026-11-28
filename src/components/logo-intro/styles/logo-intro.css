@@ -39,11 +39,11 @@
   display: none;
 }
 
-:is(:root[data-nova-theme="dark"], :root[data-nova-theme="dark"], .dark, .nova-theme[data-nova-theme="dark"], .nova-theme[data-nova-theme="dark"]) .nova-logo-intro__art--dark {
+:is(:root[data-nova-theme="dark"], .dark, .nova-theme[data-nova-theme="dark"]) .nova-logo-intro__art--dark {
   display: inline;
 }
 
-:is(:root[data-nova-theme="dark"], :root[data-nova-theme="dark"], .dark, .nova-theme[data-nova-theme="dark"], .nova-theme[data-nova-theme="dark"]) .nova-logo-intro__art--light {
+:is(:root[data-nova-theme="dark"], .dark, .nova-theme[data-nova-theme="dark"]) .nova-logo-intro__art--light {
   display: none;
 }
 

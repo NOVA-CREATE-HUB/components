@@ -10,10 +10,9 @@ import sealPhoto from "./assets/seal-photo.png?no-inline";
 import "./styles/nova-logo.css";
 
 /**
- * The artwork for each layout and surface, chosen by measured contrast: the
- * navy-edged mark on a light page (13:1 at its outline), the gold-edged mark
- * on a dark one (5.4:1), and the white mark on a photograph, where gold and
- * navy both fall under 3:1.
+ * The artwork for each layout and surface. The orange ring reads on every
+ * surface, so the seal is one image; the lockup's wordmark is navy on a light
+ * page and white on a dark page or a photograph.
  */
 export const NOVA_LOGO_ART = {
   seal: { light: sealLight, dark: sealDark, photo: sealPhoto },
