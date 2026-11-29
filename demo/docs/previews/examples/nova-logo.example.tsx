@@ -1,6 +1,6 @@
 import { NovaLogo } from "@nova-create-hub/components";
 
-const SWATCH = { display: "flex", alignItems: "center", gap: 24, padding: 20, borderRadius: 12 } as const;
+const SWATCH = { display: "flex", flexWrap: "wrap", alignItems: "center", gap: 24, padding: 20, borderRadius: 12 } as const;
 
 export function NovaLogoExample() {
   return (
