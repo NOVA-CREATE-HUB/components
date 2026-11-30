@@ -468,7 +468,7 @@ export function DemoLayout() {
               <SidebarHeader>
                 <SidebarBrand>
                   <img
-                    src="/nova-logo-legacy.png"
+                    src="/nova-logo.png"
                     alt=""
                     width={28}
                     height={28}

@@ -309,7 +309,7 @@ The reverse applies to `AppHeader variant="primary"` (the full-width brand bar, 
 - The `nova-sidebar__header--mobile-only` class is now a built-in library class. No consumer CSS is required — the library hides it on desktop via the existing `@media (width >= 769px)` block in `src/components/sidebar/styles/sidebar.css`. The older migration recipe that required a hand-written `@media` rule no longer applies.
 - The `AppLayout` does **not** auto-extract the `AppHeaderBranding` and forward it to the sidebar. The two brand blocks (`AppHeaderBranding` for the header, `SidebarBrand` for the mobile drawer) are intentionally separate — they live in different visual contexts with different styling. Compose both, with the same logo/title content.
 
-**Use the current brand logo (`nova-logo.png`) for any new system** — `nova-logo-legacy.png` is the older mark used only by the legacy default layout shell (`DemoLayout`); don't reuse it for new work.
+**Use the brand logo (`nova-logo.png`) for every system.**
 
 ### Use built-in `loading` states — never hand-roll placeholders
 

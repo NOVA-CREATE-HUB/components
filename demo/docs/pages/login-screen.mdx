@@ -15,7 +15,7 @@ import loginScreenSource from "../previews/examples/login-screen.example.tsx?raw
 
 # LoginScreen
 
-The NOVA CREATE HUB sign-in page: the artwork on the left under the **fixed NOVA CREATE HUB mark** (the seal and the wordmark, not a prop), the headline at its bottom left, and a navy panel on the right with the Adinkra pattern, the heading, the gold button, the help line and the policy links. It ships its own defaults (the NOVA CREATE HUB building photo, the pattern and the NLEMS wording), so a working page is:
+The NOVA CREATE HUB sign-in page: the artwork on the left under the **fixed NOVA CREATE HUB mark** (the seal and the wordmark, not a prop), the headline at its bottom left, and a navy panel on the right with the Adinkra pattern, the heading, the gold button, the help line and the policy links. It ships its own defaults (the pattern and the NOVA CREATE HUB wording), so a working page is:
 
 ```tsx
 <LoginScreen
@@ -51,7 +51,7 @@ Swap the photo with `backgroundImage`, the pattern with `patternImage` (`null` h
 | `variant` | `"split"` | `"split"` | Deprecated: there is one layout. Ignored. |
 | `title` | `ReactNode` | `"NOVA CREATE HUB"` | Headline at the bottom left. |
 | `subtitle` | `ReactNode` | A one-line sign-in prompt | Line under the headline. |
-| `backgroundImage` | `string` | The NOVA CREATE HUB building photo | Artwork URL. |
+| `backgroundImage` | `string` | none (the navy panel colour) | Artwork URL. |
 | `backgroundImageAlt` | `string` | `""` | Alt text for the artwork. |
 | `panelTitle` | `ReactNode` | `"Sign in to your account"` | Heading inside the panel. |
 | `panelDescription` | `ReactNode` | Governance records, board workflows and compliance sentence | Paragraph under the heading. |

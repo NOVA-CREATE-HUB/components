@@ -8,7 +8,6 @@ import { DotsLoader } from "../dots-loader/DotsLoader";
 import { ToastDefaultsContext } from "../toast/ToastProvider";
 import novaLogo from "../nova-logo/assets/seal-photo.png?no-inline";
 import adinkraPattern from "./assets/adinkra-pattern.png?no-inline";
-import novaBuilding from "./assets/nova-building.jpg?no-inline";
 import "./styles/login-screen.css";
 
 const SPLIT_DEFAULTS = {
@@ -77,7 +76,7 @@ function LoginScreenRender<TResult>(
     const resolvedFootnote = footnote ?? defaults.footnote;
 
     const resolvedDescription = panelDescription;
-    const artwork = backgroundImage ?? novaBuilding;
+    const artwork = backgroundImage;
     const pattern = patternImage === undefined ? adinkraPattern : patternImage;
 
     const titleId = useId();

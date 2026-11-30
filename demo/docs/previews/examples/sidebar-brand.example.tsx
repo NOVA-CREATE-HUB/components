@@ -38,7 +38,7 @@ export function SidebarBrandExample() {
           <SidebarHeader>
             <SidebarBrand
               logo={
-                <img src="/nova-logo-vertical.png" alt="NOVA CREATE HUB" />
+                <img src="/nova-logo.png" alt="NOVA CREATE HUB" />
               }
             />
             <SidebarCollapse />

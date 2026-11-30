@@ -110,8 +110,7 @@ wraps that in a `SidebarHeader` with the built-in `nova-sidebar__header--mobile-
 on desktop. `AppLayout` does NOT auto-extract the `AppHeaderBranding` — the two brand blocks are
 intentionally separate, since they live in different visual contexts with different styling.
 
-Use the current brand logo (`nova-logo.png`) for any new system — `nova-logo-legacy.png` is the older
-mark used only by the legacy panel layout shell.
+Use the brand logo (`nova-logo.png`) for every system.
 
 ===RULE===
 id: page-composition-profile-popover-default-items

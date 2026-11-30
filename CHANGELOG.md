@@ -19,7 +19,8 @@ The library now belongs to NOVA CREATE HUB and is renamed throughout. This is a 
 - **CSS tokens and classes**: `--clet-*` and `--gsl-*` are now `--nova-*`, and `.clet-*` and `.gsl-*` are now `.nova-*`. Theme and setting attributes are now `data-nova-*` (for example `data-nova-theme`, `data-nova-version`, `data-nova-font-size`). The `gsl` aliases are gone.
 - **APIs**: every `Clet*`/`clet*`/`CLET_*` and `Gsl*`/`gsl*`/`GSL_*` export is now `Nova*`/`nova*`/`NOVA_*`. Examples: `cletTheme()` is now `novaTheme()`, `CletLogo` is now `NovaLogo`, `CletVersion` is now `NovaVersion`, `CLET_VERSIONS` is now `NOVA_VERSIONS`. The duplicate aliases `gslTheme`, `GslVersion` and `LATEST_GSL_VERSION` are removed.
 - **CLI and AI tooling**: the `rfdui` command is now `novaui`, the MCP server id `rfdtech-ui` is now `nova-ui`, and `RFDUI_SKIP_SETUP` is now `NOVAUI_SKIP_SETUP`. Run `pnpm exec novaui setup` again so the tool configs point at the new server.
-- **Defaults**: `ErrorScreen` and `NovaLogo` name NOVA CREATE HUB in their default copyright, wordmark and alt text. `LoginScreen`'s default title and subtitle are now generic NOVA CREATE HUB copy.
+- **Defaults**: `ErrorScreen` and `NovaLogo` name NOVA CREATE HUB in their default copyright, wordmark and alt text. `LoginScreen`'s default title and subtitle are now generic NOVA CREATE HUB copy. `NovaLogo` and every component that shows the mark use the NOVA CREATE HUB artwork.
+- **`LoginScreen` artwork**: the default background photo is removed. Without `backgroundImage` the left panel is plain navy; pass your own image to keep a photo.
 
 ## [2.8.1] - 2026-11-26
 
