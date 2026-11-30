@@ -1850,7 +1850,7 @@ function migrateSource(
             notes.push({
               file: filePath,
               line,
-              message: `Pick a colour for the ${iconName} adornment. The dashboard set uses navy #0c4a6e, green #006229, gold #b8960c, ochre #8a6914.`,
+              message: `Pick a colour for the ${iconName} adornment. The dashboard set uses black #111111, orange #ec6418, green #006229, graphite #52525b.`,
             });
           } else {
             notes.push({

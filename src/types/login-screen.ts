@@ -36,7 +36,7 @@ export interface LoginScreenProps<TResult = void> extends Omit<
 > {
   /**
    * @deprecated There is one layout: the artwork on the left under the fixed
-   * NOVA CREATE HUB logo, and a navy panel on the right with the Adinkra pattern, help
+   * NOVA CREATE HUB logo, and a near-black panel on the right with the heading, help
    * line and footer links. Ignored.
    */
   variant?: LoginScreenVariant;
@@ -75,7 +75,7 @@ export interface LoginScreenProps<TResult = void> extends Omit<
    * and the button comes back. Needs the app's `Toaster`. `null` or unset shows nothing.
    */
   error?: string | null;
-  /** Split only: the pattern laid over the navy panel. Defaults to the NOVA CREATE HUB Adinkra pattern; `null` hides it. */
+  /** Split only: an optional pattern laid over the right-hand panel. None by default. */
   patternImage?: string | null;
   /** Split only: text before the help link. Default "Need help?". */
   helpLabel?: ReactNode;

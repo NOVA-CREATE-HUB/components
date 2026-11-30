@@ -52,9 +52,6 @@ const NEW_COMPONENT_MARKERS = [
 
 // Anything from another component: B imports Button and nothing else.
 const FOREIGN_MARKERS = [
-	"hero-1",
-	"nova futuristic artwork",
-	"adinkra-symbol",
 	"nova-sidebar",
 	"nova-table",
 	"nova-hero-banner",

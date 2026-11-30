@@ -26,7 +26,6 @@ import {
 import { getRouterAdapter } from "../../adapters/registry";
 import { useHasMounted } from "../../hooks/useHasMounted";
 import { Tooltip } from "../tooltip/Tooltip";
-import sidebarBrandImage from "./assets/sidebar-image.png?no-inline";
 import sidebarBrandLogo from "../nova-logo/assets/lockup-dark.png?no-inline";
 import type {
   SidebarBadgeProps,
@@ -207,8 +206,6 @@ export const Sidebar = /* @__PURE__ */ forwardRef<HTMLElement, SidebarProps>(fun
   const autoFooter =
     variant === "primary" && !hasExistingFooter ? <SidebarFooter /> : null;
 
-  // The brand rail paints its mosaic through a CSS var so the static
-  // background styling stays in CSS; only the asset URL is dynamic.
   return (
     <>
       <aside
@@ -229,15 +226,6 @@ export const Sidebar = /* @__PURE__ */ forwardRef<HTMLElement, SidebarProps>(fun
         inert={isMobile && !open ? true : undefined}
       >
         <SidebarVariantContext.Provider value={variant}>
-          {variant === "brand" ? (
-            <img
-              className="nova-sidebar__brand-image"
-              src={sidebarBrandImage}
-              alt=""
-              aria-hidden
-              draggable={false}
-            />
-          ) : null}
           {autoHeader}
           {children}
           {autoFooter}

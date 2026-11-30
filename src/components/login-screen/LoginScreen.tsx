@@ -7,7 +7,6 @@ import { Button } from "../button/Button";
 import { DotsLoader } from "../dots-loader/DotsLoader";
 import { ToastDefaultsContext } from "../toast/ToastProvider";
 import novaLogo from "../nova-logo/assets/seal-photo.png?no-inline";
-import adinkraPattern from "./assets/adinkra-pattern.png?no-inline";
 import "./styles/login-screen.css";
 
 const SPLIT_DEFAULTS = {
@@ -39,7 +38,7 @@ function PanelLink({ link, className }: { link: LoginScreenLink; className: stri
 }
 
 /** Full-viewport sign-in page: artwork under the fixed NOVA CREATE HUB logo on the left,
- * a navy panel with the Adinkra pattern on the right. Every string is a prop. */
+ * a dark panel on the right. Every string is a prop. */
 function LoginScreenRender<TResult>(
     {
       variant: _variant,
@@ -77,7 +76,7 @@ function LoginScreenRender<TResult>(
 
     const resolvedDescription = panelDescription;
     const artwork = backgroundImage;
-    const pattern = patternImage === undefined ? adinkraPattern : patternImage;
+    const pattern = patternImage ?? null;
 
     const titleId = useId();
     const [pressed, setPressed] = useState(false);

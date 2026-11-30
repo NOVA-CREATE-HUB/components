@@ -17,10 +17,10 @@ const sizes = [[320, 568], [390, 844], [768, 1024], [1440, 1000], [2560, 1440]];
 /** How long a navigation or a wait may take before the check fails. */
 const A11Y_WAIT_MS = 90_000;
 
-// Published v2.4.7 palette, commit 1a7e6c4: semantic colours must survive contrast adjustments.
+// NOVA CREATE HUB palette (black, white and the logo's orange): semantic colours must survive contrast adjustments.
 const preservedColours = {
-  light: { secondary: "#b8960c", "secondary-text": "#7d5f18", success: "#16a34a", "success-text": "#166534", error: "#dc2626", "error-text": "#991b1b", warning: "#eab308", "warning-text": "#713f08", info: "#0a72bb", "info-text": "#075985" },
-  dark: { secondary: "#c8a24b", "secondary-text": "#d9b869", success: "#6ed08b", "success-text": "#6ed08b", error: "#ff9a91", "error-text": "#ff9a91", warning: "#e3c65a", "warning-text": "#e3c65a", info: "#7cc0e8", "info-text": "#7cc0e8" },
+  light: { secondary: "#ec6418", "secondary-text": "#a63f08", success: "#16a34a", "success-text": "#166534", error: "#dc2626", "error-text": "#991b1b", warning: "#eab308", "warning-text": "#713f08", info: "#0a72bb", "info-text": "#075985" },
+  dark: { secondary: "#f5813c", "secondary-text": "#f9a46f", success: "#6ed08b", "success-text": "#6ed08b", error: "#ff9a91", "error-text": "#ff9a91", warning: "#e3c65a", "warning-text": "#e3c65a", info: "#7cc0e8", "info-text": "#7cc0e8" },
 };
 
 const failures = [];
@@ -58,13 +58,8 @@ async function scan(page, label, within) {
     const context = selector ? document.querySelector(selector) : document;
     const report = await window.axe.run(context, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] } });
 
-    // Manuel, 2026-10-14: the login button keeps its white label on the brand gold by design, so it is
-    // the one element exempt from color-contrast. Higher contrast mode switches it to navy and still passes.
-    const exempt = (id, target) =>
-      id === "color-contrast" && target.some((selector) => document.querySelector(selector)?.matches(".nova-login-screen--split .nova-login-screen__button"));
-
     return report.violations
-      .map(({ id, impact, nodes }) => ({ id, impact, nodes: nodes.filter(({ target }) => !exempt(id, target)).map(({ target, failureSummary }) => ({ target, failureSummary })) }))
+      .map(({ id, impact, nodes }) => ({ id, impact, nodes: nodes.map(({ target, failureSummary }) => ({ target, failureSummary })) }))
       .filter(({ nodes }) => nodes.length > 0);
   }, within ?? null);
 
@@ -250,24 +245,9 @@ async function checkSemanticColours(page, theme, label) {
 
   for (const [token, expected] of Object.entries(preservedColours[theme])) assert.equal(colours.tokens[token], expected, `${label}: published ${token} colour changed`);
 
-  const hue = (hex) => {
-    const [red, green, blue] = [1, 3, 5].map(index => Number.parseInt(hex.slice(index, index + 2), 16) / 255);
-    const maximum = Math.max(red, green, blue);
-    const delta = maximum - Math.min(red, green, blue);
-    assert.ok(delta > 0, `${label}: primary lost its blue hue`);
-    let position = (red - green) / delta + 4;
 
-    if (maximum === red) position = (green - blue) / delta;
-    else if (maximum === green) position = (blue - red) / delta + 2;
-
-    return (position * 60 + 360) % 360;
-  };
-
-  const originalPrimary = theme === "light" ? "#083755" : "#2a74a9";
-  assert.ok(Math.abs(hue(colours.tokens.primary) - hue(originalPrimary)) < 3, `${label}: primary moved outside its published blue hue`);
-
-  if (theme === "light") assert.equal(colours.tokens.primary, originalPrimary, `${label}: light primary changed`);
-  assert.equal(colours.tokens["primary-surface"], theme === "light" ? "#083755" : "#0a2233", `${label}: branded navy surface changed`);
+  if (theme === "light") assert.equal(colours.tokens.primary, "#111111", `${label}: light primary changed`);
+  assert.equal(colours.tokens["primary-surface"], theme === "light" ? "#111111" : "#0a0a0b", `${label}: branded dark surface changed`);
 
   for (const [variant, token] of Object.entries({ neutral: "text", navy: "primary-text", success: "success-text", fail: "error-text", info: "info-text", amber: "warning-text" })) assert.equal(colours.badges[variant], colours.tokens[token], `${label}: ${variant} badge lost its semantic colour`);
 

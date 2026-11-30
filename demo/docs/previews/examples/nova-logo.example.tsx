@@ -13,7 +13,7 @@ export function NovaLogoExample() {
         <NovaLogo surface="light" height={56} />
         <NovaLogo layout="lockup" surface="light" height={56} />
       </div>
-      <div style={{ ...SWATCH, background: "#082438" }}>
+      <div style={{ ...SWATCH, background: "#111111" }}>
         <NovaLogo surface="dark" height={56} />
         <NovaLogo layout="lockup" surface="dark" height={56} />
       </div>

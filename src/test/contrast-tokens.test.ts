@@ -132,7 +132,7 @@ describe.each(Object.entries(THEMES))("%s theme", (themeName, tokens) => {
 
 	it.each([
 		["--nova-primary-text", "the primary hue used as text"],
-		["--nova-secondary-text", "the brand gold used as text"],
+		["--nova-secondary-text", "the orange accent used as text"],
 	])("%s reads on every surface", (token) => {
 		for (const [, surface] of surfaces) {
 			expect(contrastRatio(tokens[token], surface)).toBeGreaterThanOrEqual(

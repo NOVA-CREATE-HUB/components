@@ -87,12 +87,6 @@ export interface LaunchpadProps {
   className?: string;
   /** Inline styles for the root container */
   style?: CSSProperties;
-  /**
-   * Shows the decorative brand strip along the bottom of the expanded
-   * "See all" modal.
-   * @default true
-   */
-  showBrandStrip?: boolean;
   /** Opens and closes the panel without the enter and exit motion. */
   noAnimate?: boolean;
   /**

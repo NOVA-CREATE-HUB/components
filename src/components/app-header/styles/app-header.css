@@ -82,7 +82,7 @@
   letter-spacing: 0;
   vertical-align: middle;
   text-transform: capitalize;
-  color: var(--nova-secondary-text);
+  color: var(--nova-text);
 }
 
 /* ── 2.4 shell: no chevron on the profile trigger ── */
@@ -1066,7 +1066,7 @@
   overflow: hidden;
 }
 
-/* The filters are a segmented pill: a grey track with a navy thumb on the active one. */
+/* The filters are a segmented pill: a grey track with a dark thumb on the active one. */
 .nova-notif-popover__tabs-list.nova-tabs__list {
   flex: 1;
   gap: 4px;

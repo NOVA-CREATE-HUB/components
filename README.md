@@ -327,9 +327,9 @@ Each is a `--nova-*` custom property:
 
 | Token (`--nova-*`) | Light default | Use |
 | ------- | --------------- | ----- |
-| `primary` | `#083755` | Buttons, focus rings, accents |
+| `primary` | `#111111` | Buttons, focus rings, brand surfaces |
 | `primary-light` | `#e7ebee` | Selected rows, hover fills |
-| `secondary` | `#c8a24b` | Gold accent (e.g. active `SidebarLink`) |
+| `secondary` | `#ec6418` | Orange accent, used sparingly (e.g. active `SidebarLink`) |
 | `bg` | `#ffffff` | Surfaces |
 | `main-bg` | `#fafafa` | Page/app-layout background |
 | `text` | `#3c4043` | Body text |

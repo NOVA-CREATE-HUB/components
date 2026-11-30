@@ -41,7 +41,7 @@ Prefer `Launchpad` for all new work — `AppSwitcher` is deprecated and no longe
 
 ## Direct expanded entry
 
-Use `presentation="expanded"` to open every supplied app directly in the same rounded, inset Modal used by See more. It retains the desktop margins, shared padding, title, Close action, scrolling and Adinkra footer. There is no nine-app cap or intermediate popover in this presentation. `presentation="fullscreen"` is an optional phone layout; on desktop it uses the inset expanded Modal too. The following examples use fifteen sample portals; applications supply their own entitled apps and navigation.
+Use `presentation="expanded"` to open every supplied app directly in the same rounded, inset Modal used by See more. It retains the desktop margins, shared padding, title, Close action, and scrolling. There is no nine-app cap or intermediate popover in this presentation. `presentation="fullscreen"` is an optional phone layout; on desktop it uses the inset expanded Modal too. The following examples use fifteen sample portals; applications supply their own entitled apps and navigation.
 
 <ExampleTabs
   title="Expanded modal with a composed button"
@@ -81,7 +81,6 @@ Under "All", each tile has an arrange menu: the round button at the icon's lower
 | `returnFocusRef` | `RefObject<HTMLElement \| null>` | None | Focus destination on dismissal; otherwise uses the internal trigger or previous focus |
 | `className` | `string` | — | Root CSS class |
 | `style` | `CSSProperties` | — | Root inline styles |
-| `showBrandStrip` | `boolean` | `true` | Shows the decorative brand strip along the bottom of the popover and of the expanded "See all" modal |
 | `userKey` | `string` | none | Scopes the saved layout to one reader. Pass the signed-in user's id |
 
 The title remains **Launchpad**, and the built-in icon trigger keeps **Open Launchpad** as its accessible name and tooltip. A composed trigger retains its own accessible name. The default popover retains its nine-app cap, expand controls and phone behavior. Direct entry shows every supplied app, with three apps per row on narrow screens up to 768px. Icons shrink to fit each column while keeping square tiles. Reduced side padding, narrower column gaps and small labels preserve room for names; labels still follow the text-size preference. App icons and branding remain shared; applications supply apps, navigation and any composed entry button.

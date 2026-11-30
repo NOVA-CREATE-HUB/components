@@ -206,11 +206,7 @@ components: metric-card, tabs
 Use `MetricCard variant="soft"` over `"outline"` or `"default"`, and `Tabs variant="pill"` over
 `"default"`, on any new or substantially-touched screen.
 
-`variant="soft"` draws one of the bundled brand watermarks bleeding off its bottom-right corner.
-Leave `mark` off and the card picks one by hashing its `label`, which is stable across reloads and
-spreads a row of cards across the set: name marks explicitly only when a specific pairing matters
-(and then name them for every card in the row, so the row reads deliberately rather than half
-chosen). `mark={false}` opts out. The `"bordered"` variant is still a deliberate choice and is not
+`variant="soft"` draws no watermark unless you pass your own element as `mark`. The `"bordered"` variant is still a deliberate choice and is not
 superseded.
 
 ===RULE===

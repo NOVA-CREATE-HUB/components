@@ -123,14 +123,14 @@
 }
 
 /* ── Brand variant: 2.4 rail ──
-   Deep-navy surface with a single artwork image (right, full height),
+   Near-black surface,
    image-only header, uppercase group labels, 36px items, white active item. */
 .nova-sidebar.nova-sidebar--brand {
-	--nova-sidebar-brand-bg: #051b2c;
-	--nova-sidebar-brand-label-text: #a4afbb;
-	--nova-sidebar-brand-link-text: #e7edf1;
+	--nova-sidebar-brand-bg: #0b0b0c;
+	--nova-sidebar-brand-label-text: #a1a1aa;
+	--nova-sidebar-brand-link-text: #ececee;
 	--nova-sidebar-brand-link-active-bg: #fff;
-	--nova-sidebar-brand-link-active-text: #242e3c;
+	--nova-sidebar-brand-link-active-text: #18181b;
 	--nova-sidebar-brand-link-hover-bg: color-mix(in srgb, #fff 10%, transparent);
 	--nova-sidebar-bg: var(--nova-sidebar-brand-bg);
 	--nova-sidebar-text: var(--nova-sidebar-brand-link-text);
@@ -151,17 +151,6 @@
 
 /* Decorative artwork: absolute, full height, natural width, behind
    everything, non-interactive and non-selectable. */
-.nova-sidebar--brand .nova-sidebar__brand-image {
-	position: absolute;
-	top: 0;
-	right: 0;
-	z-index: 0;
-	height: 100%;
-	width: auto;
-	pointer-events: none;
-	user-select: none;
-}
-
 .nova-sidebar--brand > * {
 	position: relative;
 	z-index: 1;
@@ -826,10 +815,6 @@ html[data-nova-focus="strong"] body .nova-sidebar:is(.nova-sidebar--primary, .no
 	max-width: 72px;
 }
 
-.nova-sidebar--brand.nova-sidebar--collapsed .nova-sidebar__brand-image {
-	display: none;
-}
-
 .nova-sidebar--brand.nova-sidebar--collapsed .nova-sidebar__header {
 	justify-content: center;
 }
@@ -900,11 +885,6 @@ html[data-nova-focus="strong"] body .nova-sidebar:is(.nova-sidebar--primary, .no
 	.nova-sidebar.nova-sidebar--brand.nova-sidebar--collapsed:not(.nova-sidebar--mobile) {
 		width: 72px;
 		max-width: 72px;
-	}
-
-	/* No room for artwork on the icon rail. */
-	.nova-sidebar.nova-sidebar--brand.nova-sidebar--collapsed .nova-sidebar__brand-image {
-		display: none;
 	}
 
 	/* Hide the auto-injected brand row on desktop. The plain `Sidebar`

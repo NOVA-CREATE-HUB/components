@@ -86,8 +86,7 @@ export interface SidebarProps {
    * - `"primary"`: paints the brand surface (`--nova-primary`) with on-primary
    *   text: the full-height rail of the default `AppLayout`. Frozen at the 2.3
    *   look — prefer `"brand"` for new work.
-   * - `"brand"`: the 2.4 rail — deep-navy surface with the Adinkra mosaic
-   *   image, image-only header, uppercase group labels, white active item.
+   * - `"brand"`: the 2.4 rail: near-black surface, image-only header, uppercase group labels, white active item.
    */
   variant?: "default" | "plain" | "primary" | "brand";
   /**

@@ -265,31 +265,31 @@
    deterministic hash of its name (see gradientIndexFromString), independent
    of which decorative overlay it lands on. */
 .nova-launchpad__tile--grad-0 {
-  background: linear-gradient(143.64deg, #051b2c 14.73%, #3e5f8a 82.09%);
+  background: linear-gradient(143.64deg, #111 14.73%, #3f3f46 82.09%);
 }
 
 .nova-launchpad__tile--grad-1 {
-  background: linear-gradient(133.62deg, #b8960c 6.41%, #ddb100 93.13%);
+  background: linear-gradient(133.62deg, #d9560f 6.41%, #f5813c 93.13%);
 }
 
 .nova-launchpad__tile--grad-2 {
-  background: linear-gradient(137.16deg, #0369a1 16.78%, #0284c7 88.75%);
+  background: linear-gradient(137.16deg, #27272a 16.78%, #52525b 88.75%);
 }
 
 .nova-launchpad__tile--grad-3 {
-  background: linear-gradient(138.68deg, #f59e0b 7.53%, #d97706 88.9%);
+  background: linear-gradient(138.68deg, #c2410c 7.53%, #ea580c 88.9%);
 }
 
 .nova-launchpad__tile--grad-4 {
-  background: linear-gradient(137.16deg, #0ea5e9 16.78%, #0369a1 88.75%);
+  background: linear-gradient(137.16deg, #18181b 16.78%, #7c2d12 88.75%);
 }
 
 .nova-launchpad__tile--grad-5 {
-  background: linear-gradient(138.68deg, #fbbf24 7.53%, #fcd34d 88.9%);
+  background: linear-gradient(138.68deg, #9a3412 7.53%, #c2410c 88.9%);
 }
 
 .nova-launchpad__tile--grad-6 {
-  background: linear-gradient(138.68deg, #38bdf8 7.53%, #0369a1 88.9%);
+  background: linear-gradient(138.68deg, #0a0a0a 7.53%, #27272a 88.9%);
 }
 
 .nova-launchpad__tile--grad-7 {
@@ -606,13 +606,6 @@
   }
 }
 
-.nova-launchpad__expand-base {
-  margin-top: 32px;
-  width: 100%;
-  height: auto;
-  display: block;
-}
-
 .nova-modal__title.nova-launchpad__expand-title {
   margin: 0 0 8px;
   font-family: var(--nova-font-header);
@@ -661,10 +654,6 @@
 .nova-launchpad__expand-grid .nova-launchpad__item {
   width: 100%;
 }
-.nova-launchpad__expand-base .nova-modal__close {
-  border-radius: 999px;
-}
-
 /* ---------------------------------------------------------------------
    Surface: the scrolling grid shared by the popover panel and the
    expanded view. Directorate tabs stick to its top; tiles shrink, fade
@@ -1202,15 +1191,6 @@
 }
 
 /* The brand strip at the base of the popover panel. */
-.nova-launchpad__panel-base {
-  display: block;
-  width: calc(100% - 32px);
-  height: 14px;
-  margin: 8px 16px 6px;
-  object-fit: cover;
-  object-position: left center;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .nova-launchpad__surface .nova-launchpad__item,
   .nova-launchpad__folder-layer,

@@ -13,7 +13,6 @@ import type { LaunchpadApp, LaunchpadProps } from "../../types/launchpad";
 import { cn } from "../../utils/cn";
 import { noAnimateProps } from "../../utils/noAnimate";
 import { withComponentId } from "../../utils/componentId";
-import adinkraSymbolStrip from "./assets/adinkra-symbol.png?no-inline";
 import "./styles/launchpad.css";
 
 /**
@@ -47,7 +46,6 @@ function LaunchpadBase({
 	returnFocusRef,
 	className,
 	style,
-	showBrandStrip = true,
 	noAnimate,
 	userKey,
 }: LaunchpadProps) {
@@ -313,13 +311,6 @@ function LaunchpadBase({
 								</button>
 							) : null}
 
-							{showBrandStrip ? (
-								<img
-									src={adinkraSymbolStrip}
-									alt=""
-									className="nova-launchpad__panel-base"
-								/>
-							) : null}
 						</Popover.Content>}
 					</Popover.Portal>
 				</div>
@@ -371,13 +362,6 @@ function LaunchpadBase({
 						) : (
 							<LaunchpadSurface {...surfaceProps} size="expand" />
 						)}
-						{showBrandStrip ? (
-							<img
-								src={adinkraSymbolStrip}
-								alt=""
-								className="nova-launchpad__expand-base"
-							/>
-						) : null}
 					</ModalContent>
 		</Modal>
 	);

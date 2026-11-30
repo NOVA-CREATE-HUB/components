@@ -4,14 +4,14 @@
   --nova-hero-banner-name-text-size: calc(26px * var(--nova-text-scale, 1));
 }
 
-/* HeroBanner: edge-to-edge dashboard hero. Gradient runs deep navy into
-   the new #0c4a6e and fades over the preset artwork on the right. */
+/* HeroBanner: edge-to-edge dashboard hero. Gradient runs near-black into a
+   faint warm brown and fades over the artwork on the right. */
 .nova-hero-banner {
-  --nova-hero-banner-surface: #051b2c;
-  --nova-hero-banner-surface-accent: #0c4a6e;
-  --nova-hero-banner-accent: #b8960c;
+  --nova-hero-banner-surface: #0b0b0c;
+  --nova-hero-banner-surface-accent: #2a160a;
+  --nova-hero-banner-accent: #ec6418;
   --nova-hero-banner-heading-text: #f2f4f8;
-  --nova-hero-banner-body-text: #e2e8f0;
+  --nova-hero-banner-body-text: #e4e4e7;
 
   position: relative;
   width: 100%;

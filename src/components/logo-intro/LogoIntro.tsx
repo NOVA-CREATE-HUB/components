@@ -22,9 +22,9 @@ const ORBIT_RADIUS = 118;
 const TICKS = [0, 45, 90, 135, 180, 225, 270, 315];
 
 /**
- * The NOVA CREATE HUB seal, constructed in front of the reader: gold guide circles and
+ * The NOVA CREATE HUB seal, constructed in front of the reader: orange guide circles and
  * axes are drawn first, the lettering band sweeps round them, the emblem
- * grows out of the centre, and a gold arc then orbits the finished seal for
+ * grows out of the centre, and an orange arc then orbits the finished seal for
  * as long as the wait lasts. The seal itself is the issued artwork, revealed
  * through SVG masks, so it is exact at every step.
  */
@@ -101,7 +101,7 @@ export const LogoIntro = /* @__PURE__ */ forwardRef<HTMLDivElement, LogoIntroPro
           ))}
         </g>
 
-        {/* The navy-edged seal on a light page, the gold-edged seal on a dark one: each holds its outline against its page. */}
+        {/* One seal per page theme. */}
         <g className="nova-logo-intro__art nova-logo-intro__art--light">
           <image href={novaSeal} x="0" y="0" width="250" height="250" mask={`url(#${bandMask})`} />
           <image href={novaSeal} x="0" y="0" width="250" height="250" mask={`url(#${coreMask})`} />

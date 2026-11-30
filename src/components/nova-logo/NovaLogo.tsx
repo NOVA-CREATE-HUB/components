@@ -11,7 +11,7 @@ import "./styles/nova-logo.css";
 
 /**
  * The artwork for each layout and surface. The orange ring reads on every
- * surface, so the seal is one image; the lockup's wordmark is navy on a light
+ * surface, so the seal is one image; the lockup's wordmark is dark on a light
  * page and white on a dark page or a photograph.
  */
 export const NOVA_LOGO_ART = {

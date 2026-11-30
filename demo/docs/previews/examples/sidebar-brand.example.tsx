@@ -74,7 +74,7 @@ export function SidebarBrandExample() {
             textAlign: "center",
           }}
         >
-          Page content: the 2.4 brand rail with the mosaic image, image-only
+          Page content: the 2.4 brand rail with its image-only
           header, and white active item
         </div>
       </div>

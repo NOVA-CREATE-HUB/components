@@ -33,7 +33,7 @@ export interface HeroBannerProps extends Omit<
    */
   date?: string;
   /**
-   * Preset image variants. Defaults to the eight Figma hero artworks.
+   * Artwork shown on the right, one picked by variant index. None by default.
    */
   images?: HeroBannerImage[];
   /** Active image index. */

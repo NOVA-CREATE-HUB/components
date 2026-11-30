@@ -12,9 +12,9 @@
   --color-primary-surface: var(--nova-primary-surface);
 
   /* NOTE: --color-secondary intentionally maps to the neutral surface-dark tone
-     (existing Tailwind convention in this repo), NOT to the gold brand token
-     --nova-secondary. The gold brand color is exposed separately below as
-     --color-brand-gold so both remain reachable without changing --color-secondary's
+     (existing Tailwind convention in this repo), NOT to the orange accent token
+     --nova-secondary. The accent is exposed separately below as
+     --color-brand-gold (a historical name: the accent is orange) so both remain reachable without changing --color-secondary's
      existing meaning for consumers already using bg-secondary/text-secondary. */
   --color-secondary: var(--nova-surface-dark);
   --color-secondary-foreground: var(

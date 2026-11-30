@@ -13,12 +13,12 @@
   --nova-calendar-day-hover: #f1f1f3;
   --nova-calendar-day-outside-bg: #fff;
   --nova-calendar-day-outside: #cdd0d5;
-  --nova-calendar-selected-bg: #083755;
+  --nova-calendar-selected-bg: #111;
   --nova-calendar-selected-text: #fff;
-  --nova-calendar-range-bg: #e0f2fe;
-  --nova-calendar-range-band: #ebf2ff;
-  --nova-calendar-range-text: #083755;
-  --nova-calendar-dot: #083755;
+  --nova-calendar-range-bg: #fff3eb;
+  --nova-calendar-range-band: #fff8f3;
+  --nova-calendar-range-text: #111;
+  --nova-calendar-dot: #ec6418;
 }
 
 :root[data-nova-theme="dark"],
@@ -33,13 +33,13 @@
   --nova-calendar-day-text: var(--nova-text);
   --nova-calendar-day-hover: var(--nova-hover);
   --nova-calendar-day-outside-bg: var(--nova-bg);
-  --nova-calendar-day-outside: #3d5a6b;
+  --nova-calendar-day-outside: #55555d;
   --nova-calendar-selected-bg: var(--nova-primary);
   --nova-calendar-selected-text: var(--nova-on-primary);
   --nova-calendar-range-bg: var(--nova-primary-light);
-  --nova-calendar-range-band: #112b3b;
+  --nova-calendar-range-band: #221812;
   --nova-calendar-range-text: var(--nova-primary-text);
-  --nova-calendar-dot: var(--nova-primary-text);
+  --nova-calendar-dot: var(--nova-secondary);
 }
 
 .nova-calendar-display {

@@ -41,8 +41,8 @@
   --nova-font-header: "Roboto Serif", var(--nova-font);
   --nova-font-body: "Lato", var(--nova-font);
 
-  /* Frozen header chrome (2.4: solid header icon buttons, navy profile
-     avatars with a gold ring). `initial` on the avatar bg re-arms the
+  /* Frozen header chrome (2.4: solid header icon buttons, brand-coloured
+     profile avatars with an accent ring). `initial` on the avatar bg re-arms the
      generated-gradient fallback in Avatar. */
   --nova-profile-avatar-bg: initial;
   --nova-profile-avatar-color: var(--nova-on-avatar);

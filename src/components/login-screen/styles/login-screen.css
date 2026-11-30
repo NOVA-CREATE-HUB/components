@@ -1,6 +1,6 @@
 /* LoginScreen: full-viewport sign-in page, the split layout (the glass variant
-   was removed in 2.4.8): artwork under the NOVA CREATE HUB mark on the left, a navy panel
-   on the right. */
+   was removed in 2.4.8): artwork under the NOVA CREATE HUB mark on the left, a near-black
+   panel on the right. */
 .nova-login-screen {
   --nova-login-screen-gutter: 16px;
   --nova-login-screen-radius: 32px;
@@ -75,7 +75,7 @@
 /* Panel heading and description, restyled for the split panel below. */
 .nova-login-screen__panel-title {
   margin: 0;
-  color: var(--nova-secondary);
+  color: var(--nova-on-primary-surface);
   font-size: 28px;
   font-weight: 700;
   line-height: 1.2;
@@ -109,7 +109,7 @@
 @media (hover: hover) {
   .nova-login-screen__button:hover:not(:disabled) {
     transform: translateY(-2px);
-    filter: brightness(1.15);
+    filter: brightness(0.92);
   }
 }
 
@@ -180,14 +180,15 @@
 }
 
 /* Narrow screens stack the panel above the headline. */
-/* ── Split: artwork on the left under the fixed NOVA CREATE HUB mark, a navy panel on
-   the right with the Adinkra pattern. Sizes follow the 1440 x 1024 design,
+/* ── Split: artwork on the left under the fixed NOVA CREATE HUB mark, a near-black
+   panel on the right. Sizes follow the 1440 x 1024 design,
    scaled by the screen width (1cqi = 14.4px there). ── */
 .nova-login-screen--split {
-  /* The design's own navy and the white label on the gold button, set on this screen only:
-     the global surface and on-secondary tokens serve other components. */
-  --nova-login-screen-panel-bg: #051b2c;
-  --nova-login-screen-button-text: #fff;
+  /* The panel's near-black and its white button, set on this screen only:
+     the global surface tokens serve other components. */
+  --nova-login-screen-panel-bg: #0b0b0c;
+  --nova-login-screen-button-bg: #fff;
+  --nova-login-screen-button-text: #111;
 
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(380px, 32%, 600px);
@@ -211,8 +212,8 @@
 }
 
 /* The design frames the photo 709px in from its left edge (84% across).
-   Split entrance: the photo settles, the navy panel slides in, the pattern
-   fades up behind the copy, then the copy rises in reading order. */
+   Split entrance: the photo settles, the panel slides in, an optional
+   pattern fades up behind the copy, then the copy rises in reading order. */
 .nova-login-screen--split .nova-login-screen__image {
   object-position: var(--nova-login-screen-image-position, 84% center);
   animation: nova-login-screen-settle 1.6s var(--nova-login-screen-ease) both;
@@ -323,7 +324,7 @@
   min-height: 48px;
   padding: 14px 20px;
   border-radius: 8px;
-  background: var(--nova-secondary);
+  background: var(--nova-login-screen-button-bg);
   color: var(--nova-login-screen-button-text);
   font-size: 16px;
   font-weight: 700;
@@ -585,11 +586,6 @@
     opacity: 0;
     translate: 0 -8px;
   }
-}
-
-/* The higher-contrast setting swaps the white label for navy, which reads at 4.5:1 on the gold. */
-html[data-nova-contrast="high"] .nova-login-screen--split .nova-login-screen__button {
-  color: var(--nova-on-secondary);
 }
 
 @media (prefers-reduced-motion: reduce) {

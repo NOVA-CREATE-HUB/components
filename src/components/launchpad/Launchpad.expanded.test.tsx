@@ -26,13 +26,13 @@ function DirectEntry({ onAppSelect }: { onAppSelect?: (app: LaunchpadApp) => voi
 describe("Launchpad direct expanded modal", () => {
   afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
-  it("reuses the expanded Modal, title and brand strip with every supplied app", () => {
+  it("reuses the expanded Modal and title with every supplied app", () => {
     render(<DirectEntry />);
     const dialog = screen.getByRole("dialog", { name: "Launchpad" });
     expect(dialog).toHaveClass("nova-launchpad__expand");
     expect(dialog).not.toHaveClass("nova-launchpad__fullscreen");
     expect(within(dialog).getAllByRole("button", { name: /^Portal / })).toHaveLength(15);
-    expect(dialog.querySelector(".nova-launchpad__expand-base")).toBeInTheDocument();
+    expect(dialog.querySelector("img")).toBeNull();
     expect(screen.getByRole("heading", { name: "Launchpad" })).toHaveFocus();
     expect(document.querySelector(".nova-launchpad__panel")).toBeNull();
   });

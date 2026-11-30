@@ -62,7 +62,7 @@
   object-fit: contain;
 }
 
-/* The built-in seal: navy on a light page, gold on a dark one. */
+/* The built-in seal: one variant per page theme. */
 .nova-error-screen__logo--dark {
   display: none;
 }

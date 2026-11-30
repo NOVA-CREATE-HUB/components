@@ -9,6 +9,19 @@ Upgrading from any earlier version? See [`demo/docs/pages/migration-v2.mdx`](dem
 
 ## [Unreleased]
 
+### Changed
+
+- **Palette**: the library now follows the NOVA CREATE HUB logo. Primary colours and brand surfaces are black and white (`--nova-primary` is `#111` in light and `#f5f5f5` in dark), and the logo's orange is a sparing accent (`--nova-secondary` is `#ec6418` in light and `#f5813c` in dark). Selected and range states use a faint orange tint. Status colours (info, success, warning, error) are unchanged.
+- **LoginScreen**: a near-black panel with a white heading and a white sign-in button with black text.
+- **AppHeader**: the plain header's title uses the text colour instead of the accent.
+- **Launchpad**: app tiles use black, graphite and orange gradients.
+- **ErrorScreen**: the illustrations are recoloured to black, white and orange.
+
+### Removed
+
+- **Adinkra artwork**, from the whole library: the `LoginScreen` pattern (`patternImage` now has no default), the `Sidebar variant="brand"` mosaic, the `Launchpad` symbol strip with its `showBrandStrip` prop, and the sixteen `MetricCard` watermarks with the `MetricCardMark` type. `mark` now takes only your own element; a soft card draws no watermark by default.
+- **HeroBanner artwork**: the eight bundled building images. `images` now defaults to none, which shows the dark gradient alone.
+
 ## [1.0.0] - 2026-11-30
 
 The first release of `@nova-create-hub/components`. It continues `@clet-gsl-dev/components` 2.8.1: the library now belongs to NOVA CREATE HUB and is renamed throughout, and its version numbering starts again at 1.0.0. Entries below this one are the history of `@clet-gsl-dev/components`. This is a clean break: no old name keeps working, so every app must migrate.

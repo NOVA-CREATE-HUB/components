@@ -1,12 +1,10 @@
 import { ArrowDownIcon, ArrowUpIcon, MinusIcon } from "@phosphor-icons/react/ssr";
 import { z } from "zod";
-import { catalogValue } from "../../utils/catalogValue";
 import { forwardRef, isValidElement, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import type { MetricCardProps, MetricTrend } from "../../types/metric-card";
 import { getRouterAdapter } from "../../adapters/registry";
 import { cn } from "../../utils/cn";
-import { MARKS, pickMark } from "./marks";
 import "./styles/metric-card.css";
 
 const trendIcons: Record<MetricTrend, typeof ArrowUpIcon> = {
@@ -96,15 +94,10 @@ export const MetricCard = /* @__PURE__ */ forwardRef<HTMLDivElement, MetricCardP
     const isOutline = variant === "outline";
 
     const markNode = useMemo(() => {
-      if (variant !== "soft" || mark === false) return null;
+      if (variant !== "soft" || !isValidElement(mark)) return null;
 
-      if (isValidElement(mark)) return mark;
-
-      const markName = z.string().safeParse(mark);
-      const image = markName.success ? catalogValue(MARKS, markName.data) : undefined;
-
-      return <img src={image ?? MARKS[pickMark(label)]} alt="" aria-hidden />;
-    }, [variant, mark, label]);
+      return mark;
+    }, [variant, mark]);
 
     const TrendIcon = trend && !isOutline ? trendIcons[trend] : null;
     const trendGlyph = trend && isOutline ? outlineTrendGlyphs[trend] : null;

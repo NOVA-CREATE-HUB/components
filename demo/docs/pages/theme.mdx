@@ -29,9 +29,9 @@ Theme styles load automatically when you import from `@nova-create-hub/component
 
 ## Browser accessibility checks
 
-Dark mode pairs a lighter primary blue with dark text on filled controls. `onPrimarySurface` is the foreground for the separate dark brand surface. Status badges and banners use semantic theme colours. Higher contrast preserves the theme of normal surfaces and portaled content.
+Dark mode makes the primary near-white, with dark text on filled controls. `onPrimarySurface` is the foreground for the separate dark brand surface. Status badges and banners use semantic theme colours. Higher contrast preserves the theme of normal surfaces and portaled content.
 
-The light primary, gold accent and status colours retain the 2.4.7 palette. The dark primary keeps its original blue hue and becomes lighter for contrast. Success and approval stay green, failure and destructive actions stay red, warning stays amber, and information stays blue. Neutral variants use the text and surface colours. Higher contrast changes text and borders; forced colours follow the user's operating-system palette.
+The palette follows the NOVA CREATE HUB logo: black and white for primary colours and surfaces, and the logo's orange as a sparing accent (`#ec6418` in light, `#f5813c` in dark). Success and approval stay green, failure and destructive actions stay red, warning stays amber, and information stays blue. Neutral variants use the text and surface colours. Higher contrast changes text and borders; forced colours follow the user's operating-system palette.
 
 Run `pnpm check:a11y` before pushing changes. The pre-push hook and CI run Playwright with axe-core at 320, 390, 768, 1440 and 2560 pixels in light and dark mode. The matrix covers standard, higher contrast, combined preferences and forced colours, plus icon contrast and keyboard interactions. Reports are written to the temporary `nova-accessibility` directory, or the directory set through `A11Y_OUTPUT`. Automated scans support visual review; they do not certify the whole application.
 
@@ -144,7 +144,7 @@ Tokens are defined in `theme.css` and applied on `.nova-theme` and `document.doc
 |-------|-----|
 | `--nova-primary` | Buttons, focus rings, accents, avatar bg |
 | `--nova-primary-light` | Focus ring background, selected backgrounds |
-| `--nova-secondary` | Gold brand accent (e.g. active `SidebarLink`) |
+| `--nova-secondary` | Orange brand accent, used sparingly (e.g. active `SidebarLink`) |
 | `--nova-on-primary` | Text on primary backgrounds |
 | `--nova-focus` | Focus ring color (defaults to `--nova-primary`) |
 | `--nova-error` | Invalid borders, error text, destructive actions |

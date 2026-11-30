@@ -1,26 +1,9 @@
 import { forwardRef, useMemo, useState } from "react";
-import type { HeroBannerProps } from "../../types/hero-banner";
+import type { HeroBannerImage, HeroBannerProps } from "../../types/hero-banner";
 import { cn } from "../../utils/cn";
-import hero1 from "./assets/hero-1.jpg?no-inline";
-import hero2 from "./assets/hero-2.jpg?no-inline";
-import hero3 from "./assets/hero-3.jpg?no-inline";
-import hero4 from "./assets/hero-4.jpg?no-inline";
-import hero5 from "./assets/hero-5.jpg?no-inline";
-import hero6 from "./assets/hero-6.jpg?no-inline";
-import hero7 from "./assets/hero-7.jpg?no-inline";
-import hero8 from "./assets/hero-8.jpg?no-inline";
 import "./styles/hero-banner.css";
 
-const DEFAULT_IMAGES = [
-  { src: hero1, alt: "nova futuristic artwork" },
-  { src: hero2, alt: "nova futuristic artwork" },
-  { src: hero3, alt: "nova futuristic artwork" },
-  { src: hero4, alt: "nova futuristic artwork" },
-  { src: hero5, alt: "nova futuristic artwork" },
-  { src: hero6, alt: "nova futuristic artwork" },
-  { src: hero7, alt: "nova futuristic artwork" },
-  { src: hero8, alt: "nova futuristic artwork" },
-];
+const DEFAULT_IMAGES: HeroBannerImage[] = [];
 
 function todayLabel(): string {
   return new Date().toLocaleDateString("en-GB", {
@@ -32,9 +15,9 @@ function todayLabel(): string {
 }
 
 /**
- * Edge-to-edge dashboard hero: greeting, name, current
- * date, and preset artwork selected by variant index.
- * All text is props; the date defaults to today; images are presets.
+ * Edge-to-edge dashboard hero: greeting, name, current date, and optional
+ * artwork from `images` selected by variant index. No artwork is bundled.
+ * All text is props; the date defaults to today.
  */
 export const HeroBanner = /* @__PURE__ */ forwardRef<HTMLElement, HeroBannerProps>(
   function HeroBanner(

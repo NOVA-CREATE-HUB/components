@@ -6,7 +6,7 @@ export function DotsLoaderExample() {
       <DotsLoader size="sm" />
       <DotsLoader size="md" />
       <DotsLoader size="lg" />
-      <DotsLoader size="lg" color="#b8960c" label="Saving" />
+      <DotsLoader size="lg" color="#ec6418" label="Saving" />
     </div>
   );
 }

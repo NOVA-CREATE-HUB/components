@@ -40,10 +40,10 @@ Compound sidebar primitives for app shells and section navigation. Desktop shows
 - **`"default"`** (default) — card panel surface (`--nova-surface-subtle` background, rounded corners).
 - **`"plain"`**: transparent background with a right border instead of the card panel, and no border radius. Used where the sidebar should sit flush against the layout edge but stay on the page surface.
 - **`"primary"`**: the 2.3 brand rail: `--nova-primary-surface` background, `--nova-on-primary` text, no radius and no border. Frozen at the 2.3 look — prefer `"brand"` for new work. Branding goes in a `SidebarHeader` at the top of the rail, and the group labels set in uppercase with the fold chevron pointing up while a group is open.
-- **`"brand"`** (2.4): the navy rail — `#051b2c` surface with a single artwork image docked right and vertically centered at 30% opacity, image-only header (no title text), 12px uppercase `#76808d` group labels, 36px items, and a white active item with navy text. The rail of the 2.4 layout shell, paired with `AppHeader variant="plain"`.
+- **`"brand"`** (2.4): the dark rail — `#0b0b0c` surface, image-only header (no title text), 12px uppercase `#a1a1aa` group labels, 36px items, and a white active item with dark text. The rail of the 2.4 layout shell, paired with `AppHeader variant="plain"`.
 
 <ExampleTabs
-  title='variant="brand": the 2.4 navy rail with mosaic image and image-only header'
+  title='variant="brand": the 2.4 dark rail with image-only header'
   preview={<SidebarBrandPreview />}
   code={sidebarBrandSource}
 />
@@ -245,7 +245,7 @@ Trailing count or label pill inside `SidebarLink`. Must be a direct child of `Si
 
 ### `SidebarLink`
 
-An active link sets `aria-current="page"` automatically, including `asChild` links. An explicit `aria-current` on the link or its child takes precedence. The plain sidebar uses the darker gold text token on its selected background.
+An active link sets `aria-current="page"` automatically, including `asChild` links. An explicit `aria-current` on the link or its child takes precedence. The plain sidebar uses the darker orange text token on its selected background.
 
 Styled navigation link.
 

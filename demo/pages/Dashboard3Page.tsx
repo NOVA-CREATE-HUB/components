@@ -325,7 +325,6 @@ export function Dashboard3Page() {
         <MetricCards>
           <MetricCard
             variant="soft"
-            mark="adinkra-hene"
             loading={metricsLoading}
             label="Total Members"
             value={members.length}
@@ -333,7 +332,6 @@ export function Dashboard3Page() {
           />
           <MetricCard
             variant="soft"
-            mark="nkyimu"
             loading={metricsLoading}
             label="Active Members"
             value={members.filter((m) => m.status === "Active").length}
@@ -341,7 +339,6 @@ export function Dashboard3Page() {
           />
           <MetricCard
             variant="soft"
-            mark="mpuannum"
             loading={metricsLoading}
             label="New This Month"
             value={members.filter((m) => m.joined >= "2025-01-01").length}
@@ -349,7 +346,6 @@ export function Dashboard3Page() {
           />
           <MetricCard
             variant="soft"
-            mark="okodee-mmowere"
             loading={metricsLoading}
             label="Engagement Rate"
             value="94.2%"
