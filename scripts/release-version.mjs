@@ -12,6 +12,12 @@ const metadata = JSON.parse(readFileSync("package.json", "utf8"));
 
 const branch = process.env.BRANCH ?? "dev";
 
+// Set only by a manual Publish run. A registry 404 then means the package has never been published,
+// provided no release tag says otherwise; without it a 404 stays an access error.
+const firstPublication = process.env.FIRST_PUBLICATION === "true";
+
+let registryMissing = false;
+
 function git(...args) {
   return execFileSync("git", args, { cwd: root, env: gitEnvironment(), encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
 }
@@ -35,6 +41,12 @@ function registry(...fields) {
 
   if (result.status !== 0) {
     if (String(result.stderr).includes("E404")) {
+      if (firstPublication) {
+        registryMissing = true;
+
+        return [];
+      }
+
       throw new Error(`Registry E404 for ${metadata.name}; check package access. Automatic publishing does not infer first publication from registry errors.`);
     }
 
@@ -51,6 +63,14 @@ const latest = latestRelease(published);
 git("-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential", "fetch", "--tags", "--no-recurse-submodules", "origin");
 
 const head = git("rev-parse", "HEAD");
+
+if (registryMissing) {
+  const releaseTags = git("tag", "--list", "v*").split("\n").filter((tag) => latestRelease([tag.slice(1)]));
+
+  if (releaseTags.length > 0) {
+    throw new Error(`Registry E404 for ${metadata.name}, but release tags exist (${releaseTags.join(", ")}); this is not a first publication. Check package access.`);
+  }
+}
 
 if (branch === "main" && latest && !isAncestor(`v${latest}`, head)) {
   throw new Error(`Release HEAD ${head} does not descend from published stable v${latest}; refusing to publish older or diverged code as latest.`);

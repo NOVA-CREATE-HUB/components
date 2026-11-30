@@ -9,9 +9,9 @@ Upgrading from any earlier version? See [`demo/docs/pages/migration-v2.mdx`](dem
 
 ## [Unreleased]
 
-## [3.0.0] - Unreleased
+## [1.0.0] - 2026-11-30
 
-The library now belongs to NOVA CREATE HUB and is renamed throughout. This is a clean break: no old name keeps working, so every app must migrate.
+The first release of `@nova-create-hub/components`. It continues `@clet-gsl-dev/components` 2.8.1: the library now belongs to NOVA CREATE HUB and is renamed throughout, and its version numbering starts again at 1.0.0. Entries below this one are the history of `@clet-gsl-dev/components`. This is a clean break: no old name keeps working, so every app must migrate.
 
 ### Migration
 

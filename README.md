@@ -2,7 +2,7 @@
 
 Shared React component library for NOVA CREATE HUB projects. CSS tokens and class names use the `--nova-*`/`.nova-*` naming (e.g. `--nova-primary`, `.nova-sidebar`; see [Customize tokens](#7-customize-tokens)). The package is published privately to GitHub Packages as `@nova-create-hub/components`.
 
-Upgrading from `@clet-gsl-dev/components` or `@rfdtech/components` 2.x? Version 3.0.0 renames everything; see the 3.0.0 entry in [CHANGELOG.md](./CHANGELOG.md).
+Upgrading from `@clet-gsl-dev/components` or `@rfdtech/components` 2.x? `@nova-create-hub/components` 1.0.0 is the same library renamed throughout; see the 1.0.0 entry in [CHANGELOG.md](./CHANGELOG.md).
 
 Requires React 18+ and a bundler that processes CSS (Vite, Webpack, etc.).
 

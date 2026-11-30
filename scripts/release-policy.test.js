@@ -366,6 +366,43 @@ describe("release preparation", () => {
     expect(JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version).toBe("2.7.0");
   });
 
+  it.each(["--preview", "--prepare"])("publishes the package version first when a manual run opts in and no release tag exists in %s", (mode) => {
+    const root = fixture();
+    write(root, "src/index.ts", "export const ExistingControl = () => null;");
+    commit(root);
+    registryNotFoundFixture(root, []);
+    write(root, "package.json", JSON.stringify({ name: "@example/components", version: "1.0.0" }));
+
+    const { output, summary } = runRelease(root, mode, { FIRST_PUBLICATION: "true" });
+
+    expect(output).toBe("version=1.0.0\ntag=latest\n");
+    expect(summary).toMatch(/Baseline: first publication/);
+    expect(JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version).toBe("1.0.0");
+  });
+
+  it.each(["--preview", "--prepare"])("still rejects a registry 404 with the opt-in when release tags exist in %s", (mode) => {
+    const root = fixture();
+    write(root, "src/index.ts", "export const ExistingControl = () => null;");
+    git(root, "tag", "v2.7.3", commit(root));
+    registryNotFoundFixture(root, []);
+    const metadata = JSON.stringify({ name: "@example/components", version: "2.7.0" });
+    write(root, "package.json", metadata);
+
+    expect(() => runRelease(root, mode, { FIRST_PUBLICATION: "true" })).toThrow(/release tags exist.*not a first publication/i);
+    expect(readFileSync(join(root, "package.json"), "utf8")).toBe(metadata);
+    expect(existsSync(join(root, `${mode}.output`))).toBe(false);
+  });
+
+  it.each(["--preview", "--prepare"])("ignores an opt-in value other than true in %s", (mode) => {
+    const root = fixture();
+    write(root, "src/index.ts", "export const ExistingControl = () => null;");
+    commit(root);
+    registryNotFoundFixture(root, []);
+    write(root, "package.json", JSON.stringify({ name: "@example/components", version: "1.0.0" }));
+
+    expect(() => runRelease(root, mode, { FIRST_PUBLICATION: "1" })).toThrow(/Registry E404.*check package access/i);
+  });
+
   it.each([
     ["--preview", [], 1], ["--prepare", [], 1],
     ["--preview", [], 0], ["--prepare", [], 0],

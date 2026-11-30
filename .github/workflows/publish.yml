@@ -7,6 +7,11 @@ on:
   push:
     branches: [dev, main]
   workflow_dispatch:
+    inputs:
+      first_publication:
+        description: "First publication: treat a registry 404 as a new package (refused if release tags exist)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -54,6 +59,7 @@ jobs:
         env:
           BRANCH: ${{ github.ref_name }}
           GH_TOKEN: ${{ github.token }}
+          FIRST_PUBLICATION: ${{ github.event_name == 'workflow_dispatch' && inputs.first_publication }}
         run: node scripts/release-version.mjs --prepare
 
       - name: Run publish gates
