@@ -184,11 +184,10 @@
    panel on the right. Sizes follow the 1440 x 1024 design,
    scaled by the screen width (1cqi = 14.4px there). ── */
 .nova-login-screen--split {
-  /* The panel's near-black and its white button, set on this screen only:
-     the global surface tokens serve other components. */
-  --nova-login-screen-panel-bg: #0b0b0c;
-  --nova-login-screen-button-bg: #fff;
-  --nova-login-screen-button-text: #111;
+  /* The panel is the brand surface and the button inverts it, so novaTheme() rebrands both. */
+  --nova-login-screen-panel-bg: var(--nova-primary-surface);
+  --nova-login-screen-button-bg: var(--nova-on-primary-surface);
+  --nova-login-screen-button-text: var(--nova-primary-surface);
 
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(380px, 32%, 600px);

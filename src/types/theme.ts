@@ -58,3 +58,37 @@ export interface NovaThemeConfig {
   /** Per-component --nova-<component>-* token overrides, keyed by component name (e.g. AppHeader, Card). */
   components?: NovaComponentThemeConfig;
 }
+
+/** One image per surface: a light page, a dark page, and a photograph or mid-tone. */
+export interface NovaBrandArt {
+  light: string;
+  dark: string;
+  photo: string;
+}
+
+/**
+ * A logo as a `BrandProvider` accepts it: one URL for every surface, or a URL
+ * per surface. A missing surface borrows the nearest one (photo falls back to
+ * dark, dark to light, light to dark).
+ */
+export type NovaBrandArtInput = string | Partial<NovaBrandArt>;
+
+/** The organisation the components present: its name and its logo. */
+export interface NovaBrand {
+  /** Shown as the wordmark, in default headings and copyright lines, and as alt text. */
+  name: string;
+  /** The mark alone, roughly square. */
+  seal: NovaBrandArt;
+  /** The mark beside the name, wide. */
+  lockup: NovaBrandArt;
+}
+
+export interface BrandProviderProps {
+  /**
+   * The client's brand. Every field is optional: `name` defaults to
+   * "NOVA CREATE HUB", a missing `seal` keeps the NOVA CREATE HUB seal only when
+   * `name` is also left unset, and a missing `lockup` falls back to the seal.
+   */
+  brand: { name?: string; seal?: NovaBrandArtInput; lockup?: NovaBrandArtInput };
+  children?: ReactNode;
+}

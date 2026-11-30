@@ -1,6 +1,6 @@
 export const meta = {
   title: "LoginScreen",
-  description: "The NOVA CREATE HUB sign-in page: artwork under the NOVA CREATE HUB mark and a dark sign-in panel",
+  description: "The sign-in page: artwork under the brand mark and a dark sign-in panel",
   category: "Components",
   keywords: ["login", "sign in", "auth screen", "landing"],
   since: "2.4.4",
@@ -15,7 +15,7 @@ import loginScreenSource from "../previews/examples/login-screen.example.tsx?raw
 
 # LoginScreen
 
-The NOVA CREATE HUB sign-in page: the artwork on the left under the **fixed NOVA CREATE HUB mark** (the seal and the wordmark, not a prop), the headline at its bottom left, and a near-black panel on the right with the heading, the white button, the help line and the policy links. It ships its own defaults (the NOVA CREATE HUB wording), so a working page is:
+The sign-in page: the artwork on the left under the **brand mark** (the seal and the name, set by [`BrandProvider`](/docs/theme#branding-for-a-client)), the headline at its bottom left, and a near-black panel on the right with the heading, the white button, the help line and the policy links. It ships its own defaults (headings built from the brand name), so a working page is:
 
 ```tsx
 <LoginScreen
@@ -56,7 +56,7 @@ Add artwork with `backgroundImage`, an optional pattern over the panel with `pat
 | `panelTitle` | `ReactNode` | `"Sign in to your account"` | Heading inside the panel. |
 | `panelDescription` | `ReactNode` | Governance records, board workflows and compliance sentence | Paragraph under the heading. |
 | `loginLabel` | `ReactNode` | `"Login"` | Button label. |
-| `footnote` | `ReactNode` | IAM access note | Small print under the button. |
+| `footnote` | `ReactNode` | none | Small print under the button. Hidden when unset. |
 | `onLogin` | `() => void \| Promise<unknown>` | none | Called when the button is pressed. The label then swaps for the three-dot loader, which stays until the screen unmounts. Return a promise and reject it to bring the button back. |
 | `loading` | `boolean` | unset | Controls the loader yourself. Leave it unset and a press starts it. |
 | `loaderColor` | `string` | `"#fff"` | Colour of the three loader dots. |

@@ -62,7 +62,7 @@ The illustration is fixed by the variant; there is no prop for your own. A butto
 | `note` | `ReactNode` | none | A chip, e.g. "Back by 18:00 GMT" |
 | `primaryAction` | `{ label?, onClick?, href? }` | The variant's | The filled button |
 | `secondaryAction` | `{ label?, onClick?, href? } \| null` | The variant's | The outline button; `null` removes it |
-| `logoSrc` / `logoText` / `logoAlt` / `logoHref` | | NOVA CREATE HUB seal / "NOVA CREATE HUB" / "NOVA CREATE HUB" / "/" | The header mark. `logoText={null}` shows the seal alone |
+| `logoSrc` / `logoText` / `logoAlt` / `logoHref` | | the brand seal / the brand name / the brand name / "/" | The header mark, from [`BrandProvider`](/docs/theme#branding-for-a-client) unless set. `logoText={null}` shows the seal alone |
 | `navItems` | `{ label, href }[]` | none | Header links |
 | `hideHeader` | `boolean` | `false` | Leaves out the brand row (logo, wordmark and `navItems`). Set it when the screen renders inside an app shell whose header already shows the brand |
 | `copyright` | `ReactNode` | `"© {year} NOVA CREATE HUB"` | Footer line |

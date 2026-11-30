@@ -236,7 +236,7 @@ async function checkSemanticColours(page, theme, label) {
 
     const token = (name) => colour(root.getPropertyValue(`--nova-${name}`).trim());
     const tokens = Object.fromEntries(["text", "primary", "primary-text", "primary-surface", "secondary", "secondary-text", "success", "success-text", "error", "error-text", "warning", "warning-text", "info", "info-text"].map(name => [name, token(name)]));
-    const badges = Object.fromEntries(["neutral", "navy", "success", "fail", "info", "amber"].map(variant => [variant, colour(getComputedStyle(document.querySelector(`.nova-badge--${variant}`)).color)]));
+    const badges = Object.fromEntries(["neutral", "brand", "success", "fail", "info", "amber"].map(variant => [variant, colour(getComputedStyle(document.querySelector(`.nova-badge--${variant}`)).color)]));
     const banners = Object.fromEntries(["success", "danger", "warning", "info"].map(variant => [variant, Array.from(document.querySelectorAll(`.nova-banner--${variant} .nova-banner__accent`), element => colour(getComputedStyle(element).backgroundColor))]));
     const buttons = Object.fromEntries(["primary", "success", "primary-destructive"].map(variant => [variant, colour(getComputedStyle(document.querySelector(`.nova-button--${variant}`)).backgroundColor)]));
 
@@ -249,7 +249,7 @@ async function checkSemanticColours(page, theme, label) {
   if (theme === "light") assert.equal(colours.tokens.primary, "#111111", `${label}: light primary changed`);
   assert.equal(colours.tokens["primary-surface"], theme === "light" ? "#111111" : "#0a0a0b", `${label}: branded dark surface changed`);
 
-  for (const [variant, token] of Object.entries({ neutral: "text", navy: "primary-text", success: "success-text", fail: "error-text", info: "info-text", amber: "warning-text" })) assert.equal(colours.badges[variant], colours.tokens[token], `${label}: ${variant} badge lost its semantic colour`);
+  for (const [variant, token] of Object.entries({ neutral: "text", brand: "primary-text", success: "success-text", fail: "error-text", info: "info-text", amber: "warning-text" })) assert.equal(colours.badges[variant], colours.tokens[token], `${label}: ${variant} badge lost its semantic colour`);
 
   for (const [variant, token] of Object.entries({ success: "success-text", danger: "error-text", warning: "warning-text", info: "info-text" })) {
     assert.equal(colours.banners[variant].length, 2, `${label}: missing banner appearance`);

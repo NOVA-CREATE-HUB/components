@@ -9,6 +9,19 @@ Upgrading from any earlier version? See [`demo/docs/pages/migration-v2.mdx`](dem
 
 ## [Unreleased]
 
+### Added
+
+- **`BrandProvider`** and **`useBrand()`**: set a client's name and logo once, and `NovaLogo`, `LoginScreen`, `ErrorScreen`, the brand `Sidebar` and `LogoIntro` present that brand instead of NOVA CREATE HUB. Logos take one URL or one per surface. `NOVA_BRAND` and `resolveBrand()` expose the default and the fallback rules.
+
+### Changed
+
+- **Client colours**: the brand `Sidebar`, `LoginScreen` panel, `HeroBanner`, `CalendarDisplay` selection and `Launchpad` tiles now read the theme tokens (`primary`, `primarySurface`, `onPrimarySurface`, `primaryLight`, `secondary`) instead of fixed colours, so `novaTheme()` rebrands them.
+- **Badge**: `variant="navy"` is now `variant="brand"`.
+- **Tailwind colours**: `brand-gold`, `brand-gold-text` and `brand-gold-foreground` are now `brand-accent`, `brand-accent-text` and `brand-accent-foreground`.
+- **LoginScreen**: no default footnote. The demo login page no longer shows the help and policy links.
+
+## [1.0.1] - 2026-11-30
+
 ### Changed
 
 - **Palette**: the library now follows the NOVA CREATE HUB logo. Primary colours and brand surfaces are black and white (`--nova-primary` is `#111` in light and `#f5f5f5` in dark), and the logo's orange is a sparing accent (`--nova-secondary` is `#ec6418` in light and `#f5813c` in dark). Selected and range states use a faint orange tint. Status colours (info, success, warning, error) are unchanged.

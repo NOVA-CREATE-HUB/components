@@ -18,7 +18,7 @@ export function WhatsNewPage() {
   return <>
     <PageSection className="whats-new__intro">
       <SectionHeader>
-        <SectionTitle>{COPY.title} <Badge variant="navy">v{release.version}</Badge></SectionTitle>
+        <SectionTitle>{COPY.title} <Badge variant="brand">v{release.version}</Badge></SectionTitle>
         <SectionDescription>{COPY.description(release.series, release.baseline)}</SectionDescription>
         <SectionActions>
           <Badge variant="neutral">{COPY.unreleased}</Badge>

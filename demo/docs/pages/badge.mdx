@@ -30,7 +30,7 @@ A chip: a short label in one of six colours, and only those six. Every chip name
 | `variant` | Fill | Text | Use for |
 |-----------|------|------|---------|
 | `neutral` | Text colour at 8% over the page (14% in dark) | Text | Draft, inactive, plain metadata |
-| `navy` | Primary text at 12% (22% in dark) | Primary text | The current step, in review |
+| `brand` | Primary text at 12% (22% in dark) | Primary text | The current step, in review |
 | `success` | Success at 16% (22% in dark) | Success text | Approved, active, done |
 | `fail` | Error text at 12% (22% in dark) | Error text | Rejected, failed, suspended |
 | `info` | Info at 16% (22% in dark) | Info text | New, open, informational |
@@ -53,7 +53,7 @@ Also accepts native `span` attributes (`id`, `aria-*`, and so on) except `style`
 
 ### `BadgeVariant`
 
-`"neutral" | "navy" | "success" | "fail" | "info" | "amber"`
+`"neutral" | "brand" | "success" | "fail" | "info" | "amber"`
 
 ### `BadgeClassNames`
 
@@ -63,7 +63,7 @@ Also accepts native `span` attributes (`id`, `aria-*`, and so on) except `style`
 
 ## Moving from 2.4.7
 
-`default` and `outline` become `neutral`, `primary` becomes `navy`, `warning` becomes `amber`, and `error` becomes `fail`. `success` is unchanged. A chip with no `variant` no longer compiles.
+`default` and `outline` become `neutral`, `primary` becomes `brand`, `warning` becomes `amber`, and `error` becomes `fail`. `success` is unchanged. A chip with no `variant` no longer compiles.
 
 ## Notes
 

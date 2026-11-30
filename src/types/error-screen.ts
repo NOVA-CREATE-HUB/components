@@ -67,11 +67,11 @@ export interface ErrorScreenProps extends Omit<HTMLAttributes<HTMLElement>, "tit
   primaryAction?: ErrorScreenAction;
   /** The outline button. Defaults to the variant's own; `null` removes it. */
   secondaryAction?: ErrorScreenAction | null;
-  /** Logo URL in the header. Defaults to the NOVA CREATE HUB logo; `null` hides it. */
+  /** Logo URL in the header. Defaults to the brand's seal (see `BrandProvider`); `null` hides it. */
   logoSrc?: string | null;
-  /** Alt text for the logo. Default "NOVA CREATE HUB". */
+  /** Alt text for the logo. Defaults to the brand name. */
   logoAlt?: string;
-  /** The wordmark beside the seal. Default "NOVA CREATE HUB"; `null` shows the seal alone, named by `logoAlt`. */
+  /** The wordmark beside the seal. Defaults to the brand name; `null` shows the seal alone, named by `logoAlt`. */
   logoText?: string | null;
   /** Where the logo goes. Default "/". */
   logoHref?: string;
@@ -83,7 +83,7 @@ export interface ErrorScreenProps extends Omit<HTMLAttributes<HTMLElement>, "tit
    * Default false.
    */
   hideHeader?: boolean;
-  /** Footer line. Default "© <year> NOVA CREATE HUB". */
+  /** Footer line. Default "© <year> <brand name>". */
   copyright?: ReactNode;
   /** Default "Need help?". */
   helpLabel?: ReactNode;

@@ -4,7 +4,7 @@ export function BadgeVariantsExample() {
   return (
     <>
       <Badge variant="neutral">Draft</Badge>
-      <Badge variant="navy">In review</Badge>
+      <Badge variant="brand">In review</Badge>
       <Badge variant="success">Approved</Badge>
       <Badge variant="fail">Rejected</Badge>
       <Badge variant="info">New</Badge>

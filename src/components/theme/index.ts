@@ -21,7 +21,13 @@ export type {
 
 export { novaTheme } from "./novaTheme";
 
+export { BrandProvider, NOVA_BRAND, resolveBrand, useBrand } from "./BrandProvider";
+
 export type {
+  BrandProviderProps,
+  NovaBrand,
+  NovaBrandArt,
+  NovaBrandArtInput,
   NovaComponentThemeConfig,
   NovaComponentThemeOverrides,
   NovaFontSize,

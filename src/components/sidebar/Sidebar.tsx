@@ -26,7 +26,7 @@ import {
 import { getRouterAdapter } from "../../adapters/registry";
 import { useHasMounted } from "../../hooks/useHasMounted";
 import { Tooltip } from "../tooltip/Tooltip";
-import sidebarBrandLogo from "../nova-logo/assets/lockup-dark.png?no-inline";
+import { useBrand } from "../theme/BrandProvider";
 import type {
   SidebarBadgeProps,
   SidebarBrandProps,
@@ -75,7 +75,7 @@ function warnFixedBrandMark(kind: "logo" | "children" | "subtitle" | "title"): v
   if (!DEV || brandWarnings.has(kind)) return;
   brandWarnings.add(kind);
   console.warn(
-    `[nova] SidebarBrand: the brand rail's mark is fixed and cannot be replaced ` +
+    `[nova] SidebarBrand: the brand rail shows the brand's logo; set it with BrandProvider ` +
       `(received \`${kind}\`). Only a string \`title\` is allowed on this rail, and the ` +
       "2.4 shell normally shows it in the header's AppHeaderTitle instead.",
   );
@@ -383,6 +383,7 @@ export const SidebarBrand = /* @__PURE__ */ forwardRef<HTMLDivElement, SidebarBr
   ) {
     const variant = useContext(SidebarVariantContext);
     const isBrand = variant === "brand";
+    const brand = useBrand();
 
     if (isBrand) {
       if (logo != null) warnFixedBrandMark("logo");
@@ -394,11 +395,14 @@ export const SidebarBrand = /* @__PURE__ */ forwardRef<HTMLDivElement, SidebarBr
       if (title != null && !z.string().safeParse(title).success) warnFixedBrandMark("title");
     }
 
-    // The brand rail's mark is FIXED: never swapped for a consumer's logo node
-    // or markup. Only the string title may change here, and it normally lives
-    // in the header's AppHeaderTitle once the 2.4 shell is in place.
+    // The brand rail always shows the brand's lockup (set by BrandProvider), never a
+    // logo node passed here. A brand with no logo shows its name instead.
     const resolvedLogo = isBrand ? (
-      <img src={sidebarBrandLogo} alt="NOVA CREATE HUB" />
+      brand.lockup.dark ? (
+        <img src={brand.lockup.dark} alt={brand.name} />
+      ) : (
+        <span className="nova-sidebar__wordmark">{brand.name}</span>
+      )
     ) : (
       logo
     );
@@ -524,13 +528,15 @@ export const SidebarContent = /* @__PURE__ */ forwardRef<HTMLDivElement, Sidebar
 
 export const SidebarFooter = /* @__PURE__ */ forwardRef<HTMLDivElement, SidebarFooterProps>(
   function SidebarFooter({ classNames, className, children }, ref) {
+    const brand = useBrand();
+
     return (
       <div
         ref={ref}
         className={cn("nova-sidebar__footer", classNames?.footer, className)}
       >
         {children ?? (
-          <span className="nova-sidebar__wordmark">NOVA CREATE HUB</span>
+          <span className="nova-sidebar__wordmark">{brand.name}</span>
         )}
       </div>
     );

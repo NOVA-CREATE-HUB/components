@@ -105,7 +105,7 @@ export const ApprovalChain = /* @__PURE__ */ forwardRef<HTMLOListElement, Approv
                 </TimelineTitle>
                 <Badge
                   size="sm"
-                  variant={current ? "navy" : STATUS_BADGE[step.status]}
+                  variant={current ? "brand" : STATUS_BADGE[step.status]}
                   className={classNames?.status}
                 >
                   {current ? currentLabel : labels[step.status]}

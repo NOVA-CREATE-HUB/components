@@ -27,7 +27,7 @@
   color: var(--nova-text);
 }
 
-.nova-badge--navy {
+.nova-badge--brand {
   background: color-mix(in srgb, var(--nova-primary-text) 12%, var(--nova-bg));
   color: var(--nova-primary-text);
 }
@@ -57,7 +57,7 @@
   background: color-mix(in srgb, var(--nova-text) 14%, var(--nova-bg));
 }
 
-[data-nova-theme="dark"] .nova-badge--navy {
+[data-nova-theme="dark"] .nova-badge--brand {
   background: color-mix(in srgb, var(--nova-primary-text) 22%, var(--nova-bg));
 }
 

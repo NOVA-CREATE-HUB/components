@@ -12,7 +12,7 @@ import { useState } from "react";
 import { MemoryRouter } from "react-router-dom";
 import "./accessibility.e2e.css";
 
-const BADGES = ["neutral", "navy", "success", "fail", "info", "amber"] as const;
+const BADGES = ["neutral", "brand", "success", "fail", "info", "amber"] as const;
 
 const BANNERS = ["success", "danger", "warning", "info"] as const;
 

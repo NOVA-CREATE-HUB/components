@@ -1,6 +1,6 @@
 import type { HTMLAttributes } from "react";
 
-/** The seal alone, or the seal beside the NOVA CREATE HUB wordmark. */
+/** The seal alone, or the seal beside the brand wordmark. */
 export type NovaLogoLayout = "seal" | "lockup";
 
 /**
@@ -20,8 +20,8 @@ export interface NovaLogoProps extends Omit<HTMLAttributes<HTMLSpanElement>, "ch
    */
   height?: number;
   /**
-   * Accessible name. Pass an empty string beside visible text that already names NOVA CREATE HUB.
-   * @default "NOVA CREATE HUB"
+   * Accessible name. Pass an empty string beside visible text that already names the brand.
+   * @default the brand name
    */
   alt?: string;
   className?: string;

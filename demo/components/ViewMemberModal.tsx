@@ -31,7 +31,7 @@ function statusVariant(status: string): BadgeVariant {
     case "Inactive":
       return "neutral";
     case "Pending":
-      return "navy";
+      return "brand";
     default:
       return "neutral";
   }

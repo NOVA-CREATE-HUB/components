@@ -161,7 +161,7 @@ export interface SidebarFooterProps {
   className?: string;
   /**
    * Typically a `ProfilePopover` with the trigger row and menu content.
-   * Optional: with no children the footer falls back to the NOVA CREATE HUB wordmark, so
+   * Optional: with no children the footer falls back to the brand name (see BrandProvider), so
    * the rail always has a bottom anchor. Passing children replaces it.
    */
   children?: ReactNode;

@@ -348,7 +348,8 @@ const POPUP_SIZES = { xs: "default", sm: "default", md: "default", lg: "default"
 const BADGE_VARIANTS = {
   default: "neutral",
   outline: "neutral",
-  primary: "navy",
+  primary: "brand",
+  navy: "brand",
   warning: "amber",
   error: "fail",
 };
@@ -475,7 +476,7 @@ const PROP_MIGRATIONS = {
   },
   Badge: {
     adviseSpread:
-      "This component forwards props into Badge, so it is a wrapper: callers must pass neutral, navy, " +
+      "This component forwards props into Badge, so it is a wrapper: callers must pass neutral, brand, " +
       "success, fail, info or amber (2.4.6).",
     values: { variant: BADGE_VARIANTS },
     drop: {
@@ -483,7 +484,7 @@ const PROP_MIGRATIONS = {
       color: "Badge color removed in 2.4.6: a chip's colour comes from its variant only.",
       style:
         "Badge style removed in 2.4.6: custom chip colours are gone. Pick the variant that carries " +
-        "the meaning (neutral, navy, success, fail, info, amber).",
+        "the meaning (neutral, brand, success, fail, info, amber).",
     },
     require: { variant: "neutral" },
   },
@@ -580,8 +581,8 @@ const ADVISORY = {
     "you relied on the Select/Deselect entry there, add an explicit row action. Migration guide " +
     "section 4.",
   BadgeVariant:
-    "BadgeVariant is neutral, navy, success, fail, info or amber (2.4.6). Values typed with it map " +
-    "default and outline to neutral, primary to navy, warning to amber and error to fail.",
+    "BadgeVariant is neutral, brand, success, fail, info or amber. Values typed with it map " +
+    "default and outline to neutral, primary and navy to brand, warning to amber and error to fail.",
   ModalSize:
     "ModalSize is default, wide or max (2.6). Values typed with it map sm, md and lg to default, xl " +
     "and 2xl to wide, and full to max.",

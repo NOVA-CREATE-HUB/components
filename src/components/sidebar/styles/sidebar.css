@@ -123,15 +123,16 @@
 }
 
 /* ── Brand variant: 2.4 rail ──
-   Near-black surface,
-   image-only header, uppercase group labels, 36px items, white active item. */
+   The brand surface (--nova-primary-surface) with its on- colour, image-only
+   header, uppercase group labels, 36px items and an inverted active item.
+   Every colour follows the theme tokens, so novaTheme() rebrands it. */
 .nova-sidebar.nova-sidebar--brand {
-	--nova-sidebar-brand-bg: #0b0b0c;
-	--nova-sidebar-brand-label-text: #a1a1aa;
-	--nova-sidebar-brand-link-text: #ececee;
-	--nova-sidebar-brand-link-active-bg: #fff;
-	--nova-sidebar-brand-link-active-text: #18181b;
-	--nova-sidebar-brand-link-hover-bg: color-mix(in srgb, #fff 10%, transparent);
+	--nova-sidebar-brand-bg: var(--nova-primary-surface);
+	--nova-sidebar-brand-label-text: color-mix(in srgb, var(--nova-on-primary-surface) 66%, var(--nova-primary-surface));
+	--nova-sidebar-brand-link-text: color-mix(in srgb, var(--nova-on-primary-surface) 92%, var(--nova-primary-surface));
+	--nova-sidebar-brand-link-active-bg: var(--nova-on-primary-surface);
+	--nova-sidebar-brand-link-active-text: var(--nova-primary-surface);
+	--nova-sidebar-brand-link-hover-bg: color-mix(in srgb, var(--nova-on-primary-surface) 10%, transparent);
 	--nova-sidebar-bg: var(--nova-sidebar-brand-bg);
 	--nova-sidebar-text: var(--nova-sidebar-brand-link-text);
 	--nova-sidebar-label-text: var(--nova-sidebar-brand-label-text);

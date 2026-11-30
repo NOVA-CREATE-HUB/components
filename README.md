@@ -139,6 +139,24 @@ import { ThemeProvider } from "@nova-create-hub/components";
 
 Supports `"light"`, `"dark"`, and `"system"` (follows `prefers-color-scheme`). Use `useTheme()` to read or change the active theme at runtime. Design tokens apply to `.nova-theme`, `document.documentElement`, and all components (including portaled modals and popovers).
 
+### Branding for a client
+
+Components present NOVA CREATE HUB by default. For another client, set their name and logo with `BrandProvider` and their colours with `novaTheme()`:
+
+```tsx
+import { BrandProvider, novaTheme } from "@nova-create-hub/components";
+
+novaTheme({
+  light: { primary: "#0b3d2e", primaryText: "#0b3d2e", primarySurface: "#0b3d2e", secondary: "#c99a2e", secondaryText: "#7a5a12" },
+});
+
+<BrandProvider brand={{ name: "Acme Health", seal: "/brand/seal.png", lockup: "/brand/lockup.png" }}>
+  <App />
+</BrandProvider>
+```
+
+See "Branding for a client" in the Theme docs for every token and logo option.
+
 ### 4. Tailwind v4 integration
 
 If your project uses Tailwind v4, all `--nova-*` design tokens are automatically available as utility classes. Import `style.css` after `tailwindcss` in your CSS entry:

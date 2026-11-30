@@ -23,14 +23,6 @@ export function LoginPage() {
     });
 
   return (
-    <LoginScreen
-      onLogin={handleLogin}
-      helpLink={{ label: "Contact the Service Desk", href: "/docs/login-screen" }}
-      links={[
-        { label: "Security Notice", href: "/docs/login-screen" },
-        { label: "Accessibility", href: "/docs/login-screen" },
-        { label: "Privacy Policy", href: "/docs/login-screen" },
-      ]}
-    />
+    <LoginScreen onLogin={handleLogin} />
   );
 }

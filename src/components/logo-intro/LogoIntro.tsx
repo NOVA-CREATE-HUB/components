@@ -2,8 +2,7 @@ import { forwardRef, useId, useMemo, type CSSProperties } from "react";
 import type { LogoIntroProps } from "../../types/logo-intro";
 import { cn } from "../../utils/cn";
 import { noAnimateProps } from "../../utils/noAnimate";
-import novaSeal from "../nova-logo/assets/seal-light.png?no-inline";
-import novaSealDark from "../nova-logo/assets/seal-dark.png?no-inline";
+import { useBrand } from "../theme/BrandProvider";
 import "./styles/logo-intro.css";
 
 /** The seal is drawn on a 250 unit square: centre 125, lettering band from radius 76 to 108. */
@@ -22,7 +21,7 @@ const ORBIT_RADIUS = 118;
 const TICKS = [0, 45, 90, 135, 180, 225, 270, 315];
 
 /**
- * The NOVA CREATE HUB seal, constructed in front of the reader: orange guide circles and
+ * The brand's seal (see BrandProvider), constructed in front of the reader: orange guide circles and
  * axes are drawn first, the lettering band sweeps round them, the emblem
  * grows out of the centre, and an orange arc then orbits the finished seal for
  * as long as the wait lasts. The seal itself is the issued artwork, revealed
@@ -33,6 +32,7 @@ export const LogoIntro = /* @__PURE__ */ forwardRef<HTMLDivElement, LogoIntroPro
   ref,
 ) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const { seal } = useBrand();
   const bandMask = `nova-logo-intro-band-${id}`;
   const coreMask = `nova-logo-intro-core-${id}`;
 
@@ -103,12 +103,12 @@ export const LogoIntro = /* @__PURE__ */ forwardRef<HTMLDivElement, LogoIntroPro
 
         {/* One seal per page theme. */}
         <g className="nova-logo-intro__art nova-logo-intro__art--light">
-          <image href={novaSeal} x="0" y="0" width="250" height="250" mask={`url(#${bandMask})`} />
-          <image href={novaSeal} x="0" y="0" width="250" height="250" mask={`url(#${coreMask})`} />
+          <image href={seal.light} x="0" y="0" width="250" height="250" mask={`url(#${bandMask})`} />
+          <image href={seal.light} x="0" y="0" width="250" height="250" mask={`url(#${coreMask})`} />
         </g>
         <g className="nova-logo-intro__art nova-logo-intro__art--dark">
-          <image href={novaSealDark} x="0" y="0" width="250" height="250" mask={`url(#${bandMask})`} />
-          <image href={novaSealDark} x="0" y="0" width="250" height="250" mask={`url(#${coreMask})`} />
+          <image href={seal.dark} x="0" y="0" width="250" height="250" mask={`url(#${bandMask})`} />
+          <image href={seal.dark} x="0" y="0" width="250" height="250" mask={`url(#${coreMask})`} />
         </g>
 
         <circle

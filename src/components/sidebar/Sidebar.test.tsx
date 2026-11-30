@@ -1214,7 +1214,7 @@ describe("SidebarBrand on the brand rail", () => {
     expect(images[0]).toHaveAttribute("alt", "NOVA CREATE HUB");
     expect(images[0]).not.toHaveAttribute("src", "/custom-logo.png");
     expect(warn).toHaveBeenCalledWith(
-      expect.stringContaining("brand rail's mark is fixed"),
+      expect.stringContaining("set it with BrandProvider"),
     );
     warn.mockRestore();
   });

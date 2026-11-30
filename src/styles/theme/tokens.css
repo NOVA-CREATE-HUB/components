@@ -5,7 +5,7 @@
   --color-primary: var(--nova-primary);
   --color-primary-foreground: var(--nova-on-primary);
   --color-primary-surface-foreground: var(--nova-on-primary-surface);
-  --color-brand-gold-foreground: var(--nova-on-secondary);
+  --color-brand-accent-foreground: var(--nova-on-secondary);
   --color-primary-light: var(--nova-primary-light);
 
   /* Brand chrome. Equal to --color-primary in light, deepened in dark. */
@@ -14,7 +14,7 @@
   /* NOTE: --color-secondary intentionally maps to the neutral surface-dark tone
      (existing Tailwind convention in this repo), NOT to the orange accent token
      --nova-secondary. The accent is exposed separately below as
-     --color-brand-gold (a historical name: the accent is orange) so both remain reachable without changing --color-secondary's
+     --color-brand-accent so both remain reachable without changing --color-secondary's
      existing meaning for consumers already using bg-secondary/text-secondary. */
   --color-secondary: var(--nova-surface-dark);
   --color-secondary-foreground: var(
@@ -22,8 +22,8 @@
     var(--nova-text-secondary)
   );
   --color-primary-text: var(--nova-primary-text);
-  --color-brand-gold: var(--nova-secondary);
-  --color-brand-gold-text: var(--nova-secondary-text);
+  --color-brand-accent: var(--nova-secondary);
+  --color-brand-accent-text: var(--nova-secondary-text);
 
   --color-muted: var(--nova-surface-subtle);
   --color-muted-foreground: var(

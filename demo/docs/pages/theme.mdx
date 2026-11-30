@@ -27,15 +27,56 @@ import "@nova-create-hub/components/style.css";
 
 Theme styles load automatically when you import from `@nova-create-hub/components`. You still need `@nova-create-hub/components/style.css` in your app entry for component CSS.
 
+## Branding for a client
+
+The library presents NOVA CREATE HUB by default. To build a system for another client, set their brand once at the root of the app: the name and logo with `BrandProvider`, and the colours with `novaTheme()`. Nothing else changes in the app's code.
+
+```tsx
+import { BrandProvider, ThemeProvider, novaTheme } from "@nova-create-hub/components";
+
+novaTheme({
+  light: { primary: "#0b3d2e", primaryText: "#0b3d2e", primarySurface: "#0b3d2e", primaryLight: "#e8f3ee", secondary: "#c99a2e", secondaryText: "#7a5a12" },
+  dark: { primary: "#e8f3ee", primaryText: "#e8f3ee", primarySurface: "#06241b", primaryLight: "#123a2d", secondary: "#e0b65a", secondaryText: "#ecc97a" },
+});
+
+export function App() {
+  return (
+    <ThemeProvider>
+      <BrandProvider brand={{ name: "Acme Health", seal: "/brand/seal.png", lockup: { light: "/brand/lockup-dark-text.png", dark: "/brand/lockup-white-text.png" } }}>
+        {/* routes */}
+      </BrandProvider>
+    </ThemeProvider>
+  );
+}
+```
+
+**Name and logo.** `BrandProvider` takes `name`, `seal` (the mark alone, roughly square) and `lockup` (the mark beside the name, wide). Each logo is one URL for every surface, or `{ light, dark, photo }` for a light page, a dark page and a photograph. A missing surface borrows the nearest one, and a missing `lockup` uses the seal. A brand with a name but no logo shows its name alone. `useBrand()` reads the brand anywhere below the provider.
+
+It reaches `NovaLogo`, `LoginScreen` (its mark and default headings), `ErrorScreen` (its logo, wordmark and copyright line), the brand `Sidebar` rail and its footer, and `LogoIntro`.
+
+**Colours.** Every branded surface reads these tokens, so `novaTheme()` restyles it:
+
+| Token | Role |
+|---|---|
+| `primary`, `onPrimary` | Filled buttons, focus rings, selected days |
+| `primaryText` | The primary colour used as text |
+| `primarySurface`, `onPrimarySurface` | Dark brand surfaces: the brand Sidebar, LoginScreen panel, HeroBanner and Launchpad tiles. Keep `primarySurface` dark enough for `onPrimarySurface` (white by default) to read on it |
+| `primaryLight` | Tints behind selected items and date ranges |
+| `secondary`, `secondaryText`, `onSecondary` | The accent: small highlights, the profile ring, LogoIntro's arc. `secondaryText` must read at 4.5:1 on the page |
+
+Status colours (info, success, warning, error) are shared by every brand and need no change.
+
+The `ErrorScreen` and `EmptyState` illustrations are images in NOVA CREATE HUB's colours and do not follow the theme.
+
 ## Browser accessibility checks
 
 Dark mode makes the primary near-white, with dark text on filled controls. `onPrimarySurface` is the foreground for the separate dark brand surface. Status badges and banners use semantic theme colours. Higher contrast preserves the theme of normal surfaces and portaled content.
 
-The palette follows the NOVA CREATE HUB logo: black and white for primary colours and surfaces, and the logo's orange as a sparing accent (`#ec6418` in light, `#f5813c` in dark). Success and approval stay green, failure and destructive actions stay red, warning stays amber, and information stays blue. Neutral variants use the text and surface colours. Higher contrast changes text and borders; forced colours follow the user's operating-system palette.
+The default palette follows the NOVA CREATE HUB logo: black and white for primary colours and surfaces, and the logo's orange as a sparing accent (`#ec6418` in light, `#f5813c` in dark). A client brand replaces it with `novaTheme()` (see Branding for a client). Success and approval stay green, failure and destructive actions stay red, warning stays amber, and information stays blue. Neutral variants use the text and surface colours. Higher contrast changes text and borders; forced colours follow the user's operating-system palette.
 
 Run `pnpm check:a11y` before pushing changes. The pre-push hook and CI run Playwright with axe-core at 320, 390, 768, 1440 and 2560 pixels in light and dark mode. The matrix covers standard, higher contrast, combined preferences and forced colours, plus icon contrast and keyboard interactions. Reports are written to the temporary `nova-accessibility` directory, or the directory set through `A11Y_OUTPUT`. Automated scans support visual review; they do not certify the whole application.
 
-The same browser gate checks the published palette, the primary hue, all six badge variants, both appearances of every banner tone, and primary, approval and destructive actions. A contrast change must preserve their colour roles.
+The same browser gate checks the published palette, all six badge variants, both appearances of every banner tone, and primary, approval and destructive actions. A contrast change must preserve their colour roles.
 
 ## Modes
 

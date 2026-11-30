@@ -10,8 +10,7 @@ import { noAnimateProps } from "../../utils/noAnimate";
 import { useInsideMainLandmark } from "../app-layout/main-landmark";
 import { Popover, PopoverContent, PopoverTrigger } from "../popover";
 import { ERROR_SCREEN_LABELS } from "./labels";
-import novaLogo from "../nova-logo/assets/seal-light.png?no-inline";
-import novaLogoDark from "../nova-logo/assets/seal-dark.png?no-inline";
+import { useBrand } from "../theme/BrandProvider";
 import forbiddenArt from "./assets/illustrations/forbidden.png?no-inline";
 import maintenanceArt from "./assets/illustrations/maintenance.png?no-inline";
 import notFoundArt from "./assets/illustrations/not-found.png?no-inline";
@@ -162,9 +161,9 @@ export const ErrorScreen = /* @__PURE__ */ forwardRef<HTMLElement, ErrorScreenPr
       note,
       primaryAction,
       secondaryAction,
-      logoSrc = novaLogo,
-      logoAlt = "NOVA CREATE HUB",
-      logoText = "NOVA CREATE HUB",
+      logoSrc: logoSrcProp,
+      logoAlt: logoAltProp,
+      logoText: logoTextProp,
       logoHref = "/",
       navItems,
       hideHeader = false,
@@ -190,6 +189,12 @@ export const ErrorScreen = /* @__PURE__ */ forwardRef<HTMLElement, ErrorScreenPr
     ref,
   ) {
     const spec = VARIANTS[variant];
+    const brand = useBrand();
+    // Unset, the logo is the brand's seal, which has a variant for each theme. A logo the app supplies is shown as given.
+    const builtInLogo = logoSrcProp === undefined;
+    const logoSrc = builtInLogo ? brand.seal.light || null : logoSrcProp;
+    const logoAlt = logoAltProp ?? brand.name;
+    const logoText = logoTextProp === undefined ? brand.name : logoTextProp;
     // One main landmark per page: inside AppBody the screen is a labelled region of it.
     const insideMain = useInsideMainLandmark();
     const Root = as ?? (insideMain ? "section" : "main");
@@ -245,23 +250,25 @@ export const ErrorScreen = /* @__PURE__ */ forwardRef<HTMLElement, ErrorScreenPr
         {/* Inside an app shell the shell's header already carries the brand. */}
         {hideHeader ? null : (
           <header ref={headerRef} className={cn("nova-error-screen__header", classNames?.header)}>
-            {logoSrc ? (
+            {/* A brand with no logo still shows its name. */}
+            {logoSrc || (builtInLogo && logoText) ? (
               <a href={logoHref} className="nova-error-screen__logo-link">
+                {logoSrc ? (
                 <img
                   className={cn(
                     "nova-error-screen__logo",
-                    logoSrc === novaLogo && "nova-error-screen__logo--light",
+                    builtInLogo && "nova-error-screen__logo--light",
                     classNames?.logo,
                   )}
                   src={logoSrc}
                   alt={logoText ? "" : logoAlt}
                   draggable={false}
                 />
-                {/* The built-in seal has a variant for each theme. A logo the app supplies is shown as given. */}
-                {logoSrc === novaLogo ? (
+                ) : null}
+                {builtInLogo && logoSrc ? (
                   <img
                     className={cn("nova-error-screen__logo nova-error-screen__logo--dark", classNames?.logo)}
-                    src={novaLogoDark}
+                    src={brand.seal.dark}
                     alt={logoText ? "" : logoAlt}
                     draggable={false}
                   />
@@ -380,7 +387,7 @@ export const ErrorScreen = /* @__PURE__ */ forwardRef<HTMLElement, ErrorScreenPr
 
         <footer className={cn("nova-error-screen__footer", classNames?.footer)}>
           <p className="nova-error-screen__copyright">
-            {copyright ?? `© ${year} NOVA CREATE HUB`}
+            {copyright ?? `© ${year} ${brand.name}`}
           </p>
           {helpHref ? (
             <p className="nova-error-screen__help">

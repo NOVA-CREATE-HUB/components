@@ -261,43 +261,44 @@
   color: #fff;
 }
 
-/* Fixed brand gradient palette — an app's tile gradient is chosen by a
+/* Brand gradient palette, mixed from the brand surface and accent tokens so
+   novaTheme() rebrands it. An app's tile gradient is chosen by a
    deterministic hash of its name (see gradientIndexFromString), independent
    of which decorative overlay it lands on. */
 .nova-launchpad__tile--grad-0 {
-  background: linear-gradient(143.64deg, #111 14.73%, #3f3f46 82.09%);
+  background: linear-gradient(143.64deg, var(--nova-primary-surface) 14%, color-mix(in srgb, var(--nova-primary-surface) 75%, #fff) 86%);
 }
 
 .nova-launchpad__tile--grad-1 {
-  background: linear-gradient(133.62deg, #d9560f 6.41%, #f5813c 93.13%);
+  background: linear-gradient(133.62deg, color-mix(in srgb, var(--nova-secondary) 85%, #000) 14%, var(--nova-secondary) 86%);
 }
 
 .nova-launchpad__tile--grad-2 {
-  background: linear-gradient(137.16deg, #27272a 16.78%, #52525b 88.75%);
+  background: linear-gradient(137.16deg, color-mix(in srgb, var(--nova-primary-surface) 85%, #fff) 14%, color-mix(in srgb, var(--nova-primary-surface) 65%, #fff) 86%);
 }
 
 .nova-launchpad__tile--grad-3 {
-  background: linear-gradient(138.68deg, #c2410c 7.53%, #ea580c 88.9%);
+  background: linear-gradient(138.68deg, color-mix(in srgb, var(--nova-secondary) 65%, #000) 14%, color-mix(in srgb, var(--nova-secondary) 85%, #000) 86%);
 }
 
 .nova-launchpad__tile--grad-4 {
-  background: linear-gradient(137.16deg, #18181b 16.78%, #7c2d12 88.75%);
+  background: linear-gradient(137.16deg, var(--nova-primary-surface) 14%, color-mix(in srgb, var(--nova-secondary) 50%, var(--nova-primary-surface)) 86%);
 }
 
 .nova-launchpad__tile--grad-5 {
-  background: linear-gradient(138.68deg, #9a3412 7.53%, #c2410c 88.9%);
+  background: linear-gradient(138.68deg, color-mix(in srgb, var(--nova-secondary) 50%, #000) 14%, color-mix(in srgb, var(--nova-secondary) 70%, #000) 86%);
 }
 
 .nova-launchpad__tile--grad-6 {
-  background: linear-gradient(138.68deg, #0a0a0a 7.53%, #27272a 88.9%);
+  background: linear-gradient(138.68deg, color-mix(in srgb, var(--nova-primary-surface) 90%, #000) 14%, color-mix(in srgb, var(--nova-primary-surface) 80%, #fff) 86%);
 }
 
 .nova-launchpad__tile--grad-7 {
-  background: linear-gradient(143.64deg, #3f3f46 14.73%, #52525b 82.09%);
+  background: linear-gradient(143.64deg, color-mix(in srgb, var(--nova-primary-surface) 70%, #fff) 14%, color-mix(in srgb, var(--nova-primary-surface) 55%, #fff) 86%);
 }
 
 .nova-launchpad__tile--grad-8 {
-  background: linear-gradient(143.64deg, #713b0c 14.73%, #431d06 82.09%);
+  background: linear-gradient(143.64deg, color-mix(in srgb, var(--nova-secondary) 35%, #000) 14%, color-mix(in srgb, var(--nova-secondary) 20%, #000) 86%);
 }
 
 /* Decorative overlays — 9 fixed shapes, each with its own baked-in

@@ -4,14 +4,15 @@
   --nova-hero-banner-name-text-size: calc(26px * var(--nova-text-scale, 1));
 }
 
-/* HeroBanner: edge-to-edge dashboard hero. Gradient runs near-black into a
-   faint warm brown and fades over the artwork on the right. */
+/* HeroBanner: edge-to-edge dashboard hero. Gradient runs the brand surface
+   into a faint tint of the accent and fades over the artwork on the right.
+   Every colour follows the theme tokens, so novaTheme() rebrands it. */
 .nova-hero-banner {
-  --nova-hero-banner-surface: #0b0b0c;
-  --nova-hero-banner-surface-accent: #2a160a;
-  --nova-hero-banner-accent: #ec6418;
-  --nova-hero-banner-heading-text: #f2f4f8;
-  --nova-hero-banner-body-text: #e4e4e7;
+  --nova-hero-banner-surface: var(--nova-primary-surface);
+  --nova-hero-banner-surface-accent: color-mix(in srgb, var(--nova-secondary) 20%, var(--nova-primary-surface));
+  --nova-hero-banner-accent: var(--nova-secondary);
+  --nova-hero-banner-heading-text: var(--nova-on-primary-surface);
+  --nova-hero-banner-body-text: color-mix(in srgb, var(--nova-on-primary-surface) 90%, var(--nova-primary-surface));
 
   position: relative;
   width: 100%;

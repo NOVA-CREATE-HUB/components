@@ -6,7 +6,7 @@ import { Badge } from "./Badge";
 describe("Badge", () => {
   it.each([
     ["neutral", "nova-badge--neutral"],
-    ["navy", "nova-badge--navy"],
+    ["brand", "nova-badge--brand"],
     ["success", "nova-badge--success"],
     ["fail", "nova-badge--fail"],
     ["info", "nova-badge--info"],

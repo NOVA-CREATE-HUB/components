@@ -1,6 +1,6 @@
 export const meta = {
   title: "NovaLogo",
-  description: "The NOVA CREATE HUB seal and wordmark, in the variant that reads on its surface",
+  description: "The brand seal and lockup, in the variant that reads on its surface",
   category: "Components",
   keywords: ["logo", "seal", "brand", "wordmark", "crest"],
   since: "2.8.0",
@@ -15,7 +15,7 @@ import novaLogoSource from "../previews/examples/nova-logo.example.tsx?raw";
 
 # NovaLogo
 
-The NOVA CREATE HUB logo, issued by the library so that an app carries no logo file of its own. It follows the theme, or takes a named surface.
+The brand logo: NOVA CREATE HUB's by default, so an app carries no logo file of its own, or a client's set once with [`BrandProvider`](/docs/theme#branding-for-a-client). It follows the theme, or takes a named surface, and renders nothing for a brand without a logo.
 
 ## Example
 
@@ -29,7 +29,7 @@ The NOVA CREATE HUB logo, issued by the library so that an app carries no logo f
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `layout` | `"seal" \| "lockup"` | `"seal"` | The seal alone, or the seal beside the NOVA CREATE HUB wordmark. |
+| `layout` | `"seal" \| "lockup"` | `"seal"` | The seal alone, or the seal beside the brand name. |
 | `surface` | `"auto" \| "light" \| "dark" \| "photo"` | `"auto"` | What the logo sits on. `auto` follows the theme. |
 | `height` | `number` | `40` | Height in pixels. The width follows the artwork. |
 | `alt` | `string` | `"NOVA CREATE HUB"` | Accessible name. Pass an empty string beside text that already names NOVA CREATE HUB. |

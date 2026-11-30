@@ -13,12 +13,12 @@
   --nova-calendar-day-hover: #f1f1f3;
   --nova-calendar-day-outside-bg: #fff;
   --nova-calendar-day-outside: #cdd0d5;
-  --nova-calendar-selected-bg: #111;
-  --nova-calendar-selected-text: #fff;
-  --nova-calendar-range-bg: #fff3eb;
-  --nova-calendar-range-band: #fff8f3;
-  --nova-calendar-range-text: #111;
-  --nova-calendar-dot: #ec6418;
+  --nova-calendar-selected-bg: var(--nova-primary);
+  --nova-calendar-selected-text: var(--nova-on-primary);
+  --nova-calendar-range-bg: var(--nova-primary-light);
+  --nova-calendar-range-band: color-mix(in srgb, var(--nova-primary-light) 55%, var(--nova-bg));
+  --nova-calendar-range-text: var(--nova-primary-text);
+  --nova-calendar-dot: var(--nova-secondary);
 }
 
 :root[data-nova-theme="dark"],
@@ -37,7 +37,7 @@
   --nova-calendar-selected-bg: var(--nova-primary);
   --nova-calendar-selected-text: var(--nova-on-primary);
   --nova-calendar-range-bg: var(--nova-primary-light);
-  --nova-calendar-range-band: #221812;
+  --nova-calendar-range-band: color-mix(in srgb, var(--nova-primary-light) 55%, var(--nova-bg));
   --nova-calendar-range-text: var(--nova-primary-text);
   --nova-calendar-dot: var(--nova-secondary);
 }

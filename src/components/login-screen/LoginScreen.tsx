@@ -6,16 +6,12 @@ import { cn } from "../../utils/cn";
 import { Button } from "../button/Button";
 import { DotsLoader } from "../dots-loader/DotsLoader";
 import { ToastDefaultsContext } from "../toast/ToastProvider";
-import novaLogo from "../nova-logo/assets/seal-photo.png?no-inline";
+import { useBrand } from "../theme/BrandProvider";
 import "./styles/login-screen.css";
 
 const SPLIT_DEFAULTS = {
-  title: "NOVA CREATE HUB",
-  subtitle:
-    "Sign in to continue to your NOVA CREATE HUB workspace.",
   panelTitle: "Welcome back",
   loginLabel: "Access the Platform",
-  footnote: "Signing in is for authorized personnel only. All access is monitored and logged.",
 };
 
 const LOGIN_ERROR_TOAST_ID = "nova-login-screen-error";
@@ -37,7 +33,7 @@ function PanelLink({ link, className }: { link: LoginScreenLink; className: stri
   );
 }
 
-/** Full-viewport sign-in page: artwork under the fixed NOVA CREATE HUB logo on the left,
+/** Full-viewport sign-in page: artwork under the brand's logo (see BrandProvider) on the left,
  * a dark panel on the right. Every string is a prop. */
 function LoginScreenRender<TResult>(
     {
@@ -68,11 +64,12 @@ function LoginScreenRender<TResult>(
     ref: ForwardedRef<HTMLElement>,
   ) {
     const defaults = SPLIT_DEFAULTS;
-    const resolvedTitle = title ?? defaults.title;
-    const resolvedSubtitle = subtitle ?? defaults.subtitle;
+    const brand = useBrand();
+    const resolvedTitle = title ?? brand.name;
+    const resolvedSubtitle = subtitle ?? `Sign in to continue to your ${brand.name} workspace.`;
     const resolvedPanelTitle = panelTitle ?? defaults.panelTitle;
     const resolvedLoginLabel = loginLabel ?? defaults.loginLabel;
-    const resolvedFootnote = footnote ?? defaults.footnote;
+    const resolvedFootnote = footnote;
 
     const resolvedDescription = panelDescription;
     const artwork = backgroundImage;
@@ -181,10 +178,12 @@ function LoginScreenRender<TResult>(
             ) : null}
             <div className={cn("nova-login-screen__scrim", classNames?.scrim)} aria-hidden="true" />
 
-            {/* The NOVA CREATE HUB mark is fixed on this layout: the seal and the wordmark. */}
+            {/* The brand's mark: its seal and its name. */}
             <div className="nova-login-screen__mark">
-              <img className="nova-login-screen__mark-seal" src={novaLogo} alt="" draggable={false} />
-              <span className="nova-login-screen__mark-word">NOVA CREATE HUB</span>
+              {brand.seal.photo ? (
+                <img className="nova-login-screen__mark-seal" src={brand.seal.photo} alt="" draggable={false} />
+              ) : null}
+              <span className="nova-login-screen__mark-word">{brand.name}</span>
             </div>
 
             <div className={cn("nova-login-screen__headline", classNames?.headline)}>
